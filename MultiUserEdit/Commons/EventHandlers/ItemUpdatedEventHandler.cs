@@ -40,7 +40,7 @@ namespace MultiUserEdit.Commons.EventHandlers
                 if (canWait && missingFiles.Count > 0)
                 {
                     TransferWaiter.WhenFilesReady(viewModel, missingFiles,
-                        () => Handle(editEvent, viewModel, canWait: false), TransferWaiter.DefaultTimeout);
+                        () => Handle(editEvent, viewModel, canWait: false), viewModel.FileWaitTimeout);
                 }
             }
             catch { }

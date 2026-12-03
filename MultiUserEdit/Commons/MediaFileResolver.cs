@@ -36,6 +36,8 @@ namespace MultiUserEdit.Commons
 
         private static string OriginalKey(string name) => TachieFileResolver.ToLocalSeparators(name.Trim());
 
+        internal static event Action<string, string>? OriginalNoted;
+
         internal static void NoteLocalOriginal(string name, string fullPath)
         {
             if (string.IsNullOrEmpty(name) || string.IsNullOrEmpty(fullPath)) return;
@@ -46,7 +48,10 @@ namespace MultiUserEdit.Commons
                 var info = new FileInfo(fullPath);
                 if (!info.Exists) return;
 
-                localOriginals[OriginalKey(name)] = (fullPath, info.Length);
+                var key = OriginalKey(name);
+                var known = localOriginals.TryGetValue(key, out var existing) && string.Equals(existing.Path, fullPath, StringComparison.OrdinalIgnoreCase);
+                localOriginals[key] = (fullPath, info.Length);
+                if (!known) OriginalNoted?.Invoke(name, fullPath);
             }
             catch
             {
@@ -83,13 +88,17 @@ namespace MultiUserEdit.Commons
             }
         }
 
+        private static bool LooksLikeFilePath(string value) =>
+            value.IndexOfAny(['\\', '/']) >= 0 || Path.HasExtension(value);
+
         internal static bool IsReceivedCopy(string path)
         {
             try
             {
                 var shared = FileTransferManager.GetSaveDirectory();
-                return !string.IsNullOrEmpty(shared)
-                    && Path.GetFullPath(path).StartsWith(Path.GetFullPath(shared), StringComparison.OrdinalIgnoreCase);
+                if (string.IsNullOrEmpty(shared)) return false;
+                var root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(shared)) + Path.DirectorySeparatorChar;
+                return Path.GetFullPath(path).StartsWith(root, StringComparison.OrdinalIgnoreCase);
             }
             catch
             {
@@ -182,7 +191,6 @@ namespace MultiUserEdit.Commons
             var targets = new HashSet<string>(
                 mediaFileNames?.Where(name => !string.IsNullOrEmpty(name)) ?? [],
                 StringComparer.OrdinalIgnoreCase);
-            if (targets.Count == 0 && tachieBaseDirectory == null) return itemJson;
 
             return EditFilePathProperties(itemJson, targets, property =>
             {
@@ -191,7 +199,20 @@ namespace MultiUserEdit.Commons
                 var fileName = (string?)property.Value;
                 if (string.IsNullOrEmpty(fileName)) return false;
 
-                if (Path.IsPathRooted(fileName)) return false;
+                var confined = false;
+                if (!TachieFileResolver.IsSafeRelativePath(fileName))
+                {
+                    if (Path.IsPathRooted(fileName) && IsReceivedCopy(fileName)) return false;
+
+                    fileName = Path.GetFileName(fileName);
+                    if (string.IsNullOrEmpty(fileName) || !TachieFileResolver.IsSafeRelativePath(fileName))
+                    {
+                        property.Value = JValue.CreateNull();
+                        return false;
+                    }
+                    property.Value = fileName;
+                    confined = true;
+                }
 
                 if (TachieFileResolver.ResolveLocalPath(tachieBaseDirectory, fileName) is { } characterPath)
                 {
@@ -199,7 +220,12 @@ namespace MultiUserEdit.Commons
                     return false;
                 }
 
-                if (!targets.Contains(fileName)) return tachieBaseDirectory != null;
+                if (!targets.Contains(fileName))
+                {
+                    if (tachieBaseDirectory != null) return true;
+                    if (confined || LooksLikeFilePath(fileName)) property.Value = ResolveLocalTempPath(fileName);
+                    return false;
+                }
 
                 var resolvedPath = ResolveLocalTempPath(fileName);
                 var ownPath = ResolveLocalOriginal(fileName);

@@ -1,99 +1,59 @@
-using System.Collections;
-using System.Reflection;
+using System.Runtime.CompilerServices;
 using YukkuriMovieMaker.UndoRedo;
 
 namespace MultiUserEdit.Commons
 {
     internal static class UndoRecordSuppressor
     {
-        private const BindingFlags InstanceMembers = BindingFlags.Instance | BindingFlags.NonPublic;
+        [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "isUndoRedoing")]
+        private static extern ref bool IsUndoRedoing(UndoRedoManager manager);
 
-        private static readonly FieldInfo? CollectorField =
-            typeof(UndoRedoManager).GetField("collector", InstanceMembers);
+        [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "subscribingItems")]
+        private static extern ref List<IUndoRedoable> SubscribingItems(UndoRedoManager manager);
 
-        private static readonly FieldInfo? CommandsField =
-            CollectorField?.FieldType.GetField("commands", InstanceMembers);
+        [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "UndoRedoCommandCreated")]
+        private static extern ref EventHandler? CommandCreated(UndoRedoManager manager);
 
-        private static readonly FieldInfo? IsUndoRedoingField =
-            typeof(UndoRedoManager).GetField("isUndoRedoing", InstanceMembers);
-
-        public static bool IsAvailable => CollectorField != null && CommandsField != null;
-
-        public readonly struct Scope(UndoRedoManager? manager, object? collector, List<object>? snapshot, bool silenced = false) : IDisposable
+        public sealed class Scope : IDisposable
         {
-            public void Dispose()
-            {
-                if (silenced && manager != null)
-                {
-                    try
-                    {
-                        IsUndoRedoingField?.SetValue(manager, false);
-                    }
-                    catch
-                    {
-                    }
-                }
+            private readonly UndoRedoManager? manager;
+            private readonly IUndoRedoable[] sources = [];
+            private readonly bool wasUndoRedoing;
+            private object? changedBy;
 
-                if (manager == null || collector == null || snapshot == null) return;
+            internal Scope(UndoRedoManager? manager, bool notify)
+            {
+                if (manager == null) return;
 
                 try
                 {
-                    if (!ReferenceEquals(CollectorField!.GetValue(manager), collector)) return;
-                    if (CommandsField!.GetValue(collector) is not IList commands) return;
+                    ref var undoRedoing = ref IsUndoRedoing(manager);
+                    wasUndoRedoing = undoRedoing;
+                    undoRedoing = true;
+                    this.manager = manager;
+                    if (!notify) return;
 
-                    lock (commands)
-                    {
-                        commands.Clear();
-                        foreach (var command in snapshot) commands.Add(command);
-                    }
+                    var items = SubscribingItems(manager);
+                    lock (items) sources = [.. items];
+                    foreach (var source in sources) source.UndoRedoCommandCreated += OnCommandCreated;
                 }
-                catch
+                catch (MissingMemberException)
                 {
                 }
             }
-        }
 
-        public static Scope SuppressSilently(UndoRedoManager? manager)
-        {
-            if (manager == null || IsUndoRedoingField == null) return Suppress(manager);
+            private void OnCommandCreated(object? sender, UndoRedoEventArgs e) => changedBy ??= sender ?? manager;
 
-            try
+            public void Dispose()
             {
-                IsUndoRedoingField.SetValue(manager, true);
-                return new Scope(manager, null, null, silenced: true);
-            }
-            catch
-            {
-                return Suppress(manager);
+                if (manager == null) return;
+
+                foreach (var source in sources) source.UndoRedoCommandCreated -= OnCommandCreated;
+                IsUndoRedoing(manager) = wasUndoRedoing;
+                if (changedBy != null) CommandCreated(manager)?.Invoke(changedBy, EventArgs.Empty);
             }
         }
 
-        public static Scope Suppress(UndoRedoManager? manager)
-        {
-            if (manager == null || !IsAvailable) return new Scope(null, null, null);
-
-            try
-            {
-                var collector = CollectorField!.GetValue(manager);
-                if (collector == null) return new Scope(null, null, null);
-                if (CommandsField!.GetValue(collector) is not IList commands) return new Scope(null, null, null);
-
-                List<object> snapshot;
-                lock (commands)
-                {
-                    snapshot = new List<object>(commands.Count);
-                    foreach (var command in commands)
-                    {
-                        if (command != null) snapshot.Add(command);
-                    }
-                }
-
-                return new Scope(manager, collector, snapshot);
-            }
-            catch
-            {
-                return new Scope(null, null, null);
-            }
-        }
+        public static Scope Suppress(UndoRedoManager? manager, bool notify = true) => new(manager, notify);
     }
 }

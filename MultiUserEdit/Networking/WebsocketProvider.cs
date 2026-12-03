@@ -37,6 +37,7 @@ namespace MultiUserEdit.Networking
         public event Action<bool, bool>? KeptRoomInfoReceived;
         public event Action? SnapshotRequested;
         public event Action? ResyncRequired;
+        public event Action<string, string>? KeptRoomNotice;
 
         private int unackedEdits;
 
@@ -593,6 +594,11 @@ namespace MultiUserEdit.Networking
                 if (senderId == "server" && typeStr == "system:resync_required")
                 {
                     ResyncRequired?.Invoke();
+                    return false;
+                }
+                if (senderId == "server" && typeStr is "system:history" or "system:restored" or "system:restore_failed")
+                {
+                    KeptRoomNotice?.Invoke(typeStr, dataProp.GetRawText());
                     return false;
                 }
                 if (senderId == "server" && typeStr == "peer_disconnected")

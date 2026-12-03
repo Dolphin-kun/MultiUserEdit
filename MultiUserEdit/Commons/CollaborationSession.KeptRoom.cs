@@ -1,5 +1,9 @@
 ﻿using MultiUserEdit.Commons.Events;
 using MultiUserEdit.Commons.Models;
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.IO;
+using System.Text.Json;
 using System.Windows;
 using YukkuriMovieMaker.Project;
 
@@ -7,6 +11,185 @@ namespace MultiUserEdit.Commons
 {
     public partial class CollaborationSession
     {
+        private readonly Dictionary<string, string> keptMedia = new(StringComparer.OrdinalIgnoreCase);
+        private bool keptMediaDirty;
+        private string? pendingProjectPath;
+        private INotifyPropertyChanged? watchedModel;
+
+        public ObservableCollection<KeptRoomRecord> KeptRoomHistory { get; } = [];
+
+        private static readonly TimeSpan VersionListTimeout = TimeSpan.FromSeconds(10);
+        private TaskCompletionSource<IReadOnlyList<KeptRoomVersion>>? versionRequest;
+        private bool restoringFromServer;
+        private bool restoreRequestedByMe;
+        private DateTime restoredAt;
+
+        public async Task<IReadOnlyList<KeptRoomVersion>> RequestKeptRoomVersionsAsync()
+        {
+            if (!IsKeptRoomOwner) return [];
+
+            var request = new TaskCompletionSource<IReadOnlyList<KeptRoomVersion>>(TaskCreationOptions.RunContinuationsAsynchronously);
+            versionRequest = request;
+            await sessionClient.SendAsync("server", new { type = "system:history" });
+
+            var finished = await Task.WhenAny(request.Task, Task.Delay(VersionListTimeout));
+            return finished == request.Task ? request.Task.Result : [];
+        }
+
+        public async Task RestoreKeptRoomAsync(KeptRoomVersion version)
+        {
+            if (!IsKeptRoomOwner) return;
+
+            var confirmed = MessageBox.Show(
+                string.Format(Texts.RestoreKeptRoomConfirm, version.Label),
+                Texts.RestoreKeptRoom,
+                MessageBoxButton.OKCancel) == MessageBoxResult.OK;
+            if (!confirmed) return;
+
+            restoreRequestedByMe = true;
+            await sessionClient.SendAsync("server", new { type = "system:restore", id = version.Id });
+        }
+
+        private void HandleKeptRoomNotice(string type, string json)
+        {
+            try
+            {
+                using var document = JsonDocument.Parse(json);
+                var data = document.RootElement;
+                switch (type)
+                {
+                    case "system:history":
+                        var versions = new List<KeptRoomVersion>();
+                        if (data.TryGetProperty("items", out var items) && items.ValueKind == JsonValueKind.Array)
+                        {
+                            foreach (var item in items.EnumerateArray())
+                            {
+                                if (item.TryGetProperty("id", out var id) && id.TryGetInt64(out var versionId)
+                                    && item.TryGetProperty("savedAt", out var savedAt) && savedAt.TryGetInt64(out var savedAtMs))
+                                    versions.Add(new KeptRoomVersion(versionId, DateTimeOffset.FromUnixTimeMilliseconds(savedAtMs).UtcDateTime));
+                            }
+                        }
+                        versionRequest?.TrySetResult(versions);
+                        break;
+
+                    case "system:restored":
+                        restoredAt = data.TryGetProperty("savedAt", out var restored) && restored.TryGetInt64(out var restoredMs)
+                            ? DateTimeOffset.FromUnixTimeMilliseconds(restoredMs).UtcDateTime
+                            : DateTime.UtcNow;
+                        restoringFromServer = true;
+                        RequestServerSync();
+                        break;
+
+                    case "system:restore_failed":
+                        if (!restoreRequestedByMe) break;
+                        restoreRequestedByMe = false;
+                        MessageBox.Show(Texts.RestoreFailed, Texts.RestoreKeptRoom, MessageBoxButton.OK);
+                        break;
+                }
+            }
+            catch (JsonException)
+            {
+            }
+        }
+
+        private void FinishRestore()
+        {
+            restoringFromServer = false;
+            var byMe = restoreRequestedByMe;
+            restoreRequestedByMe = false;
+            if (!byMe)
+            {
+                MessageBox.Show(
+                    string.Format(Texts.KeptRoomRestored, new KeptRoomVersion(0, restoredAt).Label),
+                    Texts.RestoreKeptRoom,
+                    MessageBoxButton.OK);
+            }
+        }
+
+        private void RefreshKeptRoomHistory()
+        {
+            KeptRoomHistory.Clear();
+            foreach (var record in Settings.MultiUserEditSettings.Default.GetKeptRoomHistory()) KeptRoomHistory.Add(record);
+        }
+
+        public async Task JoinKeptRoomAsync(string roomId)
+        {
+            if (IsConnected || isJoining) return;
+            InputRoomId = roomId;
+            await JoinRoomAsync();
+        }
+
+        private void PrepareKeptRoom()
+        {
+            var settings = Settings.MultiUserEditSettings.Default;
+            var known = settings.GetKeptRoomMedia(RoomId).Where(pair => File.Exists(pair.Value)).ToList();
+            lock (keptMedia)
+            {
+                keptMedia.Clear();
+                foreach (var (name, path) in known) keptMedia[name] = path;
+                keptMediaDirty = false;
+            }
+            foreach (var (name, path) in known) MediaFileResolver.NoteLocalOriginal(name, path);
+
+            var model = MainViewLocator.FindModel(Scenes);
+            var remembered = settings.FindKeptRoom(RoomId)?.ProjectPath;
+            pendingProjectPath = !string.IsNullOrEmpty(remembered)
+                && !string.Equals(remembered, MainViewLocator.GetProjectPath(model), StringComparison.OrdinalIgnoreCase)
+                    ? remembered
+                    : null;
+
+            settings.RememberKeptRoom(RoomId, null);
+            RefreshKeptRoomHistory();
+            WatchProjectPath(model);
+        }
+
+        private void ApplyRememberedProjectPath()
+        {
+            if (pendingProjectPath is not { } path) return;
+            pendingProjectPath = null;
+            MainViewLocator.ChangeProjectPath(MainViewLocator.FindModel(Scenes), path);
+        }
+
+        private void WatchProjectPath(object? model)
+        {
+            if (ReferenceEquals(model, watchedModel)) return;
+            watchedModel?.PropertyChanged -= OnProjectModelChanged;
+            watchedModel = model as INotifyPropertyChanged;
+            watchedModel?.PropertyChanged += OnProjectModelChanged;
+        }
+
+        private void OnProjectModelChanged(object? sender, PropertyChangedEventArgs e)
+        {
+            if (!MainViewLocator.IsProjectFilePath(e.PropertyName) || !IsKeptRoom || !IsConnected) return;
+            if (MainViewLocator.GetProjectPath(sender) is not { Length: > 0 } path) return;
+
+            Settings.MultiUserEditSettings.Default.RememberKeptRoom(RoomId, path);
+            RefreshKeptRoomHistory();
+        }
+
+        private void OnOriginalNoted(string name, string path)
+        {
+            if (!IsKeptRoom || !IsConnected) return;
+            lock (keptMedia)
+            {
+                if (keptMedia.TryGetValue(name, out var known) && string.Equals(known, path, StringComparison.OrdinalIgnoreCase)) return;
+                keptMedia[name] = path;
+                keptMediaDirty = true;
+            }
+        }
+
+        private void SaveKeptMedia()
+        {
+            Dictionary<string, string> files;
+            lock (keptMedia)
+            {
+                if (!keptMediaDirty || !IsKeptRoom || string.IsNullOrEmpty(RoomId)) return;
+                keptMediaDirty = false;
+                files = new Dictionary<string, string>(keptMedia, StringComparer.OrdinalIgnoreCase);
+            }
+            Settings.MultiUserEditSettings.Default.SetKeptRoomMedia(RoomId, files);
+        }
+
         private void HandleKeptRoomJoined(bool hasSnapshot)
         {
             if (!IsConnected && !isJoining) return;
@@ -18,6 +201,7 @@ namespace MultiUserEdit.Commons
             }
 
             keptRoomJoined = true;
+            PrepareKeptRoom();
 
             if (localUserRole != UserRole.Host) return;
 

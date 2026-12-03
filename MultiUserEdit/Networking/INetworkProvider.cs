@@ -18,6 +18,7 @@ namespace MultiUserEdit.Networking
         event Action<bool, bool> KeptRoomInfoReceived;
         event Action SnapshotRequested;
         event Action ResyncRequired;
+        event Action<string, string> KeptRoomNotice;
 
         bool HasUnacknowledgedEdits { get; }
 

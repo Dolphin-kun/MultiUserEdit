@@ -50,10 +50,7 @@ namespace MultiUserEdit.Commons
                     if (!sessionClient.IsConnected) continue;
 
                     BroadcastLocalPresence();
-                    Application.Current?.Dispatcher.InvokeAsync(() =>
-                    {
-                        if (FirstOrDefaultTimeline != null) SendCursorMovedAsync(FirstOrDefaultTimeline.CurrentFrame, force: true);
-                    });
+                    Application.Current?.Dispatcher.InvokeAsync(() => SendCurrentCursor(null));
                     CatchUpAfterReconnect(role);
                     return;
                 }

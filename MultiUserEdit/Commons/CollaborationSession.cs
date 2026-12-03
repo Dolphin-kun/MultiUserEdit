@@ -442,7 +442,7 @@ namespace MultiUserEdit.Commons
             adornerManager = new AdornerManager(() => MainView);
             fileTransferManager = new FileTransferManager
             {
-                GetPeerCount = () => Participants.Count(p => p.UserId != LocalUserId && !p.IsWeb),
+                GetPeerCount = () => Participants.Count(p => p.UserId != LocalUserId && !p.IsWeb && p.Status != UserStatus.Disconnected),
                 GetUserName = GetParticipantName,
                 FileSendBlockedReason = DescribeFileSendBlock
             };
@@ -533,6 +533,7 @@ namespace MultiUserEdit.Commons
             };
             sessionClient.SnapshotRequested += () => Application.Current?.Dispatcher.InvokeAsync(RequestSnapshotUpload);
             sessionClient.ResyncRequired += () => Application.Current?.Dispatcher.InvokeAsync(RequestServerSync);
+            sessionClient.KeptRoomNotice += (type, data) => Application.Current?.Dispatcher.InvokeAsync(() => HandleKeptRoomNotice(type, data));
             fileTransferManager.ReceiveBlockedReason = DescribeReceiveBlock;
             fileTransferManager.KeepsReceivedFiles = () => isKeptRoom;
 
@@ -629,6 +630,13 @@ namespace MultiUserEdit.Commons
 
             ProtocolRegister.RegisterCustomProtocol();
             IsProtocolRegistered = ProtocolRegister.IsRegistered();
+            RefreshKeptRoomHistory();
+            MediaFileResolver.OriginalNoted += OnOriginalNoted;
+            disposer.CollectAction(keptMedia, () =>
+            {
+                MediaFileResolver.OriginalNoted -= OnOriginalNoted;
+                WatchProjectPath(null);
+            });
             DeepLinkListener.Start();
             DeepLinkListener.TakePending(JoinFromDeepLink);
             Application.Current?.Dispatcher.InvokeAsync(WatchMainView, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
@@ -813,6 +821,7 @@ namespace MultiUserEdit.Commons
 
             RemoveLongDeparted();
             TryUploadSnapshot();
+            SaveKeptMedia();
 
             var staleOperations = OperatingItems
                 .Where(kvp => DateTime.UtcNow - kvp.Value.LastActivity > TimeSpan.FromSeconds(10))
@@ -893,8 +902,7 @@ namespace MultiUserEdit.Commons
                 adornerManager.DetachAdorner();
             }
 
-            if (IsConnected && FirstOrDefaultTimeline != null)
-                SendCursorMovedAsync(FirstOrDefaultTimeline.CurrentFrame);
+            SendCurrentCursor(null);
 
             RefreshCommandStates();
         }
@@ -1204,8 +1212,9 @@ namespace MultiUserEdit.Commons
 
             var roomId = RoomId;
             await SendCloseRoomAsync();
-            Settings.MultiUserEditSettings.Default.SetKeptRoomKey(roomId, null);
             await StopNetworkAsync();
+            Settings.MultiUserEditSettings.Default.ForgetKeptRoom(roomId);
+            RefreshKeptRoomHistory();
         }
 
         private async Task CreateRoomAsync(RoomKind kind)
@@ -1224,7 +1233,12 @@ namespace MultiUserEdit.Commons
             sessionClient.UsesBackupServer = !relayReachable;
             sessionClient.HostRoomKind = isKeptRoom ? "keep" : "normal";
             hostKey = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
-            if (kind == RoomKind.Kept) Settings.MultiUserEditSettings.Default.SetKeptRoomKey(RoomId, hostKey);
+            if (kind == RoomKind.Kept)
+            {
+                Settings.MultiUserEditSettings.Default.SetKeptRoomKey(RoomId, hostKey);
+                Settings.MultiUserEditSettings.Default.RememberKeptRoom(RoomId, MainViewLocator.GetProjectPath(MainViewLocator.FindModel(Scenes)));
+                RefreshKeptRoomHistory();
+            }
             localUserRole = UserRole.Host;
             IsHost = true;
             CurrentUserPermission = UserPermission.CreateFromLevel(PermissionLevel.Full);
@@ -1406,6 +1420,7 @@ namespace MultiUserEdit.Commons
 
         public async Task StopNetworkAsync()
         {
+            SaveKeptMedia();
             try
             {
                 if (IsConnected)
@@ -1692,7 +1707,12 @@ namespace MultiUserEdit.Commons
         private void HandleRoomNotFound(string? reason, string? latestVersion)
         {
             var refusedRoomId = RoomId;
-            if (reason == "kept_limit") Settings.MultiUserEditSettings.Default.SetKeptRoomKey(refusedRoomId, null);
+            if (reason == "kept_limit"
+                || (reason is "missing" or "expired" && Settings.MultiUserEditSettings.Default.FindKeptRoom(refusedRoomId) != null))
+            {
+                Settings.MultiUserEditSettings.Default.ForgetKeptRoom(refusedRoomId);
+                Application.Current?.Dispatcher.InvokeAsync(RefreshKeptRoomHistory);
+            }
             var refusedAsOwner = reason == "host_key"
                 && localUserRole == UserRole.Host
                 && isKeptRoom;
@@ -1776,10 +1796,8 @@ namespace MultiUserEdit.Commons
             {
                 CommitParticipationTime(participant);
                 Participants.Remove(participant);
-                peerFileChannels.TryRemove(participant.UserId, out _);
-                directPeers.TryRemove(participant.UserId, out _);
-                peerTransport?.Forget(participant.UserId);
-                previewStreams.Forget(participant.UserId);
+                departedAt.Remove(participant.UserId);
+                ReleasePeer(participant.UserId);
                 permissionOverrides.TryRemove(participant.UserId, out _);
             }
         }
@@ -1805,10 +1823,8 @@ namespace MultiUserEdit.Commons
                     {
                         CommitParticipationTime(p);
                         Participants.Remove(p);
-                        peerFileChannels.TryRemove(p.UserId, out _);
-                        directPeers.TryRemove(p.UserId, out _);
-                        peerTransport?.Forget(p.UserId);
-                        previewStreams.Forget(p.UserId);
+                        departedAt.Remove(p.UserId);
+                        ReleasePeer(p.UserId);
                         permissionOverrides.TryRemove(p.UserId, out _);
                     }
                 });

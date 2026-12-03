@@ -89,6 +89,11 @@ namespace MultiUserEdit.ViewModels
         public ICommand? UnregisterProtocolCommand => CurrentSession?.UnregisterProtocolCommand;
         public ICommand? DisconnectCommand => CurrentSession?.DisconnectCommand;
         public ICommand? DeleteKeptRoomCommand => CurrentSession?.DeleteKeptRoomCommand;
+        public ObservableCollection<KeptRoomRecord> KeptRoomHistory => CurrentSession?.KeptRoomHistory ?? [];
+        public Task JoinKeptRoomAsync(string roomId) => CurrentSession?.JoinKeptRoomAsync(roomId) ?? Task.CompletedTask;
+        public Task<IReadOnlyList<KeptRoomVersion>> RequestKeptRoomVersionsAsync() => CurrentSession?.RequestKeptRoomVersionsAsync() ?? Task.FromResult<IReadOnlyList<KeptRoomVersion>>([]);
+        public Task RestoreKeptRoomAsync(KeptRoomVersion version) => CurrentSession?.RestoreKeptRoomAsync(version) ?? Task.CompletedTask;
+        internal TimeSpan? FileWaitTimeout => CurrentSession?.FileWaitTimeout ?? Commons.EventHandlers.TransferWaiter.DefaultTimeout;
         public bool IsKeptRoomOwner => CurrentSession?.IsKeptRoomOwner ?? false;
         public ICommand? SyncNowCommand => CurrentSession?.SyncNowCommand;
         public ICommand? KickUserCommand => CurrentSession?.KickUserCommand;

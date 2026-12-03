@@ -1,10 +1,21 @@
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Windows;
+using App = YukkuriMovieMaker.App;
 
 namespace MultiUserEdit.Commons
 {
     internal static class DeepLinkListener
     {
+        private const string ServerType = "YukkuriMovieMaker.Project.ProcessCommandServer, YukkuriMovieMaker";
+        private static readonly FieldInfo? ServerField = typeof(App).GetField("server", BindingFlags.Instance | BindingFlags.NonPublic);
+
+        [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "add_OpenFileCommandRequested")]
+        private static extern void AddOpenFileHandler([UnsafeAccessorType(ServerType)] object server, EventHandler<string> handler);
+
+        [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "Server_CreateNewWindowCommandRequested")]
+        private static extern void CreateNewWindow(App app, object? sender, EventArgs e);
+
         private static readonly TimeSpan DuplicateWindow = TimeSpan.FromSeconds(10);
         private static readonly TimeSpan StartupForwardWindow = TimeSpan.FromMinutes(2);
         private static readonly DateTime startedAt = DateTime.UtcNow;
@@ -32,11 +43,8 @@ namespace MultiUserEdit.Commons
         {
             try
             {
-                var app = Application.Current;
-                var server = app?.GetType().GetField("server", BindingFlags.Instance | BindingFlags.NonPublic)?.GetValue(app);
-                var openFile = server?.GetType().GetEvent("OpenFileCommandRequested");
-                if (server == null || openFile == null) return false;
-                openFile.AddEventHandler(server, new EventHandler<string>((_, path) => app?.Dispatcher.InvokeAsync(() => Accept(path))));
+                if (Application.Current is not App app || ServerField?.GetValue(app) is not { } server) return false;
+                AddOpenFileHandler(server, (_, path) => app.Dispatcher.InvokeAsync(() => Accept(path)));
                 return true;
             }
             catch
@@ -61,8 +69,7 @@ namespace MultiUserEdit.Commons
         {
             try
             {
-                var app = Application.Current;
-                app?.GetType().GetMethod("Server_CreateNewWindowCommandRequested", BindingFlags.Instance | BindingFlags.NonPublic)?.Invoke(app, [null, EventArgs.Empty]);
+                if (Application.Current is App app) CreateNewWindow(app, null, EventArgs.Empty);
             }
             catch
             {

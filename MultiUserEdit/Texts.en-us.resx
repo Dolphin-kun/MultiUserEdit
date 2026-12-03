@@ -110,18 +110,27 @@
 <data name="OpenUpdatePage" xml:space="preserve"><value>Open update page</value></data>
 <data name="Room" xml:space="preserve"><value>Room</value></data>
 <data name="NormalRoomLabel" xml:space="preserve"><value>Regular room</value></data>
-<data name="NormalRoomTip" xml:space="preserve"><value>A room you can use until the host closes it. Up to 100 people can join.</value></data>
+<data name="NormalRoomTip" xml:space="preserve"><value>A room that lasts until the host closes it, for up to 100 people</value></data>
 <data name="KeptRoomLabel" xml:space="preserve"><value>Persistent room</value></data>
-<data name="KeptRoomTip" xml:space="preserve"><value>A room that keeps going even when the host is away. Its contents are saved on the server and deleted 30 days after it was last used. If everyone leaves while it has no items, it is deleted right away. Each person can have up to 3.</value></data>
+<data name="KeptRoomTip" xml:space="preserve"><value>A room that keeps going without the host and is deleted 30 days after it was last used (up to 3 per person)</value></data>
 <data name="DeleteKeptRoom" xml:space="preserve"><value>Delete persistent room</value></data>
 <data name="DeleteKeptRoomConfirm" xml:space="preserve"><value>This persistent room will be deleted. Its contents saved on the server will be removed and everyone in it will leave. Continue?</value></data>
+<data name="UntitledProject" xml:space="preserve"><value>Untitled project</value></data>
+<data name="KeptRoomHistoryTip" xml:space="preserve"><value>Pick a persistent room you joined before</value></data>
+<data name="NoKeptRoomHistory" xml:space="preserve"><value>No persistent rooms joined yet</value></data>
+<data name="KeptRoomMenuTip" xml:space="preserve"><value>Restore the persistent room to an earlier state or delete it</value></data>
+<data name="RestoreKeptRoom" xml:space="preserve"><value>Restore an earlier state</value></data>
+<data name="RestoreKeptRoomConfirm" xml:space="preserve"><value>The project will go back to how it was at {0}, for everyone in the room. The current state is kept in the history, so you can undo this later. Continue?</value></data>
+<data name="NoKeptRoomSnapshots" xml:space="preserve"><value>There is no earlier state to go back to yet</value></data>
+<data name="KeptRoomRestored" xml:space="preserve"><value>The owner restored the project to how it was at {0}.</value></data>
+<data name="RestoreFailed" xml:space="preserve"><value>Could not restore the earlier state. Please wait a moment and try again.</value></data>
 <data name="RoomKeptLimit" xml:space="preserve"><value>You can have up to 3 persistent rooms. Join one you no longer use and press "Delete persistent room" before creating a new one. Persistent rooms are deleted automatically 30 days after they were last used.</value></data>
 <data name="CreateRoom" xml:space="preserve"><value>Create room</value></data>
 <data name="JoinExistingRoom" xml:space="preserve"><value>Join an existing room</value></data>
 <data name="JoinFromClipboard" xml:space="preserve"><value>Join from the link in the clipboard</value></data>
 <data name="Join" xml:space="preserve"><value>Join</value></data>
 <data name="SyncDataTip" xml:space="preserve"><value>Makes your timeline match the host's again</value></data>
-<data name="Disconnect" xml:space="preserve"><value>Disconnect</value></data>
+<data name="Disconnect" xml:space="preserve"><value>Leave</value></data>
 <data name="CopyId" xml:space="preserve"><value>Copy ID</value></data>
 <data name="CopyInviteLink" xml:space="preserve"><value>Copy invite link</value></data>
 <data name="ParticipantList" xml:space="preserve"><value>Participants</value></data>
@@ -212,7 +221,7 @@
 <data name="FileSharingCache" xml:space="preserve"><value>File sharing and cache</value></data>
 <data name="ReceivedFileStorage" xml:space="preserve"><value>How received files are kept</value></data>
 <data name="TemporaryStorage" xml:space="preserve"><value>Keep only during the session (deleted on exit)</value></data>
-<data name="TemporaryStorageTip" xml:space="preserve"><value>Deletes all cached assets when YMM4 exits. Assets received in a persistent room are kept so you can continue later</value></data>
+<data name="TemporaryStorageTip" xml:space="preserve"><value>Deletes assets received outside persistent rooms when YMM4 exits</value></data>
 <data name="KeepStorage" xml:space="preserve"><value>Keep on disk (reuse the cache next time)</value></data>
 <data name="KeepStorageTip" xml:space="preserve"><value>Saves to a temporary folder and loads from there next time</value></data>
 <data name="ConfirmLargeReceive" xml:space="preserve"><value>Ask before receiving large asset files</value></data>
@@ -223,7 +232,7 @@
 <data name="ConfirmBeforeSend" xml:space="preserve"><value>Ask before sending asset files</value></data>
 <data name="ConfirmBeforeSendTip" xml:space="preserve"><value>Shows a confirmation before videos, images, audio and other files are sent to other users automatically</value></data>
 <data name="UseDirectTransfer" xml:space="preserve"><value>Send large files directly between participants (WebRTC)</value></data>
-<data name="UseDirectTransferTip" xml:space="preserve"><value>Sends files of 4 MB or more directly instead of through the relay server. If a direct connection is not possible, the relay server is used instead, but files of 1 GB or more cannot be sent through the relay server. Direct sending shares your IP address with the other participant. Turning this off takes effect immediately; turning it on takes effect the next time you join a room.</value></data>
+<data name="UseDirectTransferTip" xml:space="preserve"><value>Sends files of 4 MB or more directly instead of through the relay server (your IP address is shared with the other participant)</value></data>
 <data name="DirectTransferAskTitle" xml:space="preserve"><value>How to send files</value></data>
 <data name="DirectTransferAskMessage" xml:space="preserve"><value>Send large files (4 MB or more) directly between participants?
 
@@ -381,10 +390,7 @@ Check your network; reopening the project may show it.</value></data>
 {1}
 
 If a character with the same name exists, it will be linked to that one instead.</value></data>
-<data name="CharacterListUnreadable" xml:space="preserve"><value>Could not read the character list.</value></data>
-<data name="CharacterSettingsTypeMissing" xml:space="preserve"><value>The CharacterSettings type was not found.</value></data>
 <data name="CharacterSettingsInstanceMissing" xml:space="preserve"><value>Could not get the CharacterSettings instance.</value></data>
-<data name="CharacterSettingsListMissing" xml:space="preserve"><value>CharacterSettings.Characters was not found.</value></data>
 <data name="MediaNotReceivedAddedLead" xml:space="preserve"><value>The following file used by an item {0} added did not arrive, so the item could not be added.</value></data>
 <data name="ResendFromSenderNote" xml:space="preserve"><value>It will be sent again when the sender runs "Sync data".</value></data>
 <data name="ItemNeedsPluginNote" xml:space="preserve"><value>The item could not be added. Install the plugin to show it.</value></data>

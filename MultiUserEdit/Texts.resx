@@ -110,18 +110,27 @@
 <data name="OpenUpdatePage" xml:space="preserve"><value>更新ページを開く</value></data>
 <data name="Room" xml:space="preserve"><value>部屋</value></data>
 <data name="NormalRoomLabel" xml:space="preserve"><value>通常の部屋</value></data>
-<data name="NormalRoomTip" xml:space="preserve"><value>ホストが部屋を閉じるまで使える部屋です。最大100人まで参加できます。</value></data>
+<data name="NormalRoomTip" xml:space="preserve"><value>ホストが閉じるまで使える部屋で、最大100人まで参加できます</value></data>
 <data name="KeptRoomLabel" xml:space="preserve"><value>常設ルーム</value></data>
-<data name="KeptRoomTip" xml:space="preserve"><value>ホストがいなくても続けられる部屋です。内容はサーバーに保存され、最後に使われてから30日で削除されます。アイテムが1つもないまま全員が抜けた場合は、すぐに削除されます。1人3部屋まで作れます。</value></data>
+<data name="KeptRoomTip" xml:space="preserve"><value>ホストがいなくても続けられる部屋で、最後に使われてから30日で削除されます（1人3部屋まで）</value></data>
 <data name="DeleteKeptRoom" xml:space="preserve"><value>常設ルームを削除</value></data>
 <data name="DeleteKeptRoomConfirm" xml:space="preserve"><value>この常設ルームを削除します。サーバーに保存された内容は消え、参加中の人も退出になります。よろしいですか？</value></data>
+<data name="UntitledProject" xml:space="preserve"><value>無題のプロジェクト</value></data>
+<data name="KeptRoomHistoryTip" xml:space="preserve"><value>参加したことのある常設ルームから選んで参加します</value></data>
+<data name="NoKeptRoomHistory" xml:space="preserve"><value>参加したことのある常設ルームはまだありません</value></data>
+<data name="KeptRoomMenuTip" xml:space="preserve"><value>常設ルームを以前の状態に戻したり、削除したりします</value></data>
+<data name="RestoreKeptRoom" xml:space="preserve"><value>以前の状態に戻す</value></data>
+<data name="RestoreKeptRoomConfirm" xml:space="preserve"><value>プロジェクトを {0} の状態に戻します。参加中の全員の内容も置き換わります。今の状態も履歴に残るので、あとで元に戻せます。よろしいですか？</value></data>
+<data name="NoKeptRoomSnapshots" xml:space="preserve"><value>戻せる以前の状態はまだありません</value></data>
+<data name="KeptRoomRestored" xml:space="preserve"><value>持ち主がプロジェクトを {0} の状態に戻しました。</value></data>
+<data name="RestoreFailed" xml:space="preserve"><value>以前の状態に戻せませんでした。少し待ってからもう一度お試しください。</value></data>
 <data name="RoomKeptLimit" xml:space="preserve"><value>常設ルームは1人3部屋までです。使わなくなった常設ルームに入って「常設ルームを削除」を押してから作成してください。最後に使われてから30日たった常設ルームは自動で削除されます。</value></data>
 <data name="CreateRoom" xml:space="preserve"><value>部屋を作成</value></data>
 <data name="JoinExistingRoom" xml:space="preserve"><value>既存の部屋に参加</value></data>
 <data name="JoinFromClipboard" xml:space="preserve"><value>クリップボードのリンクから参加</value></data>
 <data name="Join" xml:space="preserve"><value>参加</value></data>
 <data name="SyncDataTip" xml:space="preserve"><value>タイムラインの内容をホストの状態に揃え直します</value></data>
-<data name="Disconnect" xml:space="preserve"><value>切断する</value></data>
+<data name="Disconnect" xml:space="preserve"><value>退出する</value></data>
 <data name="CopyId" xml:space="preserve"><value>IDをコピー</value></data>
 <data name="CopyInviteLink" xml:space="preserve"><value>招待リンクコピー</value></data>
 <data name="ParticipantList" xml:space="preserve"><value>参加者一覧</value></data>
@@ -212,7 +221,7 @@
 <data name="FileSharingCache" xml:space="preserve"><value>ファイル共有・キャッシュ</value></data>
 <data name="ReceivedFileStorage" xml:space="preserve"><value>受信ファイルの保存形式</value></data>
 <data name="TemporaryStorage" xml:space="preserve"><value>セッション中一時保存 (終了時に自動消去)</value></data>
-<data name="TemporaryStorageTip" xml:space="preserve"><value>YMM4終了時にキャッシュ素材を自動で全削除します。常設ルームで受け取った素材は、あとで続きを編集できるように残します</value></data>
+<data name="TemporaryStorageTip" xml:space="preserve"><value>常設ルーム以外で受け取った素材を、YMM4終了時に削除します</value></data>
 <data name="KeepStorage" xml:space="preserve"><value>ストレージに保持 (次回以降もキャッシュ利用)</value></data>
 <data name="KeepStorageTip" xml:space="preserve"><value>一時フォルダに保存して、次回以降もそこから読み込みます</value></data>
 <data name="ConfirmLargeReceive" xml:space="preserve"><value>サイズの大きい素材ファイルを受け取る前に確認する</value></data>
@@ -223,7 +232,7 @@
 <data name="ConfirmBeforeSend" xml:space="preserve"><value>素材ファイルを送信する前に確認メッセージを表示する</value></data>
 <data name="ConfirmBeforeSendTip" xml:space="preserve"><value>他のユーザーに動画・画像・音声等のファイルが自動送信される前に確認ダイアログを表示します</value></data>
 <data name="UseDirectTransfer" xml:space="preserve"><value>大きいファイルは参加者どうしで直接送る（WebRTC）</value></data>
-<data name="UseDirectTransferTip" xml:space="preserve"><value>4MB以上のファイルを中継サーバーを通さずに直接送信します。直接つながらない場合は中継サーバー経由に切り替わりますが、1GB以上のファイルは中継サーバーでは送れません。直接送信では、相手にあなたのIPアドレスが伝わります。オフにするとすぐに反映され、オンにした場合は次に部屋へ入ったときから有効になります。</value></data>
+<data name="UseDirectTransferTip" xml:space="preserve"><value>4MB以上のファイルを中継サーバーを通さずに直接送ります（相手にIPアドレスが伝わります）</value></data>
 <data name="DirectTransferAskTitle" xml:space="preserve"><value>ファイルの送り方</value></data>
 <data name="DirectTransferAskMessage" xml:space="preserve"><value>大きいファイル（4MB以上）を参加者どうしで直接送りますか？
 
@@ -381,10 +390,7 @@ YMM4が落ちたか、通信が途切れている可能性があります。
 {1}
 
 同名のキャラクターがある場合はそちらに紐づけて続行します。</value></data>
-<data name="CharacterListUnreadable" xml:space="preserve"><value>キャラクター一覧を読み取れませんでした。</value></data>
-<data name="CharacterSettingsTypeMissing" xml:space="preserve"><value>CharacterSettings 型が見つかりません。</value></data>
 <data name="CharacterSettingsInstanceMissing" xml:space="preserve"><value>CharacterSettings のインスタンスを取得できません。</value></data>
-<data name="CharacterSettingsListMissing" xml:space="preserve"><value>CharacterSettings.Characters が見つかりません。</value></data>
 <data name="MediaNotReceivedAddedLead" xml:space="preserve"><value>{0} が追加したアイテムで使われている以下のファイルが届かなかったため、アイテムを追加できませんでした。</value></data>
 <data name="ResendFromSenderNote" xml:space="preserve"><value>送信側で「データを同期する」を実行すると、もう一度送信されます。</value></data>
 <data name="ItemNeedsPluginNote" xml:space="preserve"><value>該当するアイテムは追加できませんでした。プラグインを導入すると表示できます。</value></data>

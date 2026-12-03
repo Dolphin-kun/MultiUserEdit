@@ -24,6 +24,7 @@ namespace MultiUserEdit.Commons
 
             var showedSceneTabs = SceneTabRefresher.ShowsSceneTabs(Scenes);
 
+            var restoring = restoringFromServer;
             isApplyingSyncScenes = true;
             try
             {
@@ -33,6 +34,9 @@ namespace MultiUserEdit.Commons
             {
                 isApplyingSyncScenes = false;
             }
+
+            if (restoring) FinishRestore();
+            if (!isManual) SendCurrentCursor(null);
 
             if (showedSceneTabs != SceneTabRefresher.ShowsSceneTabs(Scenes)) RequestSceneTabRefresh();
         }
@@ -65,7 +69,7 @@ namespace MultiUserEdit.Commons
                 awaitingInitialSync = false;
             }
 
-            if (!isManual && Scenes.Timelines.Any(t => t.Items.Count > 0))
+            if (!isManual && !restoringFromServer && Scenes.Timelines.Any(t => t.Items.Count > 0))
             {
                 var result = MessageBox.Show(
                     Texts.InitialSyncConfirm,
@@ -80,6 +84,7 @@ namespace MultiUserEdit.Commons
             }
 
             RememberLocalOriginals();
+            ApplyRememberedProjectPath();
             eventSender.ClearAllBaselines();
             SceneIdMap.Clear();
 
@@ -222,7 +227,7 @@ namespace MultiUserEdit.Commons
                         {
                             TransferWaiter.WhenFilesReady(activeViewModel, pending,
                                 () => AddSyncedItem(timeline, onlineItem, ownerId, canWait: false),
-                                TransferWaiter.DefaultTimeout);
+                                FileWaitTimeout);
                             return;
                         }
 
@@ -263,7 +268,7 @@ namespace MultiUserEdit.Commons
                                 item)),
                             item,
                             ItemSerializerOptions.Default),
-                        TransferWaiter.DefaultTimeout);
+                        FileWaitTimeout);
                 }
             }
             catch
@@ -407,12 +412,17 @@ namespace MultiUserEdit.Commons
             return overFile.Count == 0 ? ([], null) : (overFile, overControl);
         }
 
+        internal TimeSpan? FileWaitTimeout => IsKeptRoom ? null : TransferWaiter.DefaultTimeout;
+
         private bool IsTrustedSyncSource(Guid executorId) =>
             IsFromHost(executorId) || (IsKeptRoom && executorId == SessionClient.ServerUserId);
 
+        private bool AcceptsSyncFrom(Guid executorId, bool isManual) =>
+            IsTrustedSyncSource(executorId) || (isManual && pendingManualSyncSource == executorId);
+
         internal void HandleSyncScenesBegin(SyncScenesBeginEvent evt)
         {
-            if (!evt.IsManual && !IsTrustedSyncSource(evt.ExecutorId)) return;
+            if (!AcceptsSyncFrom(evt.ExecutorId, evt.IsManual)) return;
 
             syncScenesTransfer.BeginHolding(evt.SyncId);
 
@@ -422,7 +432,7 @@ namespace MultiUserEdit.Commons
 
         internal void HandleSyncScenesChunk(SyncScenesChunkEvent evt)
         {
-            if (!evt.IsManual && !IsTrustedSyncSource(evt.ExecutorId)) return;
+            if (!AcceptsSyncFrom(evt.ExecutorId, evt.IsManual)) return;
 
             var scenes = syncScenesTransfer.Receive(evt);
             if (scenes == null) return;
@@ -469,9 +479,7 @@ namespace MultiUserEdit.Commons
 
             var previous = isApplyingRemoteEvent;
             isApplyingRemoteEvent = true;
-            using var undoScope = suppressRedraw
-                ? UndoRecordSuppressor.SuppressSilently(undoRedoManager)
-                : UndoRecordSuppressor.Suppress(undoRedoManager);
+            using var undoScope = UndoRecordSuppressor.Suppress(undoRedoManager, notify: !suppressRedraw);
             try
             {
                 eventDispatcher.Dispatch(editEvent, activeViewModel);
