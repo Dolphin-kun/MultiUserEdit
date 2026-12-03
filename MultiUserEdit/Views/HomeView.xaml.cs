@@ -2,6 +2,8 @@
 using MultiUserEdit.ViewModels;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Threading;
 
 namespace MultiUserEdit.Views
 {
@@ -32,6 +34,59 @@ namespace MultiUserEdit.Views
         {
             Dispatcher.BeginInvoke(() => InputRoomIdPasswordBox.Password = string.Empty,
                 System.Windows.Threading.DispatcherPriority.Background);
+        }
+
+        private void ShowDropDown(Button button, ContextMenu menu)
+        {
+            menu.PlacementTarget = button;
+            menu.Placement = PlacementMode.Bottom;
+            Dispatcher.BeginInvoke(() => menu.IsOpen = true, DispatcherPriority.ContextIdle);
+        }
+
+        private void OnKeptRoomHistoryClick(object sender, RoutedEventArgs e)
+        {
+            if (sender is not Button button || DataContext is not MultiUserEditViewModel viewModel) return;
+
+            var menu = new ContextMenu();
+            if (viewModel.KeptRoomHistory.Count == 0)
+            {
+                menu.Items.Add(new MenuItem { Header = Texts.NoKeptRoomHistory, IsEnabled = false });
+            }
+            foreach (var record in viewModel.KeptRoomHistory)
+            {
+                var item = new MenuItem { Header = record.Label, ToolTip = record.ProjectPath };
+                var roomId = record.RoomId;
+                item.Click += async (_, _) => await viewModel.JoinKeptRoomAsync(roomId);
+                menu.Items.Add(item);
+            }
+            ShowDropDown(button, menu);
+        }
+
+        private async void OnKeptRoomMenuClick(object sender, RoutedEventArgs e)
+        {
+            if (sender is not Button button || DataContext is not MultiUserEditViewModel viewModel) return;
+
+            button.IsEnabled = false;
+            var versions = await viewModel.RequestKeptRoomVersionsAsync();
+            button.IsEnabled = true;
+
+            var restore = new MenuItem { Header = Texts.RestoreKeptRoom };
+            if (versions.Count == 0)
+            {
+                restore.Items.Add(new MenuItem { Header = Texts.NoKeptRoomSnapshots, IsEnabled = false });
+            }
+            foreach (var version in versions.OrderByDescending(version => version.SavedAt))
+            {
+                var item = new MenuItem { Header = version.Label };
+                item.Click += async (_, _) => await viewModel.RestoreKeptRoomAsync(version);
+                restore.Items.Add(item);
+            }
+
+            var menu = new ContextMenu();
+            menu.Items.Add(restore);
+            menu.Items.Add(new Separator());
+            menu.Items.Add(new MenuItem { Header = Texts.DeleteKeptRoom, Command = viewModel.DeleteKeptRoomCommand });
+            ShowDropDown(button, menu);
         }
 
         private void OnParticipantMenuClick(object sender, RoutedEventArgs e)

@@ -93,6 +93,8 @@ namespace MultiUserEdit.Commons
                 MoveHostToTopIfNeeded(p);
             }
 
+            if (IsKeptRoom && !evt.IsReply && evt.UserId != LocalUserId) ReaskWantedFiles(evt.UserId);
+
             if (!IsHost && role == UserRole.Host && !IsCompatibleVersion(evt.Version))
             {
                 HandleHostVersionMismatch(evt.Version);
@@ -129,10 +131,20 @@ namespace MultiUserEdit.Commons
                     CanCatchUp = true
                 };
                 _ = sessionClient.SendAsync(null, replyEvt);
-
-                if (FirstOrDefaultTimeline != null)
-                    SendCursorMovedAsync(FirstOrDefaultTimeline.CurrentFrame);
+                SendCurrentCursor(evt.UserId);
             }
+        }
+
+        private void SendCurrentCursor(Guid? target)
+        {
+            if (IsSpectator || !IsConnected || FirstOrDefaultTimeline is not { } timeline) return;
+
+            var cursor = new CursorMovedEvent(timeline.CurrentFrame, Scenes?.Timelines.IndexOf(timeline) ?? 0, getIsPlayingFunc?.Invoke() ?? false)
+            {
+                DateTime = DateTime.UtcNow,
+                ExecutorId = LocalUserId
+            };
+            _ = sessionClient.SendAsync(target?.ToString(), cursor);
         }
 
         private bool versionMismatchHandled;
@@ -188,7 +200,7 @@ namespace MultiUserEdit.Commons
             Application.Current?.Dispatcher.InvokeAsync(() => MarkDeparted(userId));
         }
 
-        private static readonly TimeSpan DepartureDelay = TimeSpan.FromMinutes(30);
+        private static readonly TimeSpan DepartureDelay = TimeSpan.FromMinutes(5);
         private static readonly TimeSpan HostWatchInterval = TimeSpan.FromMinutes(1);
 
         private readonly Dictionary<Guid, DateTime> departedAt = [];
@@ -200,8 +212,18 @@ namespace MultiUserEdit.Commons
             var participant = Participants.FirstOrDefault(p => p.UserId == userId);
             if (participant == null) return;
 
-            participant.Status = UserStatus.Away;
+            participant.Status = UserStatus.Disconnected;
             departedAt[userId] = DateTime.UtcNow;
+            ReleasePeer(userId);
+        }
+
+        private void ReleasePeer(Guid userId)
+        {
+            peerFileChannels.TryRemove(userId, out _);
+            webParticipants.TryRemove(userId, out _);
+            directPeers.TryRemove(userId, out _);
+            peerTransport?.Forget(userId);
+            previewStreams.Forget(userId);
         }
 
         private void RemoveParticipant(Guid userId)
@@ -213,8 +235,7 @@ namespace MultiUserEdit.Commons
 
             CommitParticipationTime(participant);
             Participants.Remove(participant);
-            peerFileChannels.TryRemove(userId, out _);
-            webParticipants.TryRemove(userId, out _);
+            ReleasePeer(userId);
             permissionOverrides.TryRemove(userId, out _);
         }
 

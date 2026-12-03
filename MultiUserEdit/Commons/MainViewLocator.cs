@@ -1,4 +1,5 @@
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Windows;
 using YukkuriMovieMaker.Project;
 using YukkuriMovieMaker.Views;
@@ -7,18 +8,66 @@ namespace MultiUserEdit.Commons
 {
     internal static class MainViewLocator
     {
-        public static Window? Find(Scenes? scenes)
-        {
-            if (scenes == null || Application.Current == null) return null;
+        private const string ProjectFilePath = "ProjectFilePath";
+        private const string MainModelType = "YukkuriMovieMaker.Project.MainModel, YukkuriMovieMaker";
+        private static readonly FieldInfo? ModelField = typeof(MainView).Assembly.GetType("YukkuriMovieMaker.ViewModels.MainViewModel")?.GetField("model", BindingFlags.Instance | BindingFlags.NonPublic);
 
-            foreach (Window window in Application.Current.Windows)
+        [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "get_Scenes")]
+        private static extern Scenes GetScenes([UnsafeAccessorType(MainModelType)] object model);
+
+        [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "get_ProjectFilePath")]
+        private static extern string? GetProjectFilePath([UnsafeAccessorType(MainModelType)] object model);
+
+        [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "ChangeProjectPath")]
+        private static extern void ChangeProjectFilePath([UnsafeAccessorType(MainModelType)] object model, string path);
+
+        public static Window? Find(Scenes? scenes) => FindWithModel(scenes).Window;
+
+        public static object? FindModel(Scenes? scenes) => FindWithModel(scenes).Model;
+
+        private static (Window? Window, object? Model) FindWithModel(Scenes? scenes)
+        {
+            if (scenes == null || Application.Current == null || ModelField?.DeclaringType is not { } viewModelType) return (null, null);
+
+            try
             {
-                if (window is not MainView) continue;
-                var context = window.DataContext;
-                var model = context?.GetType().GetField("model", BindingFlags.Instance | BindingFlags.NonPublic)?.GetValue(context);
-                if (ReferenceEquals(model?.GetType().GetProperty("Scenes")?.GetValue(model), scenes)) return window;
+                foreach (Window window in Application.Current.Windows)
+                {
+                    if (window is not MainView || !viewModelType.IsInstanceOfType(window.DataContext)) continue;
+                    if (ModelField.GetValue(window.DataContext) is { } model && ReferenceEquals(GetScenes(model), scenes)) return (window, model);
+                }
             }
-            return null;
+            catch (MissingMemberException)
+            {
+            }
+            return (null, null);
+        }
+
+        private static bool IsMainModel(object? model) => model != null && ModelField?.FieldType.IsInstanceOfType(model) == true;
+
+        public static bool IsProjectFilePath(string? propertyName) => propertyName == ProjectFilePath;
+
+        public static string? GetProjectPath(object? model)
+        {
+            try
+            {
+                return IsMainModel(model) ? GetProjectFilePath(model!) : null;
+            }
+            catch (MissingMemberException)
+            {
+                return null;
+            }
+        }
+
+        public static void ChangeProjectPath(object? model, string path)
+        {
+            try
+            {
+                if (IsMainModel(model)) ChangeProjectFilePath(model!, path);
+            }
+            catch (MissingMemberException)
+            {
+            }
         }
     }
 }

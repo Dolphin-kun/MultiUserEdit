@@ -79,6 +79,7 @@ namespace MultiUserEdit.Networking
         public event Action<bool>? KeptRoomJoined;
         public event Action? SnapshotRequested;
         public event Action? ResyncRequired;
+        public event Action<string, string>? KeptRoomNotice;
 
         public bool HasUnacknowledgedEdits => networkProvider.HasUnacknowledgedEdits;
 
@@ -103,6 +104,7 @@ namespace MultiUserEdit.Networking
             this.networkProvider.KeptRoomInfoReceived += (_, hasSnapshot) => KeptRoomJoined?.Invoke(hasSnapshot);
             this.networkProvider.SnapshotRequested += () => SnapshotRequested?.Invoke();
             this.networkProvider.ResyncRequired += () => ResyncRequired?.Invoke();
+            this.networkProvider.KeptRoomNotice += (type, data) => KeptRoomNotice?.Invoke(type, data);
         }
 
         private readonly SemaphoreSlim stateLock = new(1, 1);

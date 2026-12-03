@@ -116,19 +116,7 @@ namespace MultiUserEdit.Commons
             return changed ? root.ToString(Newtonsoft.Json.Formatting.None) : itemJson;
         }
 
-        private static bool IsReceivedCopy(string path)
-        {
-            try
-            {
-                var shared = FileTransferManager.GetSaveDirectory();
-                return !string.IsNullOrEmpty(shared)
-                    && Path.GetFullPath(path).StartsWith(Path.GetFullPath(shared), StringComparison.OrdinalIgnoreCase);
-            }
-            catch
-            {
-                return false;
-            }
-        }
+        private static bool IsReceivedCopy(string path) => MediaFileResolver.IsReceivedCopy(path);
 
         private static IEnumerable<JProperty> Enumerate(JToken token)
         {

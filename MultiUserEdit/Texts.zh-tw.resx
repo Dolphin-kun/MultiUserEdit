@@ -110,18 +110,27 @@
 <data name="OpenUpdatePage" xml:space="preserve"><value>開啟更新頁面</value></data>
 <data name="Room" xml:space="preserve"><value>房間</value></data>
 <data name="NormalRoomLabel" xml:space="preserve"><value>一般房間</value></data>
-<data name="NormalRoomTip" xml:space="preserve"><value>可以使用到房主關閉房間為止。最多可加入 100 人。</value></data>
+<data name="NormalRoomTip" xml:space="preserve"><value>可使用到房主關閉為止的房間，最多可加入 100 人</value></data>
 <data name="KeptRoomLabel" xml:space="preserve"><value>常駐房間</value></data>
-<data name="KeptRoomTip" xml:space="preserve"><value>即使房主不在也能繼續的房間。內容儲存在伺服器上，最後一次使用 30 天後刪除。如果在沒有任何項目的情況下所有人都離開，房間會立即刪除。每人最多可建立 3 個。</value></data>
+<data name="KeptRoomTip" xml:space="preserve"><value>即使房主不在也能繼續的房間，最後一次使用 30 天後刪除（每人最多 3 個）</value></data>
 <data name="DeleteKeptRoom" xml:space="preserve"><value>刪除常駐房間</value></data>
 <data name="DeleteKeptRoomConfirm" xml:space="preserve"><value>將刪除此常駐房間。儲存在伺服器上的內容將被清除，房間內的人也會退出。確定嗎？</value></data>
+<data name="UntitledProject" xml:space="preserve"><value>未命名專案</value></data>
+<data name="KeptRoomHistoryTip" xml:space="preserve"><value>從加入過的常駐房間中選擇並加入</value></data>
+<data name="NoKeptRoomHistory" xml:space="preserve"><value>還沒有加入過常駐房間</value></data>
+<data name="KeptRoomMenuTip" xml:space="preserve"><value>將常駐房間還原到之前的狀態或刪除</value></data>
+<data name="RestoreKeptRoom" xml:space="preserve"><value>還原到之前的狀態</value></data>
+<data name="RestoreKeptRoomConfirm" xml:space="preserve"><value>專案將還原到 {0} 時的狀態，房間內所有人的內容都會被替換。目前的狀態也會保留在歷史中，之後可以復原。確定嗎？</value></data>
+<data name="NoKeptRoomSnapshots" xml:space="preserve"><value>還沒有可以還原的狀態</value></data>
+<data name="KeptRoomRestored" xml:space="preserve"><value>房主已將專案還原到 {0} 時的狀態。</value></data>
+<data name="RestoreFailed" xml:space="preserve"><value>無法還原到之前的狀態。請稍後再試。</value></data>
 <data name="RoomKeptLimit" xml:space="preserve"><value>每人最多可擁有 3 個常駐房間。請進入不再使用的常駐房間並點擊「刪除常駐房間」後再建立。最後一次使用 30 天後的常駐房間會自動刪除。</value></data>
 <data name="CreateRoom" xml:space="preserve"><value>建立房間</value></data>
 <data name="JoinExistingRoom" xml:space="preserve"><value>加入現有房間</value></data>
 <data name="JoinFromClipboard" xml:space="preserve"><value>透過剪貼簿中的連結加入</value></data>
 <data name="Join" xml:space="preserve"><value>加入</value></data>
 <data name="SyncDataTip" xml:space="preserve"><value>將時間軸內容重新與房主保持一致</value></data>
-<data name="Disconnect" xml:space="preserve"><value>中斷連線</value></data>
+<data name="Disconnect" xml:space="preserve"><value>退出</value></data>
 <data name="CopyId" xml:space="preserve"><value>複製 ID</value></data>
 <data name="CopyInviteLink" xml:space="preserve"><value>複製邀請連結</value></data>
 <data name="ParticipantList" xml:space="preserve"><value>參與者列表</value></data>
@@ -212,7 +221,7 @@
 <data name="FileSharingCache" xml:space="preserve"><value>檔案共享・快取</value></data>
 <data name="ReceivedFileStorage" xml:space="preserve"><value>接收檔案的保存方式</value></data>
 <data name="TemporaryStorage" xml:space="preserve"><value>工作階段期間暫存（結束時自動清除）</value></data>
-<data name="TemporaryStorageTip" xml:space="preserve"><value>YMM4 結束時自動刪除所有快取素材。在常駐房間中收到的素材會保留，以便之後繼續編輯</value></data>
+<data name="TemporaryStorageTip" xml:space="preserve"><value>YMM4 結束時刪除在常駐房間以外收到的素材</value></data>
 <data name="KeepStorage" xml:space="preserve"><value>保留在儲存空間中（之後繼續使用快取）</value></data>
 <data name="KeepStorageTip" xml:space="preserve"><value>儲存到暫存資料夾，之後也從那裡讀取</value></data>
 <data name="ConfirmLargeReceive" xml:space="preserve"><value>接收大型素材檔案前確認</value></data>
@@ -223,7 +232,7 @@
 <data name="ConfirmBeforeSend" xml:space="preserve"><value>傳送素材檔案前顯示確認訊息</value></data>
 <data name="ConfirmBeforeSendTip" xml:space="preserve"><value>在影片・圖片・音訊等檔案自動傳送給其他使用者前顯示確認對話方塊</value></data>
 <data name="UseDirectTransfer" xml:space="preserve"><value>大型檔案在參與者之間直接傳送（WebRTC）</value></data>
-<data name="UseDirectTransferTip" xml:space="preserve"><value>4MB以上的檔案不經過中繼伺服器而直接傳送。無法直接連線時會改用中繼伺服器，但1GB以上的檔案無法透過中繼伺服器傳送。直接傳送時，對方會得知你的IP位址。關閉後立即生效，開啟後會在下次進入房間時生效。</value></data>
+<data name="UseDirectTransferTip" xml:space="preserve"><value>4MB 以上的檔案不經過中繼伺服器直接傳送（對方會得知你的 IP 位址）</value></data>
 <data name="DirectTransferAskTitle" xml:space="preserve"><value>檔案傳送方式</value></data>
 <data name="DirectTransferAskMessage" xml:space="preserve"><value>是否在參與者之間直接傳送大型檔案（4MB以上）？
 
@@ -381,10 +390,7 @@ YMM4 可能已當機，或通訊已中斷。
 {1}
 
 如有同名角色，將連結到該角色並繼續。</value></data>
-<data name="CharacterListUnreadable" xml:space="preserve"><value>無法讀取角色列表。</value></data>
-<data name="CharacterSettingsTypeMissing" xml:space="preserve"><value>找不到 CharacterSettings 型別。</value></data>
 <data name="CharacterSettingsInstanceMissing" xml:space="preserve"><value>無法取得 CharacterSettings 執行個體。</value></data>
-<data name="CharacterSettingsListMissing" xml:space="preserve"><value>找不到 CharacterSettings.Characters。</value></data>
 <data name="MediaNotReceivedAddedLead" xml:space="preserve"><value>{0} 新增的項目所使用的以下檔案未送達，因此無法新增該項目。</value></data>
 <data name="ResendFromSenderNote" xml:space="preserve"><value>傳送方執行「同步資料」後會再次傳送。</value></data>
 <data name="ItemNeedsPluginNote" xml:space="preserve"><value>無法新增相應的項目。安裝外掛後即可顯示。</value></data>

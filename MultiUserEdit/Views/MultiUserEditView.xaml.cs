@@ -1,6 +1,7 @@
 ﻿using MultiUserEdit.Commons;
 using MultiUserEdit.ViewModels;
 using MultiUserEdit.Views.Controls;
+using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Controls;
 using YukkuriMovieMaker.Settings;
@@ -26,6 +27,10 @@ namespace MultiUserEdit.Views
         private SidebarButton? lastMainNavButton;
 
         private const double CompactSidebarThreshold = 96;
+        private const string PreviewViewModelName = "YukkuriMovieMaker.ViewModels.PreviewViewModel";
+
+        [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "get_IsPlaying")]
+        private static extern bool GetIsPlaying([UnsafeAccessorType(PreviewViewModelName + ", YukkuriMovieMaker")] object previewViewModel);
 
         public MultiUserEditView()
         {
@@ -79,7 +84,7 @@ namespace MultiUserEdit.Views
             viewModel.AdornerManager?.AttachAdorner(viewModel);
 
             var previewVm = (VisualTreeHelperExtensions.FindVisualChild<PreviewView>(parentWindow) as FrameworkElement)?.DataContext;
-            var isPlayingProp = previewVm?.GetType().GetProperty("IsPlaying");
+            var canReadPlaying = previewVm?.GetType().FullName == PreviewViewModelName;
 
             Commons.PlaybackStateWatcher.Watch(previewVm, viewModel);
 
@@ -87,10 +92,12 @@ namespace MultiUserEdit.Views
             {
                 try
                 {
-                    if (previewVm != null && isPlayingProp?.GetValue(previewVm) is bool b) return b;
+                    return canReadPlaying && GetIsPlaying(previewVm!);
                 }
-                catch { }
-                return false;
+                catch (MissingMemberException)
+                {
+                    return false;
+                }
             }
 
             viewModel.SetPreviewSeekAction(

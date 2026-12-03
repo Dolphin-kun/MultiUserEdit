@@ -110,18 +110,27 @@
 <data name="OpenUpdatePage" xml:space="preserve"><value>فتح صفحة التحديث</value></data>
 <data name="Room" xml:space="preserve"><value>الغرفة</value></data>
 <data name="NormalRoomLabel" xml:space="preserve"><value>غرفة عادية</value></data>
-<data name="NormalRoomTip" xml:space="preserve"><value>غرفة يمكنك استخدامها حتى يغلقها المضيف. يمكن أن ينضم إليها حتى 100 شخص.</value></data>
+<data name="NormalRoomTip" xml:space="preserve"><value>غرفة تبقى حتى يغلقها المضيف ويمكن أن ينضم إليها حتى 100 شخص</value></data>
 <data name="KeptRoomLabel" xml:space="preserve"><value>غرفة دائمة</value></data>
-<data name="KeptRoomTip" xml:space="preserve"><value>غرفة تستمر حتى في غياب المضيف. يُحفظ محتواها على الخادم ويُحذف بعد 30 يومًا من آخر استخدام. إذا غادر الجميع دون وجود أي عنصر، تُحذف فورًا. يمكن لكل شخص إنشاء 3 غرف كحد أقصى.</value></data>
+<data name="KeptRoomTip" xml:space="preserve"><value>غرفة تستمر دون المضيف وتُحذف بعد 30 يومًا من آخر استخدام (حتى 3 لكل شخص)</value></data>
 <data name="DeleteKeptRoom" xml:space="preserve"><value>حذف الغرفة الدائمة</value></data>
 <data name="DeleteKeptRoomConfirm" xml:space="preserve"><value>سيتم حذف هذه الغرفة الدائمة. سيُحذف محتواها المحفوظ على الخادم وسيغادرها جميع الموجودين فيها. هل تريد المتابعة؟</value></data>
+<data name="UntitledProject" xml:space="preserve"><value>مشروع بلا عنوان</value></data>
+<data name="KeptRoomHistoryTip" xml:space="preserve"><value>اختر غرفة دائمة انضممت إليها من قبل</value></data>
+<data name="NoKeptRoomHistory" xml:space="preserve"><value>لم تنضم إلى أي غرفة دائمة بعد</value></data>
+<data name="KeptRoomMenuTip" xml:space="preserve"><value>يعيد الغرفة الدائمة إلى حالة سابقة أو يحذفها</value></data>
+<data name="RestoreKeptRoom" xml:space="preserve"><value>الرجوع إلى حالة سابقة</value></data>
+<data name="RestoreKeptRoomConfirm" xml:space="preserve"><value>سيعود المشروع إلى حالته في {0} لجميع من في الغرفة. تُحفظ الحالة الحالية في السجل، لذا يمكنك التراجع لاحقًا. هل تريد المتابعة؟</value></data>
+<data name="NoKeptRoomSnapshots" xml:space="preserve"><value>لا توجد حالة سابقة بعد</value></data>
+<data name="KeptRoomRestored" xml:space="preserve"><value>أعاد المالك المشروع إلى حالته في {0}.</value></data>
+<data name="RestoreFailed" xml:space="preserve"><value>تعذّر الرجوع إلى الحالة السابقة. انتظر قليلاً ثم حاول مرة أخرى.</value></data>
 <data name="RoomKeptLimit" xml:space="preserve"><value>يمكنك امتلاك 3 غرف دائمة كحد أقصى. ادخل إلى غرفة لم تعد تستخدمها واضغط "حذف الغرفة الدائمة" قبل إنشاء غرفة جديدة. تُحذف الغرف الدائمة تلقائيًا بعد 30 يومًا من آخر استخدام.</value></data>
 <data name="CreateRoom" xml:space="preserve"><value>إنشاء غرفة</value></data>
 <data name="JoinExistingRoom" xml:space="preserve"><value>الانضمام إلى غرفة موجودة</value></data>
 <data name="JoinFromClipboard" xml:space="preserve"><value>الانضمام عبر الرابط في الحافظة</value></data>
 <data name="Join" xml:space="preserve"><value>انضمام</value></data>
 <data name="SyncDataTip" xml:space="preserve"><value>يعيد مطابقة مخططك الزمني مع المضيف</value></data>
-<data name="Disconnect" xml:space="preserve"><value>قطع الاتصال</value></data>
+<data name="Disconnect" xml:space="preserve"><value>مغادرة</value></data>
 <data name="CopyId" xml:space="preserve"><value>نسخ المعرّف</value></data>
 <data name="CopyInviteLink" xml:space="preserve"><value>نسخ رابط الدعوة</value></data>
 <data name="ParticipantList" xml:space="preserve"><value>المشاركون</value></data>
@@ -212,7 +221,7 @@
 <data name="FileSharingCache" xml:space="preserve"><value>مشاركة الملفات وذاكرة التخزين المؤقت</value></data>
 <data name="ReceivedFileStorage" xml:space="preserve"><value>طريقة حفظ الملفات المستلمة</value></data>
 <data name="TemporaryStorage" xml:space="preserve"><value>حفظ مؤقت أثناء الجلسة (يُحذف عند الخروج)</value></data>
-<data name="TemporaryStorageTip" xml:space="preserve"><value>يحذف جميع المواد المخزنة مؤقتًا عند إغلاق YMM4. تُحفظ المواد المستلمة في غرفة دائمة لتتمكن من المتابعة لاحقًا</value></data>
+<data name="TemporaryStorageTip" xml:space="preserve"><value>يحذف المواد المستلمة خارج الغرف الدائمة عند إغلاق YMM4</value></data>
 <data name="KeepStorage" xml:space="preserve"><value>الاحتفاظ على القرص (إعادة استخدام ذاكرة التخزين المؤقت لاحقًا)</value></data>
 <data name="KeepStorageTip" xml:space="preserve"><value>يحفظ في مجلد مؤقت ويحمّل منه في المرات القادمة</value></data>
 <data name="ConfirmLargeReceive" xml:space="preserve"><value>السؤال قبل استلام ملفات المواد الكبيرة</value></data>
@@ -223,7 +232,7 @@
 <data name="ConfirmBeforeSend" xml:space="preserve"><value>السؤال قبل إرسال ملفات المواد</value></data>
 <data name="ConfirmBeforeSendTip" xml:space="preserve"><value>يعرض تأكيدًا قبل إرسال ملفات الفيديو والصور والصوت وغيرها تلقائيًا إلى المستخدمين الآخرين</value></data>
 <data name="UseDirectTransfer" xml:space="preserve"><value>إرسال الملفات الكبيرة مباشرة بين المشاركين (WebRTC)</value></data>
-<data name="UseDirectTransferTip" xml:space="preserve"><value>يرسل الملفات التي حجمها 4 ميغابايت أو أكثر مباشرةً دون المرور بخادم الترحيل. إذا تعذّر الاتصال المباشر، يُستخدم خادم الترحيل، لكن لا يمكن إرسال الملفات التي حجمها 1 غيغابايت أو أكثر عبره. يؤدي الإرسال المباشر إلى مشاركة عنوان IP الخاص بك مع المشارك الآخر. يسري الإيقاف فورًا، ويسري التشغيل عند دخولك غرفة في المرة القادمة.</value></data>
+<data name="UseDirectTransferTip" xml:space="preserve"><value>يرسل الملفات بحجم 4 ميغابايت أو أكثر مباشرةً دون خادم الترحيل (يُشارك عنوان IP الخاص بك مع المشارك الآخر)</value></data>
 <data name="DirectTransferAskTitle" xml:space="preserve"><value>طريقة إرسال الملفات</value></data>
 <data name="DirectTransferAskMessage" xml:space="preserve"><value>هل تريد إرسال الملفات الكبيرة (4 ميغابايت أو أكثر) مباشرةً بين المشاركين؟
 
@@ -381,10 +390,7 @@
 {1}
 
 إذا وُجدت شخصية بالاسم نفسه فسيتم ربطها بها والمتابعة.</value></data>
-<data name="CharacterListUnreadable" xml:space="preserve"><value>تعذّرت قراءة قائمة الشخصيات.</value></data>
-<data name="CharacterSettingsTypeMissing" xml:space="preserve"><value>لم يُعثر على النوع CharacterSettings.</value></data>
 <data name="CharacterSettingsInstanceMissing" xml:space="preserve"><value>تعذّر الحصول على مثيل CharacterSettings.</value></data>
-<data name="CharacterSettingsListMissing" xml:space="preserve"><value>لم يُعثر على CharacterSettings.Characters.</value></data>
 <data name="MediaNotReceivedAddedLead" xml:space="preserve"><value>لم يصل الملف التالي الذي يستخدمه عنصر أضافه {0}، لذا تعذّرت إضافة العنصر.</value></data>
 <data name="ResendFromSenderNote" xml:space="preserve"><value>سيُرسل مرة أخرى عندما يشغّل المُرسِل «مزامنة البيانات».</value></data>
 <data name="ItemNeedsPluginNote" xml:space="preserve"><value>تعذّرت إضافة العنصر. ثبّت الإضافة لعرضه.</value></data>

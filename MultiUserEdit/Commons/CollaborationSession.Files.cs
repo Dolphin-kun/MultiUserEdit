@@ -58,6 +58,20 @@ namespace MultiUserEdit.Commons
             }
         }
 
+        private void ReaskWantedFiles(Guid target)
+        {
+            string[] names;
+            lock (wantedFiles) names = [.. wantedFiles.Keys];
+            names = [.. names.Where(name => !HasOrIsReceiving(name)).Take(MaxFilesPerRequest)];
+            if (names.Length == 0 || !sessionClient.IsConnected) return;
+
+            _ = sessionClient.SendAsync(target.ToString(), new FileWantedEvent(names)
+            {
+                DateTime = DateTime.UtcNow,
+                ExecutorId = LocalUserId
+            });
+        }
+
         private bool HasOrIsReceiving(string name) =>
             MediaFileResolver.ResolveLocalOriginal(name) != null
             || File.Exists(MediaFileResolver.ResolveLocalTempPath(name))

@@ -110,18 +110,27 @@
 <data name="OpenUpdatePage" xml:space="preserve"><value>Abrir página de actualización</value></data>
 <data name="Room" xml:space="preserve"><value>Sala</value></data>
 <data name="NormalRoomLabel" xml:space="preserve"><value>Sala normal</value></data>
-<data name="NormalRoomTip" xml:space="preserve"><value>Una sala que puedes usar hasta que el anfitrión la cierre. Pueden unirse hasta 100 personas.</value></data>
+<data name="NormalRoomTip" xml:space="preserve"><value>Una sala que dura hasta que el anfitrión la cierra, con hasta 100 personas</value></data>
 <data name="KeptRoomLabel" xml:space="preserve"><value>Sala permanente</value></data>
-<data name="KeptRoomTip" xml:space="preserve"><value>Una sala que sigue funcionando aunque el anfitrión no esté. Su contenido se guarda en el servidor y se elimina 30 días después del último uso. Si todos salen sin que haya ningún elemento, se elimina de inmediato. Cada persona puede tener hasta 3.</value></data>
+<data name="KeptRoomTip" xml:space="preserve"><value>Una sala que sigue sin el anfitrión y se elimina 30 días después del último uso (hasta 3 por persona)</value></data>
 <data name="DeleteKeptRoom" xml:space="preserve"><value>Eliminar sala permanente</value></data>
 <data name="DeleteKeptRoomConfirm" xml:space="preserve"><value>Se eliminará esta sala permanente. Se borrará su contenido guardado en el servidor y todos los que estén dentro saldrán. ¿Continuar?</value></data>
+<data name="UntitledProject" xml:space="preserve"><value>Proyecto sin título</value></data>
+<data name="KeptRoomHistoryTip" xml:space="preserve"><value>Elige una sala permanente en la que ya estuviste</value></data>
+<data name="NoKeptRoomHistory" xml:space="preserve"><value>Aún no te has unido a ninguna sala permanente</value></data>
+<data name="KeptRoomMenuTip" xml:space="preserve"><value>Restaura la sala permanente a un estado anterior o la elimina</value></data>
+<data name="RestoreKeptRoom" xml:space="preserve"><value>Volver a un estado anterior</value></data>
+<data name="RestoreKeptRoomConfirm" xml:space="preserve"><value>El proyecto volverá a como estaba el {0} para todos en la sala. El estado actual se guarda en el historial, así que podrás deshacerlo. ¿Continuar?</value></data>
+<data name="NoKeptRoomSnapshots" xml:space="preserve"><value>Todavía no hay un estado anterior al que volver</value></data>
+<data name="KeptRoomRestored" xml:space="preserve"><value>El propietario volvió el proyecto a como estaba el {0}.</value></data>
+<data name="RestoreFailed" xml:space="preserve"><value>No se pudo volver al estado anterior. Espera un momento e inténtalo de nuevo.</value></data>
 <data name="RoomKeptLimit" xml:space="preserve"><value>Puedes tener hasta 3 salas permanentes. Entra en una que ya no uses y pulsa "Eliminar sala permanente" antes de crear otra. Las salas permanentes se eliminan automáticamente 30 días después del último uso.</value></data>
 <data name="CreateRoom" xml:space="preserve"><value>Crear sala</value></data>
 <data name="JoinExistingRoom" xml:space="preserve"><value>Unirse a una sala existente</value></data>
 <data name="JoinFromClipboard" xml:space="preserve"><value>Unirse con el enlace del portapapeles</value></data>
 <data name="Join" xml:space="preserve"><value>Unirse</value></data>
 <data name="SyncDataTip" xml:space="preserve"><value>Vuelve a igualar tu línea de tiempo con la del anfitrión</value></data>
-<data name="Disconnect" xml:space="preserve"><value>Desconectar</value></data>
+<data name="Disconnect" xml:space="preserve"><value>Salir</value></data>
 <data name="CopyId" xml:space="preserve"><value>Copiar ID</value></data>
 <data name="CopyInviteLink" xml:space="preserve"><value>Copiar enlace de invitación</value></data>
 <data name="ParticipantList" xml:space="preserve"><value>Participantes</value></data>
@@ -212,7 +221,7 @@
 <data name="FileSharingCache" xml:space="preserve"><value>Uso compartido de archivos y caché</value></data>
 <data name="ReceivedFileStorage" xml:space="preserve"><value>Cómo se guardan los archivos recibidos</value></data>
 <data name="TemporaryStorage" xml:space="preserve"><value>Guardar solo durante la sesión (se borra al salir)</value></data>
-<data name="TemporaryStorageTip" xml:space="preserve"><value>Borra todos los recursos en caché al cerrar YMM4. Los recibidos en una sala permanente se conservan para que puedas continuar más tarde</value></data>
+<data name="TemporaryStorageTip" xml:space="preserve"><value>Borra al cerrar YMM4 los recursos recibidos fuera de las salas permanentes</value></data>
 <data name="KeepStorage" xml:space="preserve"><value>Conservar en disco (reutilizar la caché la próxima vez)</value></data>
 <data name="KeepStorageTip" xml:space="preserve"><value>Guarda en una carpeta temporal y carga desde allí la próxima vez</value></data>
 <data name="ConfirmLargeReceive" xml:space="preserve"><value>Preguntar antes de recibir archivos de recursos grandes</value></data>
@@ -223,7 +232,7 @@
 <data name="ConfirmBeforeSend" xml:space="preserve"><value>Preguntar antes de enviar archivos de recursos</value></data>
 <data name="ConfirmBeforeSendTip" xml:space="preserve"><value>Muestra una confirmación antes de que se envíen automáticamente vídeos, imágenes, audio y otros archivos a otros usuarios</value></data>
 <data name="UseDirectTransfer" xml:space="preserve"><value>Enviar archivos grandes directamente entre participantes (WebRTC)</value></data>
-<data name="UseDirectTransferTip" xml:space="preserve"><value>Envía directamente los archivos de 4 MB o más sin pasar por el servidor de retransmisión. Si no es posible conectar directamente, se usa el servidor de retransmisión, pero los archivos de 1 GB o más no se pueden enviar por él. El envío directo comparte tu dirección IP con el otro participante. Desactivarlo tiene efecto de inmediato; activarlo tiene efecto la próxima vez que entres en una sala.</value></data>
+<data name="UseDirectTransferTip" xml:space="preserve"><value>Envía directamente los archivos de 4 MB o más sin pasar por el servidor de retransmisión (tu dirección IP se comparte con el otro participante)</value></data>
 <data name="DirectTransferAskTitle" xml:space="preserve"><value>Cómo enviar archivos</value></data>
 <data name="DirectTransferAskMessage" xml:space="preserve"><value>¿Enviar los archivos grandes (4 MB o más) directamente entre participantes?
 
@@ -381,10 +390,7 @@ Revisa tu red; puede que aparezca al volver a abrir el proyecto.</value></data>
 {1}
 
 Si existe un personaje con el mismo nombre, se vinculará a ese.</value></data>
-<data name="CharacterListUnreadable" xml:space="preserve"><value>No se pudo leer la lista de personajes.</value></data>
-<data name="CharacterSettingsTypeMissing" xml:space="preserve"><value>No se encontró el tipo CharacterSettings.</value></data>
 <data name="CharacterSettingsInstanceMissing" xml:space="preserve"><value>No se pudo obtener la instancia de CharacterSettings.</value></data>
-<data name="CharacterSettingsListMissing" xml:space="preserve"><value>No se encontró CharacterSettings.Characters.</value></data>
 <data name="MediaNotReceivedAddedLead" xml:space="preserve"><value>No llegó el siguiente archivo usado por un elemento que añadió {0}, así que no se pudo añadir el elemento.</value></data>
 <data name="ResendFromSenderNote" xml:space="preserve"><value>Se volverá a enviar cuando el remitente ejecute «Sincronizar datos».</value></data>
 <data name="ItemNeedsPluginNote" xml:space="preserve"><value>No se pudo añadir el elemento. Instala el complemento para mostrarlo.</value></data>
