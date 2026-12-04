@@ -21,6 +21,6 @@ namespace MultiUserEdit
 
         public PluginDetailsAttribute Details => GetType().GetCustomAttribute<PluginDetailsAttribute>() ?? new();
 
-        public IPluginUpdater? Updater { get; } = new Commons.Ymm4InfoPluginUpdater<MultiUserEditPlugin>(Commons.UpdateChecker.PostId);
+        public IPluginUpdater? Updater { get; } = new GitHubReleasesPluginUpdater<MultiUserEditPlugin>("Dolphin-kun", "MultiUserEdit");
     }
 }

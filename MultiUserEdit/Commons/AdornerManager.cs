@@ -11,13 +11,9 @@ namespace MultiUserEdit.Commons
 {
     public class AdornerManager(Func<Window?> findMainView)
     {
-        private AdornerLayer? adornerLayer;
-        private TimelineCollaborationAdorner? collaborationAdorner;
-        private Grid? timelineViewboxGrid;
-        private CancellationTokenSource? attachCts;
+        private readonly Dictionary<Grid, (AdornerLayer Layer, TimelineCollaborationAdorner Adorner)> attached = [];
         private DispatcherTimer? monitorTimer;
         private CollaborationSession? currentSession;
-        private bool isAttaching;
 
         public void AttachAdorner(MultiUserEditViewModel viewModel)
         {
@@ -29,16 +25,11 @@ namespace MultiUserEdit.Commons
 
         public void AttachAdorner(CollaborationSession session)
         {
-            currentSession = session;
-
             Application.Current?.Dispatcher.InvokeAsync(() =>
             {
-                attachCts?.Cancel();
-                DetachAdornerInternal();
-
-                attachCts = new CancellationTokenSource();
-                _ = TryAttachAsync(session, attachCts.Token);
-
+                if (!ReferenceEquals(currentSession, session)) DetachAll();
+                currentSession = session;
+                Refresh();
                 StartMonitor();
             }, DispatcherPriority.Loaded);
         }
@@ -49,26 +40,21 @@ namespace MultiUserEdit.Commons
             {
                 StopMonitor();
                 currentSession = null;
-                attachCts?.Cancel();
-                attachCts = null;
-                DetachAdornerInternal();
+                DetachAll();
             });
         }
 
-        private void DetachAdornerInternal()
+        private void DetachAll()
         {
-            if (collaborationAdorner != null)
-            {
-                collaborationAdorner.Detach();
-                if (adornerLayer != null)
-                {
-                    try { adornerLayer.Remove(collaborationAdorner); } catch { }
-                }
-            }
+            foreach (var grid in attached.Keys.ToList()) Detach(grid);
+        }
 
-            collaborationAdorner = null;
-            adornerLayer = null;
-            timelineViewboxGrid = null;
+        private void Detach(Grid grid)
+        {
+            if (!attached.Remove(grid, out var entry)) return;
+
+            entry.Adorner.Detach();
+            try { entry.Layer.Remove(entry.Adorner); } catch { }
         }
 
         private void StartMonitor()
@@ -89,88 +75,30 @@ namespace MultiUserEdit.Commons
         private void MonitorTick(object? sender, EventArgs e)
         {
             if (currentSession == null) { StopMonitor(); return; }
-
-            if (collaborationAdorner != null && !IsAdornerStillShown())
-            {
-                DetachAdornerInternal();
-            }
-
-            if (collaborationAdorner == null && !isAttaching)
-            {
-                attachCts?.Cancel();
-                attachCts = new CancellationTokenSource();
-                _ = TryAttachAsync(currentSession, attachCts.Token);
-            }
+            Refresh();
         }
 
-        private bool IsAdornerStillShown()
+        private void Refresh()
         {
-            var grid = timelineViewboxGrid;
-            if (grid == null || PresentationSource.FromVisual(grid) == null) return false;
+            if (currentSession is not { } session) return;
 
-            var currentLayer = AdornerLayer.GetAdornerLayer(grid);
-            if (currentLayer == null || currentLayer != adornerLayer) return false;
-
-            if (grid.IsVisible) return true;
-
-            return !EnumerateTimelineViews().Any(view => view.IsVisible);
-        }
-
-        private async Task TryAttachAsync(CollaborationSession session, CancellationToken token)
-        {
-            isAttaching = true;
-            try
-            {
-                await TryAttachCoreAsync(session, token);
-            }
-            finally
-            {
-                isAttaching = false;
-            }
-        }
-
-        private async Task TryAttachCoreAsync(CollaborationSession session, CancellationToken token)
-        {
-            for (int i = 0; i < 30 && !token.IsCancellationRequested; i++)
-            {
-                timelineViewboxGrid = TryGetViewboxGrid();
-                if (timelineViewboxGrid != null)
-                {
-                    adornerLayer = AdornerLayer.GetAdornerLayer(timelineViewboxGrid);
-                    if (adornerLayer != null)
-                    {
-                        collaborationAdorner = new TimelineCollaborationAdorner(timelineViewboxGrid, session);
-                        adornerLayer.Add(collaborationAdorner);
-                        return;
-                    }
-                }
-
-                try
-                {
-                    await Task.Delay(500, token);
-                }
-                catch (TaskCanceledException)
-                {
-                    return;
-                }
-            }
-        }
-
-        private Grid? TryGetViewboxGrid()
-        {
-            Grid? hiddenCandidate = null;
-
+            var present = new HashSet<Grid>();
             foreach (var view in EnumerateTimelineViews())
             {
                 var grid = VisualTreeHelperExtensions.FindElementByName<Grid>(view, "viewboxGrid")
                            ?? (view as ContentControl)?.Content as Grid;
-                if (grid == null || AdornerLayer.GetAdornerLayer(grid) == null) continue;
+                if (grid == null || AdornerLayer.GetAdornerLayer(grid) is not { } layer) continue;
 
-                if (view.IsVisible) return grid;
-                hiddenCandidate ??= grid;
+                present.Add(grid);
+                if (attached.TryGetValue(grid, out var entry) && entry.Layer == layer) continue;
+
+                Detach(grid);
+                var adorner = new TimelineCollaborationAdorner(grid, session);
+                layer.Add(adorner);
+                attached[grid] = (layer, adorner);
             }
 
-            return hiddenCandidate;
+            foreach (var grid in attached.Keys.Where(grid => !present.Contains(grid)).ToList()) Detach(grid);
         }
 
         private IEnumerable<TimelineView> EnumerateTimelineViews()

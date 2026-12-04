@@ -130,6 +130,7 @@
 <data name="JoinFromClipboard" xml:space="preserve"><value>Gabung dari tautan di papan klip</value></data>
 <data name="Join" xml:space="preserve"><value>Gabung</value></data>
 <data name="SyncDataTip" xml:space="preserve"><value>Menyamakan kembali isi timeline dengan milik host</value></data>
+<data name="SyncingNotice" xml:space="preserve"><value>Menyinkronkan…</value></data>
 <data name="Disconnect" xml:space="preserve"><value>Keluar</value></data>
 <data name="CopyId" xml:space="preserve"><value>Salin ID</value></data>
 <data name="CopyInviteLink" xml:space="preserve"><value>Salin tautan undangan</value></data>

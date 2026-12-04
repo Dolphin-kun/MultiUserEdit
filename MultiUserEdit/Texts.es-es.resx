@@ -130,6 +130,7 @@
 <data name="JoinFromClipboard" xml:space="preserve"><value>Unirse con el enlace del portapapeles</value></data>
 <data name="Join" xml:space="preserve"><value>Unirse</value></data>
 <data name="SyncDataTip" xml:space="preserve"><value>Vuelve a igualar tu línea de tiempo con la del anfitrión</value></data>
+<data name="SyncingNotice" xml:space="preserve"><value>Sincronizando…</value></data>
 <data name="Disconnect" xml:space="preserve"><value>Salir</value></data>
 <data name="CopyId" xml:space="preserve"><value>Copiar ID</value></data>
 <data name="CopyInviteLink" xml:space="preserve"><value>Copiar enlace de invitación</value></data>

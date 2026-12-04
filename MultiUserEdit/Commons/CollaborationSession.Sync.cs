@@ -33,6 +33,7 @@ namespace MultiUserEdit.Commons
             finally
             {
                 isApplyingSyncScenes = false;
+                RefreshSyncState();
             }
 
             if (restoring) FinishRestore();
@@ -84,7 +85,6 @@ namespace MultiUserEdit.Commons
             }
 
             RememberLocalOriginals();
-            ApplyRememberedProjectPath();
             eventSender.ClearAllBaselines();
             SceneIdMap.Clear();
 
@@ -164,6 +164,8 @@ namespace MultiUserEdit.Commons
                     adornerManager.AttachAdorner(activeViewModel);
                 }
             }
+
+            ApplyRememberedProjectPath();
         }
 
         private Timeline? CreateSceneForSync(OnlineTimeline onlineTimeline, int index)
@@ -350,9 +352,14 @@ namespace MultiUserEdit.Commons
                 ExecutorId = LocalUserId
             });
 
-            _ = SendSyncChunksAsync(targetId, syncId, onlineScenes, isManual);
+            _ = SendSyncThenFilesAsync(targetId, syncId, onlineScenes, isManual, transferFiles ? filesToTransfer : []);
+        }
 
-            if (!transferFiles) return;
+        private async Task SendSyncThenFilesAsync(string? targetId, Guid syncId, OnlineScenes onlineScenes, bool isManual, List<(SharedFile File, string? CharacterName)> filesToTransfer)
+        {
+            await SendSyncChunksAsync(targetId, syncId, onlineScenes, isManual);
+
+            if (filesToTransfer.Count == 0) return;
 
             fileTransferManager.ForgetAnnouncedFiles();
 
@@ -425,6 +432,7 @@ namespace MultiUserEdit.Commons
             if (!AcceptsSyncFrom(evt.ExecutorId, evt.IsManual)) return;
 
             syncScenesTransfer.BeginHolding(evt.SyncId);
+            RefreshSyncState();
 
             if (syncScenesTransfer.TryTakeCompleted(evt.SyncId, out var completed))
                 ApplyAndReleaseSync(completed.Scenes, completed.ExecutorId, completed.IsManual);
@@ -456,6 +464,7 @@ namespace MultiUserEdit.Commons
             finally
             {
                 ReleaseHeldEvents();
+                RefreshSyncState();
             }
         }
 
@@ -484,8 +493,9 @@ namespace MultiUserEdit.Commons
             {
                 eventDispatcher.Dispatch(editEvent, activeViewModel);
             }
-            catch
+            catch (Exception ex)
             {
+                PluginLog.Error($"could not apply a received {editEvent.GetType().Name}", ex);
             }
             finally
             {

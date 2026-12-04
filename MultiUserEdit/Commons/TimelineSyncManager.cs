@@ -6,7 +6,7 @@ using YukkuriMovieMaker.Project.Items;
 
 namespace MultiUserEdit.Commons
 {
-    internal class TimelineSyncManager(EditEventSender eventSender, Func<bool> getIsApplyingRemoteEventFunc, Func<Guid, bool> isItemEditableFunc)
+    internal class TimelineSyncManager(EditEventSender eventSender, Func<bool> getIsApplyingRemoteEventFunc, Func<Guid, bool> isItemEditableFunc, Action<Timeline> onCurrentFrameChanged)
     {
         private readonly EditEventSender eventSender = eventSender;
         private readonly Func<bool> getIsApplyingRemoteEventFunc = getIsApplyingRemoteEventFunc;
@@ -100,7 +100,11 @@ namespace MultiUserEdit.Commons
 
             if (isApplyingRemoteEvent) return;
 
-            if (e.PropertyName == nameof(Timeline.SelectedItems))
+            if (e.PropertyName == nameof(Timeline.CurrentFrame))
+            {
+                onCurrentFrameChanged(timeline);
+            }
+            else if (e.PropertyName == nameof(Timeline.SelectedItems))
             {
                 OnSelectedItemsCollectionChanged(timeline, viewModel);
             }

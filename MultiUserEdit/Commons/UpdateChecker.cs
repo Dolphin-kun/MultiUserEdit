@@ -21,7 +21,6 @@ namespace MultiUserEdit.Commons
 
         private Task? checkTask;
         private DateTime checkedAt;
-        private string? publishedVersion;
 
         public string CurrentVersion { get; } =
             Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "1.0.0";
@@ -73,13 +72,6 @@ namespace MultiUserEdit.Commons
                 checkedAt = DateTime.UtcNow;
                 checkTask = CheckAsync();
             }
-        }
-
-        public async Task<string?> GetPublishedVersionAsync()
-        {
-            EnsureChecked();
-            await checkTask!;
-            return publishedVersion;
         }
 
         public async Task<bool> IsOutdatedAsync(TimeSpan maxWait)
@@ -188,7 +180,6 @@ namespace MultiUserEdit.Commons
                 }
 
                 var latest = versionElement.GetString()?.Trim().TrimStart('v', 'V');
-                publishedVersion = string.IsNullOrWhiteSpace(latest) ? null : latest;
                 LatestVersion = string.IsNullOrWhiteSpace(latest) ? Texts.Unknown : latest;
 
                 if (root.TryGetProperty("downloadURL", out var urlElement)

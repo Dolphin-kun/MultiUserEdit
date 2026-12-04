@@ -130,6 +130,7 @@
 <data name="JoinFromClipboard" xml:space="preserve"><value>Join from the link in the clipboard</value></data>
 <data name="Join" xml:space="preserve"><value>Join</value></data>
 <data name="SyncDataTip" xml:space="preserve"><value>Makes your timeline match the host's again</value></data>
+<data name="SyncingNotice" xml:space="preserve"><value>Syncing…</value></data>
 <data name="Disconnect" xml:space="preserve"><value>Leave</value></data>
 <data name="CopyId" xml:space="preserve"><value>Copy ID</value></data>
 <data name="CopyInviteLink" xml:space="preserve"><value>Copy invite link</value></data>
