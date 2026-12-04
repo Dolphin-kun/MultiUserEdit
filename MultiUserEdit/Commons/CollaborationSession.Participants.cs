@@ -137,7 +137,7 @@ namespace MultiUserEdit.Commons
 
         private void SendCurrentCursor(Guid? target)
         {
-            if (IsSpectator || !IsConnected || FirstOrDefaultTimeline is not { } timeline) return;
+            if (IsSpectator || !IsConnected || CursorTimeline is not { } timeline) return;
 
             var cursor = new CursorMovedEvent(timeline.CurrentFrame, Scenes?.Timelines.IndexOf(timeline) ?? 0, getIsPlayingFunc?.Invoke() ?? false)
             {

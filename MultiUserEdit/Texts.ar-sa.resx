@@ -130,6 +130,7 @@
 <data name="JoinFromClipboard" xml:space="preserve"><value>الانضمام عبر الرابط في الحافظة</value></data>
 <data name="Join" xml:space="preserve"><value>انضمام</value></data>
 <data name="SyncDataTip" xml:space="preserve"><value>يعيد مطابقة مخططك الزمني مع المضيف</value></data>
+<data name="SyncingNotice" xml:space="preserve"><value>جارٍ المزامنة…</value></data>
 <data name="Disconnect" xml:space="preserve"><value>مغادرة</value></data>
 <data name="CopyId" xml:space="preserve"><value>نسخ المعرّف</value></data>
 <data name="CopyInviteLink" xml:space="preserve"><value>نسخ رابط الدعوة</value></data>

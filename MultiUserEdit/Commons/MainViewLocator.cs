@@ -37,8 +37,9 @@ namespace MultiUserEdit.Commons
                     if (ModelField.GetValue(window.DataContext) is { } model && ReferenceEquals(GetScenes(model), scenes)) return (window, model);
                 }
             }
-            catch (MissingMemberException)
+            catch (Exception ex)
             {
+                PluginLog.Error("could not find the main window", ex);
             }
             return (null, null);
         }
@@ -53,8 +54,9 @@ namespace MultiUserEdit.Commons
             {
                 return IsMainModel(model) ? GetProjectFilePath(model!) : null;
             }
-            catch (MissingMemberException)
+            catch (Exception ex)
             {
+                PluginLog.Error("could not read the project file path", ex);
                 return null;
             }
         }
@@ -65,8 +67,9 @@ namespace MultiUserEdit.Commons
             {
                 if (IsMainModel(model)) ChangeProjectFilePath(model!, path);
             }
-            catch (MissingMemberException)
+            catch (Exception ex)
             {
+                PluginLog.Error("could not switch the project file path", ex);
             }
         }
     }

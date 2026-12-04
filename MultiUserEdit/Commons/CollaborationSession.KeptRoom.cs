@@ -205,8 +205,28 @@ namespace MultiUserEdit.Commons
 
             if (localUserRole != UserRole.Host) return;
 
+            if (!sessionClient.IsConnected)
+            {
+                pendingKeptStart = hasSnapshot;
+                return;
+            }
+
+            StartKeptRoom(hasSnapshot);
+        }
+
+        private bool? pendingKeptStart;
+
+        private void StartKeptRoom(bool hasSnapshot)
+        {
             if (hasSnapshot) RequestServerSync();
             else RequestSnapshotUpload();
+        }
+
+        private void RunPendingKeptStart()
+        {
+            if (pendingKeptStart is not { } hasSnapshot) return;
+            pendingKeptStart = null;
+            StartKeptRoom(hasSnapshot);
         }
 
         private void RequestServerSync()
@@ -214,6 +234,7 @@ namespace MultiUserEdit.Commons
             if (!sessionClient.IsConnected) return;
 
             awaitingInitialSync = true;
+            RefreshSyncState();
             _ = sessionClient.SendAsync(null, new SyncRequestEvent
             {
                 DateTime = DateTime.UtcNow,

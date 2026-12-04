@@ -16,10 +16,13 @@ namespace MultiUserEdit.Commons
         private static readonly TimeSpan RequestWindow = TimeSpan.FromSeconds(15);
 
         private const int MaxWindow = 128;
+        private const int MaxRelayUploads = 3;
         private static readonly TimeSpan AckPollInterval = TimeSpan.FromMilliseconds(20);
         private static readonly TimeSpan AckStallTimeout = TimeSpan.FromSeconds(30);
 
         private static readonly TimeSpan AnnouncementLifetime = TimeSpan.FromMinutes(5);
+
+        private readonly SemaphoreSlim relayUploads = new(MaxRelayUploads);
 
         private class FileTask
         {
@@ -685,6 +688,20 @@ namespace MultiUserEdit.Commons
         }
 
         private async Task SendViaRelayAsync(string filePath, string fileName, long fileSize, Guid transferId, int totalChunks, string? hash,
+            IReadOnlyList<string>? targetIds, int firstChunk, bool sendStart, FileTask fileTask, SessionClient sessionClient, Guid executorId)
+        {
+            await relayUploads.WaitAsync();
+            try
+            {
+                await SendViaRelayCoreAsync(filePath, fileName, fileSize, transferId, totalChunks, hash, targetIds, firstChunk, sendStart, fileTask, sessionClient, executorId);
+            }
+            finally
+            {
+                relayUploads.Release();
+            }
+        }
+
+        private async Task SendViaRelayCoreAsync(string filePath, string fileName, long fileSize, Guid transferId, int totalChunks, string? hash,
             IReadOnlyList<string>? targetIds, int firstChunk, bool sendStart, FileTask fileTask, SessionClient sessionClient, Guid executorId)
         {
             if (sendStart)

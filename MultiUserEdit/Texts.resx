@@ -130,6 +130,7 @@
 <data name="JoinFromClipboard" xml:space="preserve"><value>クリップボードのリンクから参加</value></data>
 <data name="Join" xml:space="preserve"><value>参加</value></data>
 <data name="SyncDataTip" xml:space="preserve"><value>タイムラインの内容をホストの状態に揃え直します</value></data>
+<data name="SyncingNotice" xml:space="preserve"><value>同期中…</value></data>
 <data name="Disconnect" xml:space="preserve"><value>退出する</value></data>
 <data name="CopyId" xml:space="preserve"><value>IDをコピー</value></data>
 <data name="CopyInviteLink" xml:space="preserve"><value>招待リンクコピー</value></data>

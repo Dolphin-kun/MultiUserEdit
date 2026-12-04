@@ -130,6 +130,7 @@
 <data name="JoinFromClipboard" xml:space="preserve"><value>通过剪贴板中的链接加入</value></data>
 <data name="Join" xml:space="preserve"><value>加入</value></data>
 <data name="SyncDataTip" xml:space="preserve"><value>将时间轴内容重新与房主保持一致</value></data>
+<data name="SyncingNotice" xml:space="preserve"><value>同步中…</value></data>
 <data name="Disconnect" xml:space="preserve"><value>退出</value></data>
 <data name="CopyId" xml:space="preserve"><value>复制 ID</value></data>
 <data name="CopyInviteLink" xml:space="preserve"><value>复制邀请链接</value></data>

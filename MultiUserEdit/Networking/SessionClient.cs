@@ -19,6 +19,9 @@ namespace MultiUserEdit.Networking
         private static readonly TimeSpan FileChannelProbeDelay = TimeSpan.FromSeconds(1);
         private static readonly TimeSpan FileChannelRetryDelay = TimeSpan.FromSeconds(3);
         private const int FileChannelAttempts = 5;
+        private static readonly TimeSpan FileChannelPollInterval = TimeSpan.FromMilliseconds(100);
+
+        private volatile bool fileChannelConnecting;
 
         private readonly INetworkProvider networkProvider;
         private readonly Func<string, INetworkProvider>? fileProviderFactory;
@@ -168,6 +171,7 @@ namespace MultiUserEdit.Networking
             try
             {
                 Interlocked.Increment(ref fileChannelGeneration);
+                fileChannelConnecting = false;
                 HasFileChannel = false;
 
                 if (fileProvider != null)
@@ -228,18 +232,34 @@ namespace MultiUserEdit.Networking
             if (fileProviderFactory == null) return;
 
             var generation = Interlocked.Increment(ref fileChannelGeneration);
+            fileChannelConnecting = true;
 
             _ = Task.Run(async () =>
             {
-                for (var attempt = 0; attempt < FileChannelAttempts; attempt++)
+                try
                 {
-                    if (generation != Volatile.Read(ref fileChannelGeneration) || !IsConnected) return;
-                    if (await TryConnectFileChannelAsync(roomId, role, hostKey, generation)) return;
+                    for (var attempt = 0; attempt < FileChannelAttempts; attempt++)
+                    {
+                        if (generation != Volatile.Read(ref fileChannelGeneration) || !IsConnected) return;
+                        if (await TryConnectFileChannelAsync(roomId, role, hostKey, generation)) return;
 
-                    await Task.Delay(FileChannelRetryDelay);
+                        await Task.Delay(FileChannelRetryDelay);
+                    }
                 }
-
+                finally
+                {
+                    if (generation == Volatile.Read(ref fileChannelGeneration)) fileChannelConnecting = false;
+                }
             });
+        }
+
+        public async Task WaitForFileChannelAsync(TimeSpan limit)
+        {
+            var deadline = DateTime.UtcNow + limit;
+            while (fileChannelConnecting && !HasFileChannel && IsConnected && DateTime.UtcNow < deadline)
+            {
+                await Task.Delay(FileChannelPollInterval);
+            }
         }
 
         private async Task<bool> TryConnectFileChannelAsync(string roomId, string role, string? hostKey, int generation)

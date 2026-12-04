@@ -130,6 +130,7 @@
 <data name="JoinFromClipboard" xml:space="preserve"><value>클립보드의 링크로 참가</value></data>
 <data name="Join" xml:space="preserve"><value>참가</value></data>
 <data name="SyncDataTip" xml:space="preserve"><value>타임라인 내용을 호스트 상태에 다시 맞춥니다</value></data>
+<data name="SyncingNotice" xml:space="preserve"><value>동기화 중…</value></data>
 <data name="Disconnect" xml:space="preserve"><value>나가기</value></data>
 <data name="CopyId" xml:space="preserve"><value>ID 복사</value></data>
 <data name="CopyInviteLink" xml:space="preserve"><value>초대 링크 복사</value></data>

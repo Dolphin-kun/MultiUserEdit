@@ -70,6 +70,7 @@ JoinExistingRoom,,既存の部屋に参加,Join an existing room,加入现有房
 JoinFromClipboard,,クリップボードのリンクから参加,Join from the link in the clipboard,通过剪贴板中的链接加入,透過剪貼簿中的連結加入,클립보드의 링크로 참가,Unirse con el enlace del portapapeles,الانضمام عبر الرابط في الحافظة,Gabung dari tautan di papan klip,
 Join,,参加,Join,加入,加入,참가,Unirse,انضمام,Gabung,
 SyncDataTip,,タイムラインの内容をホストの状態に揃え直します,Makes your timeline match the host's again,将时间轴内容重新与房主保持一致,將時間軸內容重新與房主保持一致,타임라인 내용을 호스트 상태에 다시 맞춥니다,Vuelve a igualar tu línea de tiempo con la del anfitrión,يعيد مطابقة مخططك الزمني مع المضيف,Menyamakan kembali isi timeline dengan milik host,
+SyncingNotice,,同期中…,Syncing…,同步中…,同步中…,동기화 중…,Sincronizando…,جارٍ المزامنة…,Menyinkronkan…,
 Disconnect,,退出する,Leave,退出,退出,나가기,Salir,مغادرة,Keluar,
 CopyId,,IDをコピー,Copy ID,复制 ID,複製 ID,ID 복사,Copiar ID,نسخ المعرّف,Salin ID,
 CopyInviteLink,,招待リンクコピー,Copy invite link,复制邀请链接,複製邀請連結,초대 링크 복사,Copiar enlace de invitación,نسخ رابط الدعوة,Salin tautan undangan,
