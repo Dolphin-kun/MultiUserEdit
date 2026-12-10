@@ -77,7 +77,7 @@
             </ScrollViewer>
         </Border>
 
-        <Button Grid.Row="2" Content="{x:Static loc:Texts.ScriptAddToTimeline}" Margin="0,6,0,0" Padding="0,4" Cursor="Hand"
+        <Button Grid.Row="2" Content="{x:Static loc:Texts.ScriptAddToTimeline}" Padding="0,4" Cursor="Hand"
                 Command="{Binding AddScriptsToTimelineCommand}" />
     </Grid>
 </UserControl>

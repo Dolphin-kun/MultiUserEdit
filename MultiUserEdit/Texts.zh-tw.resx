@@ -80,6 +80,8 @@
 <data name="OK" xml:space="preserve"><value>確定</value></data>
 <data name="Apply" xml:space="preserve"><value>套用</value></data>
 <data name="Cancel" xml:space="preserve"><value>取消</value></data>
+<data name="Yes" xml:space="preserve"><value>是</value></data>
+<data name="No" xml:space="preserve"><value>否</value></data>
 <data name="Close" xml:space="preserve"><value>關閉</value></data>
 <data name="Add" xml:space="preserve"><value>新增</value></data>
 <data name="Delete" xml:space="preserve"><value>刪除</value></data>
@@ -100,8 +102,6 @@
 <data name="Display" xml:space="preserve"><value>顯示</value></data>
 <data name="Integration" xml:space="preserve"><value>連動</value></data>
 <data name="About" xml:space="preserve"><value>關於</value></data>
-<data name="Connected" xml:space="preserve"><value>已連線</value></data>
-<data name="NotConnected" xml:space="preserve"><value>未連線</value></data>
 <data name="DivergenceHint" xml:space="preserve"><value>如有疑慮，請進行同步。同步後，尚未送達的你的變更將會遺失。</value></data>
 <data name="SyncData" xml:space="preserve"><value>同步資料</value></data>
 <data name="SyncDataAction" xml:space="preserve"><value>同步資料</value></data>
@@ -131,6 +131,7 @@
 <data name="Join" xml:space="preserve"><value>加入</value></data>
 <data name="SyncDataTip" xml:space="preserve"><value>將時間軸內容重新與房主保持一致</value></data>
 <data name="SyncingNotice" xml:space="preserve"><value>同步中…</value></data>
+<data name="UnloadableItemLabel" xml:space="preserve"><value>無法讀取的項目</value></data>
 <data name="Disconnect" xml:space="preserve"><value>退出</value></data>
 <data name="CopyId" xml:space="preserve"><value>複製 ID</value></data>
 <data name="CopyInviteLink" xml:space="preserve"><value>複製邀請連結</value></data>
@@ -214,11 +215,12 @@
 <data name="LatestVersion" xml:space="preserve"><value>最新版本：</value></data>
 <data name="NewVersionAvailable" xml:space="preserve"><value>新版本已發布。</value></data>
 <data name="OpenDownloadPage" xml:space="preserve"><value>開啟下載頁面</value></data>
+<data name="WebVersion" xml:space="preserve"><value>網頁版</value></data>
 <data name="CopyrightTitle" xml:space="preserve"><value>關於著作權及使用條款</value></data>
 <data name="CopyrightNotice" xml:space="preserve"><value>傳送・共享的素材（圖片・影片・音訊等）的著作權及使用條款由傳送者負責。傳送禁止二次散布的付費素材等時請務必注意。</value></data>
 <data name="Timeline" xml:space="preserve"><value>時間軸</value></data>
 <data name="ShowOperatorName" xml:space="preserve"><value>在正在操作的項目上顯示名稱</value></data>
-<data name="ShowOperatorNameHint" xml:space="preserve"><value>關閉後，其他參與者正在操作的項目僅以外框顏色表示。</value></data>
+<data name="ShowOperatorNameHint" xml:space="preserve"><value>關閉後其他參與者正在操作的項目僅以外框顏色表示</value></data>
 <data name="FileSharingCache" xml:space="preserve"><value>檔案共享・快取</value></data>
 <data name="ReceivedFileStorage" xml:space="preserve"><value>接收檔案的保存方式</value></data>
 <data name="TemporaryStorage" xml:space="preserve"><value>工作階段期間暫存（結束時自動清除）</value></data>
@@ -253,15 +255,14 @@
 <data name="DeselectAll" xml:space="preserve"><value>全部取消</value></data>
 <data name="ResetToDefault" xml:space="preserve"><value>還原為預設</value></data>
 <data name="RemoveFormat" xml:space="preserve"><value>從列表中刪除此格式</value></data>
-<data name="AddFormatHint" xml:space="preserve"><value>※列表中沒有的格式（例如 .m2v）可在此新增。未允許的副檔名（如 .exe、.bat）不會被傳送，將自動封鎖。</value></data>
 <data name="WebDeepLink" xml:space="preserve"><value>Web 深層連結</value></data>
-<data name="WebDeepLinkDescription" xml:space="preserve"><value>用於在瀏覽器中一鍵開啟 YMM4 並自動加入的通訊協定設定。（啟動時自動註冊）</value></data>
+<data name="WebDeepLinkDescription" xml:space="preserve"><value>用於在瀏覽器中一鍵開啟 YMM4 並加入的設定，啟動時自動註冊</value></data>
 <data name="CurrentStatus" xml:space="preserve"><value>目前狀態：</value></data>
 <data name="Registered" xml:space="preserve"><value>已註冊（有效）</value></data>
 <data name="NotRegistered" xml:space="preserve"><value>未註冊</value></data>
 <data name="Reregister" xml:space="preserve"><value>重新註冊</value></data>
 <data name="Unregister" xml:space="preserve"><value>解除</value></data>
-<data name="DescriptionHint" xml:space="preserve"><value>最多 140 個字元、3 行（超出部分會自動合併）</value></data>
+<data name="DescriptionHint" xml:space="preserve"><value>最多 140 個字元、3 行</value></data>
 <data name="Image" xml:space="preserve"><value>圖片</value></data>
 <data name="Video" xml:space="preserve"><value>影片</value></data>
 <data name="Audio" xml:space="preserve"><value>音訊</value></data>
@@ -404,6 +405,7 @@ YMM4 可能已當機，或通訊已中斷。
 <data name="AllowInSettingsNote" xml:space="preserve"><value>請在 設定 → 檔案 → 可共享的副檔名 中允許。</value></data>
 <data name="SendConfirm" xml:space="preserve"><value>確定要傳送以下檔案嗎？</value></data>
 <data name="SendConfirmTitle" xml:space="preserve"><value>確認傳送檔案</value></data>
+<data name="CharacterSendConfirm" xml:space="preserve"><value>確定要傳送角色「{0}」的立繪等 {1} 個素材嗎？</value></data>
 <data name="ReceiveFailedTitle" xml:space="preserve"><value>未能接收素材</value></data>
 <data name="ReceiveExtensionBlocked" xml:space="preserve"><value>以下檔案的副檔名未在共享設定中允許，因此無法接收。</value></data>
 <data name="LargeFileIncoming" xml:space="preserve"><value>{0} 正在向你傳送大型素材檔案。

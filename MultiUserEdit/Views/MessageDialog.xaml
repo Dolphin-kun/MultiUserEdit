@@ -1,0 +1,24 @@
+﻿<Window x:Class="MultiUserEdit.Views.MessageDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        MinWidth="300" MaxWidth="520" SizeToContent="WidthAndHeight"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize" ShowInTaskbar="False">
+
+    <Window.Style>
+        <Style TargetType="{x:Type Window}" BasedOn="{StaticResource {x:Type Window}}" />
+    </Window.Style>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="26" />
+        </Grid.RowDefinitions>
+
+        <TextBlock x:Name="MessageText" Margin="12" TextWrapping="Wrap" />
+
+        <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button x:Name="AcceptButton" Width="100" Cursor="Hand" Click="OnAcceptClick" />
+            <Button x:Name="RejectButton" Width="100" Cursor="Hand" IsCancel="True" Click="OnRejectClick" />
+        </StackPanel>
+    </Grid>
+</Window>

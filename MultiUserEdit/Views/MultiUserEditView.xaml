@@ -22,7 +22,9 @@
                     <ControlTemplate TargetType="{x:Type controls:SidebarButton}">
                         <Border x:Name="border" Background="Transparent" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}">
                             <StackPanel x:Name="content" Orientation="Horizontal" VerticalAlignment="Center" Background="Transparent">
-                                <Path x:Name="icon" Data="{TemplateBinding IconData}" Fill="{TemplateBinding Foreground}" Width="14" Height="14" Stretch="Uniform" Margin="0,0,8,0" />
+                                <Path x:Name="icon" Data="{TemplateBinding IconData}" Fill="{TemplateBinding Foreground}" Width="24" Height="24" Stretch="None" Margin="0,0,8,0">
+                                    <Path.LayoutTransform><ScaleTransform ScaleX="0.8333" ScaleY="0.8333" /></Path.LayoutTransform>
+                                </Path>
                                 <TextBlock x:Name="label" Text="{TemplateBinding Label}" Foreground="{TemplateBinding Foreground}" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                             </StackPanel>
                         </Border>
@@ -53,7 +55,7 @@
         <Border x:Name="SidebarBorder" Grid.Column="0" SizeChanged="OnSidebarSizeChanged">
             <DockPanel Margin="0,6">
                 <StackPanel DockPanel.Dock="Top" Margin="8,6,8,12">
-                    <TextBlock Text="MUE" FontWeight="Bold" FontSize="12" TextTrimming="CharacterEllipsis">
+                    <TextBlock Text="MUE" FontWeight="Bold" FontSize="12" TextTrimming="CharacterEllipsis" Cursor="Hand" ToolTip="{x:Static loc:Texts.Home}" MouseLeftButtonUp="OnTitleClick">
                         <TextBlock.Style>
                             <Style TargetType="{x:Type TextBlock}">
                                 <Style.Triggers>

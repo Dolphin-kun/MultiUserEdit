@@ -1,4 +1,5 @@
 ﻿using System.Collections.Concurrent;
+using MultiUserEdit.Views;
 using System.Text;
 using System.Windows;
 using System.Windows.Threading;
@@ -108,7 +109,7 @@ namespace MultiUserEdit.Commons
                 {
                     foreach (var notice in batch)
                     {
-                        MessageBox.Show(Compose(notice), notice.Title, MessageBoxButton.OK);
+                        MessageDialog.Show(Compose(notice), notice.Title, MessageBoxButton.OK);
                     }
                 }
                 finally

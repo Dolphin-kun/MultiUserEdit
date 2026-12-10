@@ -1,3 +1,4 @@
+using MultiUserEdit.Views;
 using System.Windows;
 using MultiUserEdit.Settings;
 
@@ -35,7 +36,7 @@ namespace MultiUserEdit.Commons
 
         private static bool Ask()
         {
-            var useDirect = MessageBox.Show(
+            var useDirect = MessageDialog.Show(
                 Texts.DirectTransferAskMessage,
                 Texts.DirectTransferAskTitle,
                 MessageBoxButton.YesNo) != MessageBoxResult.No;

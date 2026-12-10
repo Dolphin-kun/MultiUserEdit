@@ -17,6 +17,13 @@ namespace MultiUserEdit.Commons.EventHandlers
             var item = timeline.Items.FirstOrDefault(i => ItemIdManager.GetOrCreateId(i) == editEvent.ItemId);
             if (item == null) return;
 
+            if (item is UnloadableItem unloadable)
+            {
+                unloadable.MergeOriginalJson(editEvent.ItemJson);
+                viewModel.EventSender?.ClearBaseline(editEvent.ItemId);
+                return;
+            }
+
             try
             {
                 var itemJson = LocalMediaGuard.StripVoiceCache(LocalMediaGuard.Apply(

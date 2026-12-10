@@ -1,4 +1,5 @@
 ﻿using MultiUserEdit.Commons.Events;
+using MultiUserEdit.Views;
 using MultiUserEdit.Commons.Models;
 using MultiUserEdit.Networking;
 using System.Windows;
@@ -175,7 +176,7 @@ namespace MultiUserEdit.Commons
                 }
                 else
                 {
-                    MessageBox.Show(
+                    MessageDialog.Show(
                         string.Format(Texts.HostIsOlder, shownHostVersion),
                         Texts.ConnectionError,
                         MessageBoxButton.OK);
@@ -278,7 +279,7 @@ namespace MultiUserEdit.Commons
                 if (DateTime.UtcNow - waitingSince < DepartureDelay) continue;
 
                 var hostName = Participants.FirstOrDefault(p => p.UserId == hostUserId)?.UserName ?? Texts.Host;
-                var keepWaiting = MessageBox.Show(
+                var keepWaiting = MessageDialog.Show(
                     string.Format(Texts.HostNoResponse, hostName, DepartureDelay.TotalMinutes),
                     Texts.HostNoResponseTitle,
                     MessageBoxButton.YesNo) == MessageBoxResult.Yes;

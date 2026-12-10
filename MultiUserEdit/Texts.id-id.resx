@@ -80,6 +80,8 @@
 <data name="OK" xml:space="preserve"><value>OK</value></data>
 <data name="Apply" xml:space="preserve"><value>Terapkan</value></data>
 <data name="Cancel" xml:space="preserve"><value>Batal</value></data>
+<data name="Yes" xml:space="preserve"><value>Ya</value></data>
+<data name="No" xml:space="preserve"><value>Tidak</value></data>
 <data name="Close" xml:space="preserve"><value>Tutup</value></data>
 <data name="Add" xml:space="preserve"><value>Tambah</value></data>
 <data name="Delete" xml:space="preserve"><value>Hapus</value></data>
@@ -100,8 +102,6 @@
 <data name="Display" xml:space="preserve"><value>Tampilan</value></data>
 <data name="Integration" xml:space="preserve"><value>Integrasi</value></data>
 <data name="About" xml:space="preserve"><value>Tentang</value></data>
-<data name="Connected" xml:space="preserve"><value>Terhubung</value></data>
-<data name="NotConnected" xml:space="preserve"><value>Tidak terhubung</value></data>
 <data name="DivergenceHint" xml:space="preserve"><value>Jika ragu, lakukan sinkronisasi. Perubahan Anda yang belum terkirim akan hilang.</value></data>
 <data name="SyncData" xml:space="preserve"><value>Sinkronkan data</value></data>
 <data name="SyncDataAction" xml:space="preserve"><value>Sinkronkan data</value></data>
@@ -131,6 +131,7 @@
 <data name="Join" xml:space="preserve"><value>Gabung</value></data>
 <data name="SyncDataTip" xml:space="preserve"><value>Menyamakan kembali isi timeline dengan milik host</value></data>
 <data name="SyncingNotice" xml:space="preserve"><value>Menyinkronkan…</value></data>
+<data name="UnloadableItemLabel" xml:space="preserve"><value>Item tidak dapat dimuat</value></data>
 <data name="Disconnect" xml:space="preserve"><value>Keluar</value></data>
 <data name="CopyId" xml:space="preserve"><value>Salin ID</value></data>
 <data name="CopyInviteLink" xml:space="preserve"><value>Salin tautan undangan</value></data>
@@ -214,11 +215,12 @@
 <data name="LatestVersion" xml:space="preserve"><value>Versi terbaru:</value></data>
 <data name="NewVersionAvailable" xml:space="preserve"><value>Versi baru sudah tersedia.</value></data>
 <data name="OpenDownloadPage" xml:space="preserve"><value>Buka halaman unduhan</value></data>
+<data name="WebVersion" xml:space="preserve"><value>Versi web</value></data>
 <data name="CopyrightTitle" xml:space="preserve"><value>Hak cipta dan ketentuan penggunaan</value></data>
 <data name="CopyrightNotice" xml:space="preserve"><value>Hak cipta dan ketentuan penggunaan materi (gambar, video, audio, dll.) yang ditransfer atau dibagikan menjadi tanggung jawab pengirim. Berhati-hatilah saat mengirim materi berbayar atau materi lain yang dilarang didistribusikan ulang.</value></data>
 <data name="Timeline" xml:space="preserve"><value>Timeline</value></data>
 <data name="ShowOperatorName" xml:space="preserve"><value>Tampilkan nama pada item yang sedang diedit</value></data>
-<data name="ShowOperatorNameHint" xml:space="preserve"><value>Jika dinonaktifkan, item yang sedang diedit peserta lain hanya ditandai dengan warna bingkai.</value></data>
+<data name="ShowOperatorNameHint" xml:space="preserve"><value>Jika dinonaktifkan, item yang sedang diedit peserta lain hanya ditandai dengan warna bingkai</value></data>
 <data name="FileSharingCache" xml:space="preserve"><value>Berbagi file dan cache</value></data>
 <data name="ReceivedFileStorage" xml:space="preserve"><value>Cara menyimpan file yang diterima</value></data>
 <data name="TemporaryStorage" xml:space="preserve"><value>Simpan sementara selama sesi (dihapus saat keluar)</value></data>
@@ -253,15 +255,14 @@ Anda dapat mengubahnya nanti di Pengaturan &gt; File.</value></data>
 <data name="DeselectAll" xml:space="preserve"><value>Batalkan semua</value></data>
 <data name="ResetToDefault" xml:space="preserve"><value>Kembalikan ke default</value></data>
 <data name="RemoveFormat" xml:space="preserve"><value>Hapus format ini dari daftar</value></data>
-<data name="AddFormatHint" xml:space="preserve"><value>* Format yang tidak ada di daftar (mis. .m2v) dapat ditambahkan di sini. Ekstensi yang tidak diizinkan (seperti .exe dan .bat) diblokir otomatis dan tidak ditransfer.</value></data>
 <data name="WebDeepLink" xml:space="preserve"><value>Tautan dalam web</value></data>
-<data name="WebDeepLinkDescription" xml:space="preserve"><value>Pengaturan protokol untuk membuka YMM4 dan bergabung otomatis dengan sekali klik dari browser. (Didaftarkan otomatis saat mulai)</value></data>
+<data name="WebDeepLinkDescription" xml:space="preserve"><value>Memungkinkan membuka YMM4 dan bergabung dengan sekali klik dari browser, dan didaftarkan otomatis saat mulai</value></data>
 <data name="CurrentStatus" xml:space="preserve"><value>Status saat ini:</value></data>
 <data name="Registered" xml:space="preserve"><value>Terdaftar (aktif)</value></data>
 <data name="NotRegistered" xml:space="preserve"><value>Belum terdaftar</value></data>
 <data name="Reregister" xml:space="preserve"><value>Daftarkan ulang</value></data>
 <data name="Unregister" xml:space="preserve"><value>Batalkan pendaftaran</value></data>
-<data name="DescriptionHint" xml:space="preserve"><value>Maks. 140 karakter dan 3 baris (kelebihannya digabung otomatis)</value></data>
+<data name="DescriptionHint" xml:space="preserve"><value>Maks. 140 karakter dan 3 baris</value></data>
 <data name="Image" xml:space="preserve"><value>Gambar</value></data>
 <data name="Video" xml:space="preserve"><value>Video</value></data>
 <data name="Audio" xml:space="preserve"><value>Audio</value></data>
@@ -404,6 +405,7 @@ Jika ada karakter dengan nama yang sama, akan ditautkan ke karakter itu.</value>
 <data name="AllowInSettingsNote" xml:space="preserve"><value>Izinkan di Pengaturan → File → Ekstensi yang dapat dibagikan.</value></data>
 <data name="SendConfirm" xml:space="preserve"><value>Kirim file berikut?</value></data>
 <data name="SendConfirmTitle" xml:space="preserve"><value>Konfirmasi kirim file</value></data>
+<data name="CharacterSendConfirm" xml:space="preserve"><value>Kirim {1} file seperti gambar karakter 「{0}」?</value></data>
 <data name="ReceiveFailedTitle" xml:space="preserve"><value>Materi tidak dapat diterima</value></data>
 <data name="ReceiveExtensionBlocked" xml:space="preserve"><value>File berikut tidak dapat diterima karena ekstensinya tidak diizinkan di pengaturan berbagi.</value></data>
 <data name="LargeFileIncoming" xml:space="preserve"><value>{0} sedang mengirim file materi berukuran besar.

@@ -132,7 +132,7 @@ namespace MultiUserEdit.Commons
                 var mediaFileNames = filesToSend.Count > 0 ? filesToSend.Where(file => file.ShouldTransfer).Select(file => file.Name).ToList() : null;
                 var characterName = CharacterResolver.GetCharacter(item)?.Name;
 
-                var evt = new ItemAddedEvent(itemId, timelineIndex, ItemTypeResolver.GetTypeName(item.GetType()), itemJson, frame, layer, mediaFileNames)
+                var evt = new ItemAddedEvent(itemId, timelineIndex, ItemTypeResolver.GetTypeName(item), itemJson, frame, layer, mediaFileNames)
                 {
                     DateTime = DateTime.UtcNow,
                     ExecutorId = LocalUserId
@@ -406,13 +406,13 @@ namespace MultiUserEdit.Commons
             catch { }
         }
 
-        public async Task SendSceneRemovedAsync(int index)
+        public async Task SendSceneRemovedAsync(int index, Guid sceneId)
         {
             if (Suppressed) return;
 
             try
             {
-                var evt = new SceneRemovedEvent(index)
+                var evt = new SceneRemovedEvent(index, sceneId)
                 {
                     DateTime = DateTime.UtcNow,
                     ExecutorId = LocalUserId

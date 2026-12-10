@@ -21,6 +21,7 @@ namespace MultiUserEdit.Views.Adorners
         private static readonly TimeSpan MaxPlayheadExtrapolation = TimeSpan.FromSeconds(8);
         private static readonly TimeSpan PlayheadCorrectionDuration = TimeSpan.FromMilliseconds(400);
         private static readonly TimeSpan RenderInterval = TimeSpan.FromMilliseconds(33);
+        private static readonly TimeSpan IdleRefreshInterval = TimeSpan.FromSeconds(1);
         private const double RateSmoothing = 0.3;
 
         private Point? canvasOffset;
@@ -45,8 +46,8 @@ namespace MultiUserEdit.Views.Adorners
                 p.PropertyChanged += Participant_PropertyChanged;
             }
 
-            _refreshTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(200) };
-            _refreshTimer.Tick += (s, e) => InvalidateVisual();
+            _refreshTimer = new DispatcherTimer { Interval = IdleRefreshInterval };
+            _refreshTimer.Tick += RefreshTimer_Tick;
             _refreshTimer.Start();
         }
 
@@ -97,27 +98,11 @@ namespace MultiUserEdit.Views.Adorners
 
             if (playing == followingRendering) return;
             followingRendering = playing;
-
-            if (playing)
-            {
-                CompositionTarget.Rendering += CompositionTarget_Rendering;
-                _refreshTimer.Stop();
-            }
-            else
-            {
-                CompositionTarget.Rendering -= CompositionTarget_Rendering;
-                _refreshTimer.Start();
-            }
+            _refreshTimer.Interval = playing ? RenderInterval : IdleRefreshInterval;
         }
 
-        private DateTime lastRenderedAt;
-
-        private void CompositionTarget_Rendering(object? sender, EventArgs e)
+        private void RefreshTimer_Tick(object? sender, EventArgs e)
         {
-            var now = DateTime.UtcNow;
-            if (now - lastRenderedAt < RenderInterval) return;
-
-            lastRenderedAt = now;
             UpdatePlaybackRefresh();
             InvalidateVisual();
         }
@@ -158,7 +143,6 @@ namespace MultiUserEdit.Views.Adorners
         public void Detach()
         {
             _refreshTimer.Stop();
-            CompositionTarget.Rendering -= CompositionTarget_Rendering;
             followingRendering = false;
             playheads.Clear();
             zoomSubscription?.Dispose();
@@ -207,9 +191,9 @@ namespace MultiUserEdit.Views.Adorners
             {
                 if (participant.UserId == localUserId) continue;
                 if (participant.Status == UserStatus.Disconnected) continue;
-                if (participant.CurrentTimelineIndex != displayedTimelineIndex) continue;
+                if (displayedTimelineIndex != AnyTimelineIndex && participant.CurrentTimelineIndex != displayedTimelineIndex) continue;
 
-                var frame = GetDisplayFrame(participant, displayedTimelineIndex);
+                var frame = GetDisplayFrame(participant, participant.CurrentTimelineIndex);
                 var x = frame * zoom / 100.0 - scrollX;
                 if (x < 0 || x > RenderSize.Width) continue;
 
@@ -502,6 +486,8 @@ namespace MultiUserEdit.Views.Adorners
             return null;
         }
 
+        private const int AnyTimelineIndex = int.MaxValue;
+
         private int GetDisplayedTimelineIndex(TimelineViewModel? timelineViewModel)
         {
             var timelines = _session.Scenes?.Timelines;
@@ -516,7 +502,8 @@ namespace MultiUserEdit.Views.Adorners
                 }
             }
 
-            return _session.FirstOrDefaultTimeline is { } fallback ? timelines.IndexOf(fallback) : 0;
+            var emptyIndexes = Enumerable.Range(0, timelines.Count).Where(i => timelines[i].Items.Count == 0).Take(2).ToList();
+            return emptyIndexes.Count == 1 ? emptyIndexes[0] : AnyTimelineIndex;
         }
 
         private FormattedText CreateText(string text, double size, Brush brush, double dpi) =>

@@ -93,7 +93,9 @@ namespace MultiUserEdit.Commons
 
         public void HandleRequest(CharacterRequestEvent evt)
         {
-            var character = CharacterResolver.GetLocalCharacters().FirstOrDefault(c => c.Name == evt.CharacterName);
+            var character = IsUsedInProject(evt.CharacterName)
+                ? CharacterResolver.GetLocalCharacters().FirstOrDefault(c => c.Name == evt.CharacterName)
+                : null;
 
             string characterJson = string.Empty;
             IReadOnlyList<SharedFile> files = [];
@@ -112,7 +114,7 @@ namespace MultiUserEdit.Commons
 
             if (evt.IncludeFiles)
             {
-                foreach (var file in files)
+                foreach (var file in fileTransferManager.ConfirmCharacterSend(evt.CharacterName, files))
                 {
                     _ = fileTransferManager.SendDirectAsync(file, evt.RequesterId, sessionClient, getLocalUserId());
                 }
@@ -126,6 +128,9 @@ namespace MultiUserEdit.Commons
             };
             _ = sessionClient.SendAsync(evt.RequesterId.ToString(), sharedEvt);
         }
+
+        private bool IsUsedInProject(string characterName) =>
+            getViewModel()?.Scenes?.Timelines.Any(timeline => timeline.Items.Any(item => CharacterResolver.GetCharacter(item)?.Name == characterName)) == true;
 
         public void HandleShared(CharacterSharedEvent evt)
         {
@@ -204,7 +209,7 @@ namespace MultiUserEdit.Commons
 
         private static string? AskForCustomVoiceDirectory(string characterName)
         {
-            var answer = MessageBox.Show(
+            var answer = MessageDialog.Show(
                 string.Format(Texts.CustomVoiceAsk, characterName),
                 Texts.CustomVoiceTitle,
                 MessageBoxButton.YesNo);
@@ -330,7 +335,7 @@ namespace MultiUserEdit.Commons
                 failure = ex.Message;
             }
 
-            MessageBox.Show(
+            MessageDialog.Show(
                 string.Format(Texts.CharacterAddFailed, evt.CharacterName, failure),
                 Texts.CharacterImport,
                 MessageBoxButton.OK);

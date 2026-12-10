@@ -183,6 +183,12 @@ namespace MultiUserEdit.ViewModels
 
         public bool HasDivergenceWarning => CurrentSession?.HasDivergenceWarning ?? false;
         public bool IsSyncing => CurrentSession?.IsSyncing ?? false;
+
+        public int SyncProgress => CurrentSession?.SyncProgress ?? 0;
+
+        public int SyncTotal => CurrentSession?.SyncTotal ?? 0;
+
+        public bool IsSyncProgressUnknown => CurrentSession?.IsSyncProgressUnknown ?? true;
         public string DivergenceWarningText => CurrentSession?.DivergenceWarningText ?? string.Empty;
 
         public ICommand DismissDivergenceWarningCommand { get; }

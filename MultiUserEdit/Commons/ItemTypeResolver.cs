@@ -1,7 +1,11 @@
-﻿namespace MultiUserEdit.Commons
+﻿using YukkuriMovieMaker.Project.Items;
+
+namespace MultiUserEdit.Commons
 {
     internal static class ItemTypeResolver
     {
+        public static string GetTypeName(IItem item) => item is UnloadableItem unloadable ? unloadable.OriginalTypeName : GetTypeName(item.GetType());
+
         public static string GetTypeName(Type type)
         {
             var fullName = type.FullName;

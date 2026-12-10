@@ -1,4 +1,5 @@
 ﻿using MultiUserEdit.Commons;
+using MultiUserEdit.Views;
 using MultiUserEdit.Commons.Models;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
@@ -150,7 +151,7 @@ namespace MultiUserEdit.ViewModels
         {
             if (param is not TransferItemInfo transfer || !transfer.CanCancel) return;
 
-            var confirmed = System.Windows.MessageBox.Show(
+            var confirmed = MessageDialog.Show(
                 string.Format(Texts.CancelReceiveConfirm, transfer.DisplayName),
                 Texts.CancelReceiveTitle,
                 System.Windows.MessageBoxButton.OKCancel) == System.Windows.MessageBoxResult.OK;
@@ -178,7 +179,7 @@ namespace MultiUserEdit.ViewModels
 
         private void ExecuteCleanFolder(object? param)
         {
-            var confirmed = System.Windows.MessageBox.Show(
+            var confirmed = MessageDialog.Show(
                 Texts.ClearAllConfirm,
                 Texts.ClearAllTitle,
                 System.Windows.MessageBoxButton.OKCancel) == System.Windows.MessageBoxResult.OK;

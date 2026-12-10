@@ -11,14 +11,7 @@ namespace MultiUserEdit.Commons
 
             if (sceneItem.SceneId == Guid.Empty) return;
 
-            var currentSceneId = SceneIdMap.ToLocal(sceneItem.SceneId);
-
-            var matchingTimelineById = scenes.Timelines.FirstOrDefault(t => t.ID == currentSceneId);
-            if (matchingTimelineById != null)
-            {
-                if (sceneItem.SceneId != currentSceneId) sceneItem.SceneId = currentSceneId;
-                return;
-            }
+            if (scenes.Timelines.Any(t => t.ID == sceneItem.SceneId)) return;
 
             var fallbackTimeline = scenes.Timelines.FirstOrDefault();
             if (fallbackTimeline != null)

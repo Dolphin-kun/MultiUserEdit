@@ -164,7 +164,7 @@ namespace MultiUserEdit.Views
 
         private void OnKickClick(object sender, RoutedEventArgs e)
         {
-            var result = MessageBox.Show(
+            var result = MessageDialog.Show(
                 string.Format(Texts.KickConfirmProfile, participant.UserName),
                 Texts.KickUserTitle,
                 MessageBoxButton.OKCancel);

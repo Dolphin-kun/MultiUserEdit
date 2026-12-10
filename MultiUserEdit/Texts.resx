@@ -80,6 +80,8 @@
 <data name="OK" xml:space="preserve"><value>決定</value></data>
 <data name="Apply" xml:space="preserve"><value>適用</value></data>
 <data name="Cancel" xml:space="preserve"><value>キャンセル</value></data>
+<data name="Yes" xml:space="preserve"><value>はい</value></data>
+<data name="No" xml:space="preserve"><value>いいえ</value></data>
 <data name="Close" xml:space="preserve"><value>閉じる</value></data>
 <data name="Add" xml:space="preserve"><value>追加</value></data>
 <data name="Delete" xml:space="preserve"><value>削除</value></data>
@@ -100,8 +102,6 @@
 <data name="Display" xml:space="preserve"><value>表示</value></data>
 <data name="Integration" xml:space="preserve"><value>連携</value></data>
 <data name="About" xml:space="preserve"><value>情報</value></data>
-<data name="Connected" xml:space="preserve"><value>接続中</value></data>
-<data name="NotConnected" xml:space="preserve"><value>未接続</value></data>
 <data name="DivergenceHint" xml:space="preserve"><value>気になる場合は同期してください。同期すると、届いていない自分の変更は失われます。</value></data>
 <data name="SyncData" xml:space="preserve"><value>データの同期</value></data>
 <data name="SyncDataAction" xml:space="preserve"><value>データを同期する</value></data>
@@ -111,26 +111,27 @@
 <data name="Room" xml:space="preserve"><value>部屋</value></data>
 <data name="NormalRoomLabel" xml:space="preserve"><value>通常の部屋</value></data>
 <data name="NormalRoomTip" xml:space="preserve"><value>ホストが閉じるまで使える部屋で、最大100人まで参加できます</value></data>
-<data name="KeptRoomLabel" xml:space="preserve"><value>常設ルーム</value></data>
+<data name="KeptRoomLabel" xml:space="preserve"><value>常設部屋</value></data>
 <data name="KeptRoomTip" xml:space="preserve"><value>ホストがいなくても続けられる部屋で、最後に使われてから30日で削除されます（1人3部屋まで）</value></data>
-<data name="DeleteKeptRoom" xml:space="preserve"><value>常設ルームを削除</value></data>
-<data name="DeleteKeptRoomConfirm" xml:space="preserve"><value>この常設ルームを削除します。サーバーに保存された内容は消え、参加中の人も退出になります。よろしいですか？</value></data>
+<data name="DeleteKeptRoom" xml:space="preserve"><value>常設部屋を削除</value></data>
+<data name="DeleteKeptRoomConfirm" xml:space="preserve"><value>この常設部屋を削除します。サーバーに保存された内容は消え、参加中の人も退出になります。よろしいですか？</value></data>
 <data name="UntitledProject" xml:space="preserve"><value>無題のプロジェクト</value></data>
-<data name="KeptRoomHistoryTip" xml:space="preserve"><value>参加したことのある常設ルームから選んで参加します</value></data>
-<data name="NoKeptRoomHistory" xml:space="preserve"><value>参加したことのある常設ルームはまだありません</value></data>
-<data name="KeptRoomMenuTip" xml:space="preserve"><value>常設ルームを以前の状態に戻したり、削除したりします</value></data>
+<data name="KeptRoomHistoryTip" xml:space="preserve"><value>参加したことのある常設部屋から選んで参加します</value></data>
+<data name="NoKeptRoomHistory" xml:space="preserve"><value>参加したことのある常設部屋はまだありません</value></data>
+<data name="KeptRoomMenuTip" xml:space="preserve"><value>常設部屋を以前の状態に戻したり、削除したりします</value></data>
 <data name="RestoreKeptRoom" xml:space="preserve"><value>以前の状態に戻す</value></data>
 <data name="RestoreKeptRoomConfirm" xml:space="preserve"><value>プロジェクトを {0} の状態に戻します。参加中の全員の内容も置き換わります。今の状態も履歴に残るので、あとで元に戻せます。よろしいですか？</value></data>
 <data name="NoKeptRoomSnapshots" xml:space="preserve"><value>戻せる以前の状態はまだありません</value></data>
 <data name="KeptRoomRestored" xml:space="preserve"><value>持ち主がプロジェクトを {0} の状態に戻しました。</value></data>
 <data name="RestoreFailed" xml:space="preserve"><value>以前の状態に戻せませんでした。少し待ってからもう一度お試しください。</value></data>
-<data name="RoomKeptLimit" xml:space="preserve"><value>常設ルームは1人3部屋までです。使わなくなった常設ルームに入って「常設ルームを削除」を押してから作成してください。最後に使われてから30日たった常設ルームは自動で削除されます。</value></data>
+<data name="RoomKeptLimit" xml:space="preserve"><value>常設部屋は1人3部屋までです。使わなくなった常設部屋に入って「常設部屋を削除」を押してから作成してください。最後に使われてから30日たった常設部屋は自動で削除されます。</value></data>
 <data name="CreateRoom" xml:space="preserve"><value>部屋を作成</value></data>
 <data name="JoinExistingRoom" xml:space="preserve"><value>既存の部屋に参加</value></data>
 <data name="JoinFromClipboard" xml:space="preserve"><value>クリップボードのリンクから参加</value></data>
 <data name="Join" xml:space="preserve"><value>参加</value></data>
 <data name="SyncDataTip" xml:space="preserve"><value>タイムラインの内容をホストの状態に揃え直します</value></data>
 <data name="SyncingNotice" xml:space="preserve"><value>同期中…</value></data>
+<data name="UnloadableItemLabel" xml:space="preserve"><value>読み込めないアイテム</value></data>
 <data name="Disconnect" xml:space="preserve"><value>退出する</value></data>
 <data name="CopyId" xml:space="preserve"><value>IDをコピー</value></data>
 <data name="CopyInviteLink" xml:space="preserve"><value>招待リンクコピー</value></data>
@@ -214,15 +215,16 @@
 <data name="LatestVersion" xml:space="preserve"><value>最新のバージョン:</value></data>
 <data name="NewVersionAvailable" xml:space="preserve"><value>新しいバージョンが公開されています。</value></data>
 <data name="OpenDownloadPage" xml:space="preserve"><value>ダウンロードページを開く</value></data>
+<data name="WebVersion" xml:space="preserve"><value>Web版</value></data>
 <data name="CopyrightTitle" xml:space="preserve"><value>著作権および利用規約について</value></data>
 <data name="CopyrightNotice" xml:space="preserve"><value>転送・共有される素材（画像・動画・音声等）の著作権および利用規約は送信者の責任となります。二次配布が禁止されている有料素材などの送信には十分ご注意ください。</value></data>
 <data name="Timeline" xml:space="preserve"><value>タイムライン</value></data>
 <data name="ShowOperatorName" xml:space="preserve"><value>操作中のアイテムに名前を表示する</value></data>
-<data name="ShowOperatorNameHint" xml:space="preserve"><value>オフにすると、ほかの参加者が操作中のアイテムは枠の色だけで示されます。</value></data>
+<data name="ShowOperatorNameHint" xml:space="preserve"><value>オフにするとほかの参加者が操作中のアイテムを枠の色だけで示します</value></data>
 <data name="FileSharingCache" xml:space="preserve"><value>ファイル共有・キャッシュ</value></data>
 <data name="ReceivedFileStorage" xml:space="preserve"><value>受信ファイルの保存形式</value></data>
 <data name="TemporaryStorage" xml:space="preserve"><value>セッション中一時保存 (終了時に自動消去)</value></data>
-<data name="TemporaryStorageTip" xml:space="preserve"><value>常設ルーム以外で受け取った素材を、YMM4終了時に削除します</value></data>
+<data name="TemporaryStorageTip" xml:space="preserve"><value>常設部屋以外で受け取った素材を、YMM4終了時に削除します</value></data>
 <data name="KeepStorage" xml:space="preserve"><value>ストレージに保持 (次回以降もキャッシュ利用)</value></data>
 <data name="KeepStorageTip" xml:space="preserve"><value>一時フォルダに保存して、次回以降もそこから読み込みます</value></data>
 <data name="ConfirmLargeReceive" xml:space="preserve"><value>サイズの大きい素材ファイルを受け取る前に確認する</value></data>
@@ -253,15 +255,14 @@ IPアドレスは相手に伝わりませんが、大きいファイルは時間
 <data name="DeselectAll" xml:space="preserve"><value>すべて解除</value></data>
 <data name="ResetToDefault" xml:space="preserve"><value>既定に戻す</value></data>
 <data name="RemoveFormat" xml:space="preserve"><value>この形式を一覧から削除</value></data>
-<data name="AddFormatHint" xml:space="preserve"><value>※一覧に無い形式（例: .m2v）はここから追加できます。未許可の拡張子 (.exe, .bat など) は転送されず自動ブロックされます。</value></data>
 <data name="WebDeepLink" xml:space="preserve"><value>Webディープリンク</value></data>
-<data name="WebDeepLinkDescription" xml:space="preserve"><value>ブラウザからワンクリックでYMM4を開いて自動参加するためのプロトコル設定です。（起動時に自動登録されます）</value></data>
+<data name="WebDeepLinkDescription" xml:space="preserve"><value>ブラウザからワンクリックでYMM4を開いて参加するための設定で起動時に自動で登録されます</value></data>
 <data name="CurrentStatus" xml:space="preserve"><value>現在のステータス:</value></data>
 <data name="Registered" xml:space="preserve"><value>登録済み (有効)</value></data>
 <data name="NotRegistered" xml:space="preserve"><value>未登録</value></data>
 <data name="Reregister" xml:space="preserve"><value>再登録する</value></data>
 <data name="Unregister" xml:space="preserve"><value>解除</value></data>
-<data name="DescriptionHint" xml:space="preserve"><value>140文字・3行まで（超えた分は自動でまとめられます）</value></data>
+<data name="DescriptionHint" xml:space="preserve"><value>140文字・3行まで</value></data>
 <data name="Image" xml:space="preserve"><value>画像</value></data>
 <data name="Video" xml:space="preserve"><value>動画</value></data>
 <data name="Audio" xml:space="preserve"><value>音声</value></data>
@@ -404,6 +405,7 @@ YMM4が落ちたか、通信が途切れている可能性があります。
 <data name="AllowInSettingsNote" xml:space="preserve"><value>設定 → ファイル → 共有可能な拡張子 から許可してください。</value></data>
 <data name="SendConfirm" xml:space="preserve"><value>以下のファイルを送信してもよろしいですか？</value></data>
 <data name="SendConfirmTitle" xml:space="preserve"><value>ファイル送信の確認</value></data>
+<data name="CharacterSendConfirm" xml:space="preserve"><value>キャラクター「{0}」の立ち絵などの素材{1}件を送信してもよろしいですか？</value></data>
 <data name="ReceiveFailedTitle" xml:space="preserve"><value>素材を受け取れませんでした</value></data>
 <data name="ReceiveExtensionBlocked" xml:space="preserve"><value>以下のファイルは、拡張子が共有設定で許可されていないため受け取れません。</value></data>
 <data name="LargeFileIncoming" xml:space="preserve"><value>{0} から、サイズの大きい素材ファイルが届こうとしています。

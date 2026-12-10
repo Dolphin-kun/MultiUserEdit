@@ -1,6 +1,8 @@
 ﻿using MultiUserEdit.Commons.Models;
 using MultiUserEdit.ViewModels;
 using System.ComponentModel;
+using System.Windows.Controls;
+using System.Windows.Input;
 using YukkuriMovieMaker.Project;
 using YukkuriMovieMaker.Project.Items;
 
@@ -19,6 +21,8 @@ namespace MultiUserEdit.Commons
         public Action<IItem>? NoteLocalAddition { get; set; }
 
         private readonly Dictionary<IItem, ItemSubscription> itemSubscription = [];
+        private readonly Dictionary<IItem, int> deferredUpdates = [];
+        private ComboBox? deferringComboBox;
         private readonly Dictionary<Timeline, HashSet<IItem>> timelineItemSnapshot = [];
         private readonly Dictionary<Timeline, HashSet<IItem>> timelineSelectedItemsSnapshot = [];
         private readonly Dictionary<Timeline, TimelineSubscription> timelineSubscriptions = [];
@@ -226,7 +230,7 @@ namespace MultiUserEdit.Commons
                 {
                     _ = eventSender.SendItemMovedThrottledAsync(itemId, timelineIndex, item.Frame, item.Length, item.Layer);
                 }
-                else
+                else if (!DeferWhileDropDownOpen(item, timelineIndex))
                 {
                     _ = eventSender.SendItemUpdatedThrottledAsync(item, timelineIndex);
                 }
@@ -234,6 +238,32 @@ namespace MultiUserEdit.Commons
 
             item.PropertyChanged += handler;
             itemSubscription[item] = new ItemSubscription(item, handler);
+        }
+
+        private bool DeferWhileDropDownOpen(IItem item, int timelineIndex)
+        {
+            if (Mouse.Captured is not ComboBox { IsDropDownOpen: true } comboBox) return false;
+
+            deferredUpdates[item] = timelineIndex;
+            if (deferringComboBox == null)
+            {
+                deferringComboBox = comboBox;
+                comboBox.DropDownClosed += OnDeferringDropDownClosed;
+            }
+            return true;
+        }
+
+        private void OnDeferringDropDownClosed(object? sender, EventArgs e)
+        {
+            deferringComboBox?.DropDownClosed -= OnDeferringDropDownClosed;
+            deferringComboBox = null;
+
+            var pending = deferredUpdates.ToList();
+            deferredUpdates.Clear();
+            foreach (var (item, timelineIndex) in pending)
+            {
+                if (itemSubscription.ContainsKey(item)) _ = eventSender.SendItemUpdatedThrottledAsync(item, timelineIndex);
+            }
         }
 
         private void UnsubscribeItem(IItem item)
