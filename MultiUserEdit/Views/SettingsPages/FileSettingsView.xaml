@@ -8,20 +8,29 @@
              xmlns:settings="clr-namespace:MultiUserEdit.Settings"
              xmlns:models="clr-namespace:MultiUserEdit.Commons.Models"
              xmlns:icons="clr-namespace:YukkuriMovieMaker.Resources.Icons;assembly=YukkuriMovieMaker.Plugin"
+             xmlns:converters="clr-namespace:MultiUserEdit.Views.Converters"
              mc:Ignorable="d"
              d:DesignHeight="500" d:DesignWidth="400">
 
     <UserControl.Resources>
-        <BooleanToVisibilityConverter x:Key="BoolToVisConverter" />
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="../SharedStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <BooleanToVisibilityConverter x:Key="BoolToVisConverter" />
+            <converters:EnumToBoolConverter x:Key="EnumToBoolConverter" />
+        </ResourceDictionary>
     </UserControl.Resources>
 
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="12">
             <TextBlock Text="{x:Static loc:Texts.FileSharingCache}" FontWeight="Bold" FontSize="14" Margin="0,0,0,12" />
 
-            <Border BorderBrush="{DynamicResource {x:Static SystemColors.ActiveBorderBrushKey}}" BorderThickness="1" CornerRadius="4" Padding="12" Margin="0,0,0,12">
+            <GroupBox>
+                <GroupBox.Header>
+                    <TextBlock Text="{x:Static loc:Texts.ReceivedFileStorage}" FontWeight="SemiBold" />
+                </GroupBox.Header>
                 <StackPanel>
-                    <TextBlock Text="{x:Static loc:Texts.ReceivedFileStorage}" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,8" />
 
                     <RadioButton Content="{x:Static loc:Texts.TemporaryStorage}"
                                  IsChecked="{Binding Source={x:Static settings:MultiUserEditSettings.Default}, Path=StorageMode, Converter={StaticResource EnumToBoolConverter}, ConverterParameter={x:Static models:FileStorageMode.TemporarySession}}"
@@ -54,11 +63,13 @@
                         <TextBlock Text="{x:Static loc:Texts.MBOrMore}" FontSize="11" Opacity="0.75" VerticalAlignment="Center" />
                     </StackPanel>
                 </StackPanel>
-            </Border>
+            </GroupBox>
 
-            <Border BorderBrush="{DynamicResource {x:Static SystemColors.ActiveBorderBrushKey}}" BorderThickness="1" CornerRadius="4" Padding="12">
+            <GroupBox>
+                <GroupBox.Header>
+                    <TextBlock Text="{x:Static loc:Texts.SendLimits}" FontWeight="SemiBold" />
+                </GroupBox.Header>
                 <StackPanel>
-                    <TextBlock Text="{x:Static loc:Texts.SendLimits}" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,8" />
 
                     <Grid Margin="0,4" ToolTip="{x:Static loc:Texts.ConfirmBeforeSendTip}">
                         <Grid.ColumnDefinitions>
@@ -78,95 +89,87 @@
                         <ymm:ToggleSlider Grid.Column="1" VerticalAlignment="Center" Value="{Binding Source={x:Static settings:MultiUserEditSettings.Default}, Path=UseDirectTransfer}" />
                     </Grid>
 
-                    <Grid Margin="0,8,0,4">
-                        <TextBlock Text="{x:Static loc:Texts.ShareableExtensions}" FontSize="11" Opacity="0.75" VerticalAlignment="Center" />
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                            <Button Click="OnCheckAllClick" Cursor="Hand" ToolTip="{x:Static loc:Texts.SelectAll}"
-                                    Background="Transparent" BorderThickness="0" Padding="5,2" Margin="0">
+                    <TextBlock Text="{x:Static loc:Texts.ShareableExtensions}" FontSize="11" Opacity="0.75" Margin="0,8,0,0" />
+                    <ToolBarTray Background="Transparent">
+                        <ToolBar>
+                            <Button Click="OnCheckAllClick" Cursor="Hand" ToolTip="{x:Static loc:Texts.SelectAll}" ToolBar.OverflowMode="Never">
                                 <Path Data="{DynamicResource {x:Static icons:GeometryKeys.CheckboxMultipleMarkedOutline}}"
-                                      Fill="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}"
-                                      Width="14" Height="14" Stretch="Uniform" />
+                                  Fill="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}"
+                                  Width="24" Height="24" Stretch="None">
+                                    <Path.LayoutTransform><ScaleTransform ScaleX="0.6667" ScaleY="0.6667" /></Path.LayoutTransform>
+                                </Path>
                             </Button>
-                            <Button Click="OnUncheckAllClick" Cursor="Hand" ToolTip="{x:Static loc:Texts.DeselectAll}"
-                                    Background="Transparent" BorderThickness="0" Padding="5,2" Margin="0">
+                            <Button Click="OnUncheckAllClick" Cursor="Hand" ToolTip="{x:Static loc:Texts.DeselectAll}" ToolBar.OverflowMode="Never">
                                 <Path Data="{DynamicResource {x:Static icons:GeometryKeys.CheckboxMultipleBlankOutline}}"
-                                      Fill="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}"
-                                      Width="14" Height="14" Stretch="Uniform" />
+                                  Fill="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}"
+                                  Width="24" Height="24" Stretch="None">
+                                    <Path.LayoutTransform><ScaleTransform ScaleX="0.6667" ScaleY="0.6667" /></Path.LayoutTransform>
+                                </Path>
                             </Button>
-                            <Button Click="OnResetToDefaultClick" Cursor="Hand" ToolTip="{x:Static loc:Texts.ResetToDefault}"
-                                    Background="Transparent" BorderThickness="0" Padding="5,2" Margin="0">
+                            <Separator />
+                            <Button Click="OnResetToDefaultClick" Cursor="Hand" ToolTip="{x:Static loc:Texts.ResetToDefault}" ToolBar.OverflowMode="Never">
                                 <Path Data="{DynamicResource {x:Static icons:GeometryKeys.Restore}}"
-                                      Fill="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}"
-                                      Width="14" Height="14" Stretch="Uniform" />
+                                  Fill="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}"
+                                  Width="24" Height="24" Stretch="None">
+                                    <Path.LayoutTransform><ScaleTransform ScaleX="0.6667" ScaleY="0.6667" /></Path.LayoutTransform>
+                                </Path>
                             </Button>
-                        </StackPanel>
-                    </Grid>
+                        </ToolBar>
+                    </ToolBarTray>
 
-                    <Border BorderBrush="{DynamicResource {x:Static SystemColors.ActiveBorderBrushKey}}" BorderThickness="1" CornerRadius="3">
+                    <Border BorderBrush="{DynamicResource {x:Static SystemColors.ActiveBorderBrushKey}}" BorderThickness="1">
                         <ScrollViewer MaxHeight="240" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
                                       PreviewMouseWheel="OnNestedScrollPreviewMouseWheel">
                             <ItemsControl x:Name="ExtensionList">
-                                <ItemsControl.ItemsPanel>
-                                    <ItemsPanelTemplate>
-                                        <StackPanel />
-                                    </ItemsPanelTemplate>
-                                </ItemsControl.ItemsPanel>
-
                                 <ItemsControl.GroupStyle>
                                     <GroupStyle>
                                         <GroupStyle.HeaderTemplate>
                                             <DataTemplate>
-                                                <TextBlock Text="{Binding Name}" FontSize="11" FontWeight="SemiBold" Opacity="0.7" Margin="4" />
+                                                <TextBlock Text="{Binding Name}" FontSize="11" FontWeight="SemiBold" Opacity="0.7" Margin="6,4" />
                                             </DataTemplate>
                                         </GroupStyle.HeaderTemplate>
-                                        <GroupStyle.Panel>
-                                            <ItemsPanelTemplate>
-                                                <WrapPanel />
-                                            </ItemsPanelTemplate>
-                                        </GroupStyle.Panel>
                                     </GroupStyle>
                                 </ItemsControl.GroupStyle>
 
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <StackPanel Orientation="Horizontal" Margin="0,2,12,2">
-                                            <Grid Margin="0,4">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="*" />
-                                                    <ColumnDefinition Width="Auto" />
-                                                </Grid.ColumnDefinitions>
-                                                <TextBlock Text="{Binding Extension}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0" FontSize="11" />
-                                                <ymm:ToggleSlider Grid.Column="1" VerticalAlignment="Center" Value="{Binding IsEnabled}" />
-                                            </Grid>
-                                            <Button Click="OnRemoveExtensionClick" Cursor="Hand" ToolTip="{x:Static loc:Texts.RemoveFormat}"
-                                                    Background="Transparent" BorderThickness="0" Padding="3,0" Margin="2,0,0,0"
+                                        <Grid Margin="6,2">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding Extension}" VerticalAlignment="Center" FontSize="11" />
+                                            <Button Grid.Column="1" Click="OnRemoveExtensionClick" Cursor="Hand" ToolTip="{x:Static loc:Texts.RemoveFormat}"
+                                                    Background="Transparent" BorderThickness="0" Padding="4" Margin="0,0,4,0"
                                                     Visibility="{Binding IsCustom, Converter={StaticResource BoolToVisConverter}}">
                                                 <Path Data="{DynamicResource {x:Static icons:GeometryKeys.Close}}"
                                                       Fill="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}"
-                                                      Width="8" Height="8" Stretch="Uniform" />
+                                                      Width="24" Height="24" Stretch="None">
+                                                    <Path.LayoutTransform><ScaleTransform ScaleX="0.6667" ScaleY="0.6667" /></Path.LayoutTransform>
+                                                </Path>
                                             </Button>
-                                        </StackPanel>
+                                            <ymm:ToggleSlider Grid.Column="2" VerticalAlignment="Center" Value="{Binding IsEnabled}" />
+                                        </Grid>
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
                         </ScrollViewer>
                     </Border>
 
-                    <Grid Margin="0,6,0,0">
+                    <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <TextBox x:Name="NewExtensionBox" KeyDown="OnNewExtensionKeyDown"
                                  PreviewMouseWheel="OnInputPreviewMouseWheel"
-                                 Height="26" Padding="6,3" FontSize="11" VerticalContentAlignment="Center" MaxLength="12" Margin="0" />
+                                 Height="26" Padding="6,3" FontSize="11" VerticalContentAlignment="Center" MaxLength="12" Margin="0" BorderThickness="1,0,0,1" />
                         <Button Grid.Column="1" Click="OnAddExtensionClick" Cursor="Hand" Content="{x:Static loc:Texts.Add}"
                                 Width="52" Height="26" FontSize="11" Margin="0" />
                     </Grid>
-                    <TextBlock Text="{x:Static loc:Texts.AddFormatHint}"
-                               FontSize="10" Opacity="0.65" Margin="0,4,0,0" TextWrapping="Wrap" />
                 </StackPanel>
-            </Border>
+            </GroupBox>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

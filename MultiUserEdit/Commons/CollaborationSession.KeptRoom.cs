@@ -1,4 +1,5 @@
 ﻿using MultiUserEdit.Commons.Events;
+using MultiUserEdit.Views;
 using MultiUserEdit.Commons.Models;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
@@ -40,7 +41,7 @@ namespace MultiUserEdit.Commons
         {
             if (!IsKeptRoomOwner) return;
 
-            var confirmed = MessageBox.Show(
+            var confirmed = MessageDialog.Show(
                 string.Format(Texts.RestoreKeptRoomConfirm, version.Label),
                 Texts.RestoreKeptRoom,
                 MessageBoxButton.OKCancel) == MessageBoxResult.OK;
@@ -83,7 +84,7 @@ namespace MultiUserEdit.Commons
                     case "system:restore_failed":
                         if (!restoreRequestedByMe) break;
                         restoreRequestedByMe = false;
-                        MessageBox.Show(Texts.RestoreFailed, Texts.RestoreKeptRoom, MessageBoxButton.OK);
+                        MessageDialog.Show(Texts.RestoreFailed, Texts.RestoreKeptRoom, MessageBoxButton.OK);
                         break;
                 }
             }
@@ -99,7 +100,7 @@ namespace MultiUserEdit.Commons
             restoreRequestedByMe = false;
             if (!byMe)
             {
-                MessageBox.Show(
+                MessageDialog.Show(
                     string.Format(Texts.KeptRoomRestored, new KeptRoomVersion(0, restoredAt).Label),
                     Texts.RestoreKeptRoom,
                     MessageBoxButton.OK);
@@ -129,7 +130,11 @@ namespace MultiUserEdit.Commons
                 foreach (var (name, path) in known) keptMedia[name] = path;
                 keptMediaDirty = false;
             }
-            foreach (var (name, path) in known) MediaFileResolver.NoteLocalOriginal(name, path);
+            foreach (var (name, path) in known)
+            {
+                MediaFileResolver.NoteLocalOriginal(name, path);
+                MediaFileResolver.SetOriginalAllowed(path, true);
+            }
 
             var model = MainViewLocator.FindModel(Scenes);
             var remembered = settings.FindKeptRoom(RoomId)?.ProjectPath;
@@ -277,7 +282,7 @@ namespace MultiUserEdit.Commons
             if (hostLeftHandled) return;
             hostLeftHandled = true;
 
-            var keep = MessageBox.Show(
+            var keep = MessageDialog.Show(
                 string.Format(Texts.KeepTimelineQuestion, reason),
                 Texts.RoomEndedTitle,
                 MessageBoxButton.YesNo) == MessageBoxResult.Yes;

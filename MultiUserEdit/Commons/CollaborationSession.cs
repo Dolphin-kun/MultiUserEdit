@@ -1,3 +1,4 @@
+using MultiUserEdit.Views;
 using MultiUserEdit.Commons.Events;
 using MultiUserEdit.Commons.Models;
 using MultiUserEdit.Networking;
@@ -221,6 +222,33 @@ namespace MultiUserEdit.Commons
             }
         }
 
+        private int syncProgress;
+        public int SyncProgress
+        {
+            get => syncProgress;
+            private set
+            {
+                if (syncProgress == value) return;
+                syncProgress = value;
+                OnPropertyChanged(nameof(SyncProgress));
+            }
+        }
+
+        private int syncTotal;
+        public int SyncTotal
+        {
+            get => syncTotal;
+            private set
+            {
+                if (syncTotal == value) return;
+                syncTotal = value;
+                OnPropertyChanged(nameof(SyncTotal));
+                OnPropertyChanged(nameof(IsSyncProgressUnknown));
+            }
+        }
+
+        public bool IsSyncProgressUnknown => SyncTotal == 0;
+
         private void RefreshSyncState()
         {
             if (pendingManualSyncSource is { } source && Participants.All(p => p.UserId != source || p.Status == UserStatus.Disconnected))
@@ -236,7 +264,7 @@ namespace MultiUserEdit.Commons
             HasDivergenceWarning = false;
 
             var sourceName = GetParticipantName(sourceUserId);
-            var confirmed = MessageBox.Show(
+            var confirmed = MessageDialog.Show(
                 SyncFromConfirmMessage(sourceName),
                 Texts.SyncData,
                 MessageBoxButton.OKCancel) == MessageBoxResult.OK;
@@ -282,7 +310,7 @@ namespace MultiUserEdit.Commons
             }
 
             {
-                var confirmed = MessageBox.Show(
+                var confirmed = MessageDialog.Show(
                     Texts.SyncAllConfirm,
                     Texts.SyncData,
                     MessageBoxButton.OKCancel) == MessageBoxResult.OK;
@@ -592,7 +620,7 @@ namespace MultiUserEdit.Commons
             DeleteScriptCommand = new ActionCommand(p => p is ScriptEntry, p => { if (p is ScriptEntry entry) DeleteScript(entry); });
             Scripts.CollectionChanged += OnScriptsChanged;
             EnsureTrailingScriptRow();
-            CopyInviteLinkCommand = new ActionCommand(_ => IsConnected && !string.IsNullOrEmpty(RoomId), _ => Clipboard.SetText($"https://multi-user-edit.dolphin-discord-js.workers.dev/?roomId={RoomId}"));
+            CopyInviteLinkCommand = new ActionCommand(_ => IsConnected && !string.IsNullOrEmpty(RoomId), _ => Clipboard.SetText($"{WebLinks.Home}?roomId={RoomId}"));
             JoinFromClipboardCommand = new ActionCommand(_ => !IsConnected && !isJoining, async _ =>
             {
                 if (Clipboard.ContainsText())
@@ -609,7 +637,7 @@ namespace MultiUserEdit.Commons
                 if (ProtocolRegister.RegisterCustomProtocol())
                 {
                     IsProtocolRegistered = true;
-                    MessageBox.Show(Texts.DeepLinkRegistered, Texts.RegisterDone, MessageBoxButton.OK);
+                    MessageDialog.Show(Texts.DeepLinkRegistered, Texts.RegisterDone, MessageBoxButton.OK);
                 }
             });
             UnregisterProtocolCommand = new ActionCommand(_ => true, _ =>
@@ -617,7 +645,7 @@ namespace MultiUserEdit.Commons
                 if (ProtocolRegister.UnregisterCustomProtocol())
                 {
                     IsProtocolRegistered = false;
-                    MessageBox.Show(Texts.DeepLinkUnregistered, Texts.UnregisterDone, MessageBoxButton.OK);
+                    MessageDialog.Show(Texts.DeepLinkUnregistered, Texts.UnregisterDone, MessageBoxButton.OK);
                 }
             });
             DisconnectCommand = new ActionCommand(_ => IsConnected || isJoining, async _ => await StopNetworkAsync());
@@ -631,7 +659,7 @@ namespace MultiUserEdit.Commons
                     {
                         var target = Participants.FirstOrDefault(p => p.UserId == targetUserId);
                         var name = target?.UserName ?? Texts.ThisUser;
-                        var result = MessageBox.Show(string.Format(Texts.KickConfirm, name), Texts.KickConfirmTitle, MessageBoxButton.OKCancel);
+                        var result = MessageDialog.Show(string.Format(Texts.KickConfirm, name), Texts.KickConfirmTitle, MessageBoxButton.OKCancel);
                         if (result == MessageBoxResult.OK)
                         {
                             await KickUserAsync(targetUserId);
@@ -973,6 +1001,15 @@ namespace MultiUserEdit.Commons
                 return;
             }
 
+            for (int i = scenesSnapshot.Count - 1; i >= 0; i--)
+            {
+                var oldT = scenesSnapshot[i];
+                if (currentTimelines.Contains(oldT)) continue;
+
+                timelineSyncManager.UnregisterTimeline(oldT);
+                SendSceneRemoved(i, oldT.ID);
+            }
+
             if (activeViewModel != null)
             {
                 for (int i = 0; i < currentTimelines.Count; i++)
@@ -983,16 +1020,6 @@ namespace MultiUserEdit.Commons
                         timelineSyncManager.RegisterTimeline(t, activeViewModel);
                         SendSceneAdded(i, t.Name, t.ID);
                     }
-                }
-            }
-
-            for (int i = 0; i < scenesSnapshot.Count; i++)
-            {
-                var oldT = scenesSnapshot[i];
-                if (!currentTimelines.Contains(oldT))
-                {
-                    timelineSyncManager.UnregisterTimeline(oldT);
-                    SendSceneRemoved(i);
                 }
             }
 
@@ -1019,9 +1046,9 @@ namespace MultiUserEdit.Commons
             if (CurrentUserPermission.CanAddScenes) _ = eventSender.SendSceneAddedAsync(index, name, sceneId);
         }
 
-        private void SendSceneRemoved(int index)
+        private void SendSceneRemoved(int index, Guid sceneId)
         {
-            if (CurrentUserPermission.CanDeleteScenes) _ = eventSender.SendSceneRemovedAsync(index);
+            if (CurrentUserPermission.CanDeleteScenes) _ = eventSender.SendSceneRemovedAsync(index, sceneId);
         }
 
         public void UpdateGlobalPermission(UserPermission newPerm)
@@ -1089,7 +1116,7 @@ namespace MultiUserEdit.Commons
 
             try
             {
-                var sceneId = SceneIdMap.ToLocal(evt.SceneId);
+                var sceneId = evt.SceneId;
                 if (sceneId != Guid.Empty && Scenes.Timelines.Any(t => t.ID == sceneId)) return;
 
                 var index = Math.Clamp(evt.Index, 0, Scenes.Timelines.Count);
@@ -1130,7 +1157,9 @@ namespace MultiUserEdit.Commons
 
             try
             {
-                var timeline = Scenes.Timelines.ElementAtOrDefault(evt.Index);
+                var timeline = evt.SceneId == Guid.Empty
+                    ? Scenes.Timelines.ElementAtOrDefault(evt.Index)
+                    : Scenes.Timelines.FirstOrDefault(t => t.ID == evt.SceneId);
                 if (timeline != null)
                 {
                     Scenes.DeleteScene(timeline);
@@ -1224,7 +1253,7 @@ namespace MultiUserEdit.Commons
         private async Task DeleteKeptRoomAsync()
         {
             if (!IsKeptRoomOwner) return;
-            if (MessageBox.Show(Texts.DeleteKeptRoomConfirm, Texts.DeleteKeptRoom, MessageBoxButton.OKCancel) != MessageBoxResult.OK) return;
+            if (MessageDialog.Show(Texts.DeleteKeptRoomConfirm, Texts.DeleteKeptRoom, MessageBoxButton.OKCancel) != MessageBoxResult.OK) return;
 
             var roomId = RoomId;
             await SendCloseRoomAsync();
@@ -1240,7 +1269,7 @@ namespace MultiUserEdit.Commons
             var (relayReachable, relayProblem) = await RelayAvailabilityChecker.CheckAsync();
             if (!relayReachable && kind == RoomKind.Kept)
             {
-                MessageBox.Show(RelayConnectionFailedMessage(relayProblem), Texts.RelayUnavailableTitle, MessageBoxButton.OK);
+                MessageDialog.Show(RelayConnectionFailedMessage(relayProblem), Texts.RelayUnavailableTitle, MessageBoxButton.OK);
                 return;
             }
 
@@ -1306,7 +1335,7 @@ namespace MultiUserEdit.Commons
 
         private static void PromptUpdate(string reason)
         {
-            var result = MessageBox.Show(
+            var result = MessageDialog.Show(
                 string.Format(Texts.OpenUpdatePageQuestion, reason),
                 Texts.UpdateRequiredTitle,
                 MessageBoxButton.YesNo);
@@ -1427,7 +1456,7 @@ namespace MultiUserEdit.Commons
                     var detail = relayFailureDetail ?? RelayAvailabilityChecker.Describe(ex);
                     relayFailureDetail = null;
 
-                    Application.Current?.Dispatcher.InvokeAsync(() => MessageBox.Show(
+                    Application.Current?.Dispatcher.InvokeAsync(() => MessageDialog.Show(
                         RelayConnectionFailedMessage(detail),
                         Texts.ConnectionError,
                         MessageBoxButton.OK));
@@ -1512,7 +1541,6 @@ namespace MultiUserEdit.Commons
                 OperatingItems.Clear();
                 fileTransferManager.CancelAll();
                 characterShareManager.Reset();
-                SceneIdMap.Clear();
                 RefreshCommandStates();
             }
 
@@ -1589,7 +1617,7 @@ namespace MultiUserEdit.Commons
 
             if (editEvent is ItemSchemaRequestEvent or CreateItemRequestEvent or ItemVisualsRequestEvent or MediaRequestEvent or CatalogRequestEvent)
             {
-                if (editEvent.ExecutorId != LocalUserId && editEvent.ExecutorId != Guid.Empty) webAssist.Handle(editEvent);
+                if (editEvent.ExecutorId != LocalUserId && webParticipants.ContainsKey(editEvent.ExecutorId)) webAssist.Handle(editEvent);
                 return;
             }
 
@@ -1680,7 +1708,7 @@ namespace MultiUserEdit.Commons
                 editEvent = accepted;
             }
 
-            if (syncScenesTransfer.ShouldRelease) ReleaseHeldEvents();
+            if (!isApplyingSyncScenes && syncScenesTransfer.ShouldRelease) ReleaseHeldEvents();
             if (syncScenesTransfer.Hold(editEvent)) return;
 
             DispatchEvent(editEvent, suppressRedraw);
@@ -1772,7 +1800,7 @@ namespace MultiUserEdit.Commons
             if (reason == "full")
             {
                 Application.Current?.Dispatcher.InvokeAsync(() =>
-                    MessageBox.Show(Texts.RoomFull, Texts.RoomFullTitle, MessageBoxButton.OK));
+                    MessageDialog.Show(Texts.RoomFull, Texts.RoomFullTitle, MessageBoxButton.OK));
                 return;
             }
 
@@ -1790,7 +1818,7 @@ namespace MultiUserEdit.Commons
 
             Application.Current?.Dispatcher.InvokeAsync(() =>
             {
-                MessageBox.Show(message, Texts.ConnectionError, MessageBoxButton.OK);
+                MessageDialog.Show(message, Texts.ConnectionError, MessageBoxButton.OK);
             });
         }
 
@@ -1839,7 +1867,7 @@ namespace MultiUserEdit.Commons
             {
                 Application.Current?.Dispatcher.InvokeAsync(async () =>
                 {
-                    MessageBox.Show(Texts.KickedMessage, Texts.KickedTitle, MessageBoxButton.OK);
+                    MessageDialog.Show(Texts.KickedMessage, Texts.KickedTitle, MessageBoxButton.OK);
                     await StopNetworkAsync();
                 });
             }

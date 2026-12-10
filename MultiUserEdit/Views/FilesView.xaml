@@ -24,7 +24,7 @@
         <TextBlock Grid.Row="0" Text="{x:Static loc:Texts.FileTransfers}" FontWeight="Bold" FontSize="14" Margin="0,0,0,8" />
 
         <Border Grid.Row="1" BorderBrush="{DynamicResource {x:Static SystemColors.ActiveBorderBrushKey}}" BorderThickness="1"
-                CornerRadius="4" Padding="8" Margin="0,0,0,8"
+                Padding="8" Margin="0,0,0,8"
                 Visibility="{Binding HasActiveTransfers, Converter={StaticResource BoolToVisConverter}}">
             <StackPanel>
                 <ToggleButton x:Name="TransfersToggle" Cursor="Hand" Focusable="False"
@@ -34,10 +34,12 @@
                         <ControlTemplate TargetType="{x:Type ToggleButton}">
                             <Border Background="Transparent">
                                 <DockPanel>
-                                    <Path x:Name="chevron" DockPanel.Dock="Left" Width="10" Height="10" Stretch="Uniform" Margin="0,0,6,0"
+                                    <Path x:Name="chevron" DockPanel.Dock="Left" Width="24" Height="24" Stretch="None" Margin="0,0,8,0"
                                           VerticalAlignment="Center"
                                           Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                          Data="{DynamicResource {x:Static icons:GeometryKeys.ChevronRight}}" />
+                                          Data="{DynamicResource {x:Static icons:GeometryKeys.ChevronRight}}">
+                                        <Path.LayoutTransform><ScaleTransform ScaleX="0.6667" ScaleY="0.6667" /></Path.LayoutTransform>
+                                    </Path>
                                     <TextBlock Text="{Binding TransferHeaderText}" FontWeight="SemiBold" FontSize="12"
                                                TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                                 </DockPanel>
@@ -87,7 +89,9 @@
                                         Visibility="{Binding CanCancel, Converter={StaticResource BoolToVisConverter}}">
                                     <Path Data="{DynamicResource {x:Static icons:GeometryKeys.CloseCircleOutline}}"
                                           Fill="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}"
-                                          Width="12" Height="12" Stretch="Uniform" />
+                                          Width="24" Height="24" Stretch="None">
+                                        <Path.LayoutTransform><ScaleTransform ScaleX="0.6667" ScaleY="0.6667" /></Path.LayoutTransform>
+                                    </Path>
                                 </Button>
 
                                 <TextBlock Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="4" Text="{Binding DetailText}"
@@ -108,13 +112,17 @@
                 <Button Command="{Binding RefreshCommand}" Cursor="Hand" ToolTip="{x:Static loc:Texts.Refresh}" ToolBar.OverflowMode="Never">
                     <Path Data="{DynamicResource {x:Static icons:GeometryKeys.Refresh}}"
                           Fill="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}"
-                          Width="14" Height="14" Stretch="Uniform" />
+                          Width="24" Height="24" Stretch="None">
+                        <Path.LayoutTransform><ScaleTransform ScaleX="0.6667" ScaleY="0.6667" /></Path.LayoutTransform>
+                    </Path>
                 </Button>
 
                 <Button Command="{Binding OpenFolderCommand}" Cursor="Hand" ToolTip="{x:Static loc:Texts.OpenSaveFolder}" ToolBar.OverflowMode="Never">
                     <Path Data="{DynamicResource {x:Static icons:GeometryKeys.FolderOpen}}"
                           Fill="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}"
-                          Width="14" Height="14" Stretch="Uniform" />
+                          Width="24" Height="24" Stretch="None">
+                        <Path.LayoutTransform><ScaleTransform ScaleX="0.6667" ScaleY="0.6667" /></Path.LayoutTransform>
+                    </Path>
                 </Button>
 
                 <Separator />
@@ -122,7 +130,9 @@
                 <Button Command="{Binding CleanFolderCommand}" Cursor="Hand" ToolTip="{x:Static loc:Texts.ClearAll}" ToolBar.OverflowMode="Never">
                     <Path Data="{DynamicResource {x:Static icons:GeometryKeys.DeleteSweep}}"
                           Fill="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}"
-                          Width="14" Height="14" Stretch="Uniform" />
+                          Width="24" Height="24" Stretch="None">
+                        <Path.LayoutTransform><ScaleTransform ScaleX="0.6667" ScaleY="0.6667" /></Path.LayoutTransform>
+                    </Path>
                 </Button>
             </ToolBar>
         </ToolBarTray>
@@ -153,7 +163,9 @@
                                         CommandParameter="{Binding}" Cursor="Hand" Padding="4,2" ToolTip="{x:Static loc:Texts.DeleteFile}"
                                         Visibility="{Binding CanDelete, Converter={StaticResource BoolToVisConverter}}">
                                     <Path Data="{DynamicResource {x:Static icons:GeometryKeys.Delete}}"
-                                          Fill="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}" Width="12" Height="12" Stretch="Uniform" />
+                                          Fill="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}" Width="24" Height="24" Stretch="None">
+                                        <Path.LayoutTransform><ScaleTransform ScaleX="0.6667" ScaleY="0.6667" /></Path.LayoutTransform>
+                                    </Path>
                                 </Button>
                             </DataTemplate>
                         </GridViewColumn.CellTemplate>

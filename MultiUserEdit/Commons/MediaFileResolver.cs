@@ -28,7 +28,10 @@ namespace MultiUserEdit.Commons
                 ?? Path.GetFileName(filePath);
         }
 
-        private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, (string Path, long Length)> localOriginals =
+        private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, (string Path, long Length, string Name)> localOriginals =
+            new(StringComparer.OrdinalIgnoreCase);
+
+        private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, byte> allowedOriginals =
             new(StringComparer.OrdinalIgnoreCase);
 
         private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, byte> ambiguousNames =
@@ -50,12 +53,25 @@ namespace MultiUserEdit.Commons
 
                 var key = OriginalKey(name);
                 var known = localOriginals.TryGetValue(key, out var existing) && string.Equals(existing.Path, fullPath, StringComparison.OrdinalIgnoreCase);
-                localOriginals[key] = (fullPath, info.Length);
-                if (!known) OriginalNoted?.Invoke(name, fullPath);
+                localOriginals[key] = (fullPath, info.Length, name);
+                if (!known && allowedOriginals.ContainsKey(fullPath)) OriginalNoted?.Invoke(name, fullPath);
             }
             catch
             {
             }
+        }
+
+        internal static void SetOriginalAllowed(string fullPath, bool allowed)
+        {
+            if (!allowed)
+            {
+                allowedOriginals.TryRemove(fullPath, out _);
+                return;
+            }
+
+            if (!allowedOriginals.TryAdd(fullPath, 0)) return;
+            foreach (var pair in localOriginals.Where(pair => string.Equals(pair.Value.Path, fullPath, StringComparison.OrdinalIgnoreCase)).ToList())
+                OriginalNoted?.Invoke(pair.Value.Name, fullPath);
         }
 
         internal static void NoteRemoteFile(string name, long length)
@@ -73,7 +89,7 @@ namespace MultiUserEdit.Commons
             var key = OriginalKey(name);
             if (ambiguousNames.ContainsKey(key)) return null;
 
-            return localOriginals.TryGetValue(key, out var own) && File.Exists(own.Path) ? own.Path : null;
+            return localOriginals.TryGetValue(key, out var own) && allowedOriginals.ContainsKey(own.Path) && File.Exists(own.Path) ? own.Path : null;
         }
 
         private static bool HasSameLength(string left, string right)
@@ -360,6 +376,8 @@ namespace MultiUserEdit.Commons
 
         public static (string itemJson, IReadOnlyList<SharedFile> files) SerializeForSync(IItem item, Type? itemType = null, Func<string, bool>? filter = null)
         {
+            if (item is UnloadableItem unloadable) return (unloadable.ToOriginalJson(), []);
+
             var character = CharacterResolver.GetCharacter(item);
             serializationBaseDirectory = TachieFileResolver.GetBaseDirectory(character);
             serializationCharacterName = character?.Name;
@@ -430,7 +448,7 @@ namespace MultiUserEdit.Commons
                 .ToList();
             shared.AddRange(GetTachieSiblingImages(shared));
 
-            foreach (var file in shared) NoteLocalOriginal(file.Name, file.FullPath);
+            foreach (var file in shared.Where(file => file.ShouldTransfer)) NoteLocalOriginal(file.Name, file.FullPath);
 
             var itemJson = SerializeWithNullPath(item, itemType);
             itemJson = ReplaceFullPathsInJson(itemJson, shared);

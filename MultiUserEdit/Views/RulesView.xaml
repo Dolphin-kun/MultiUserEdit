@@ -1,61 +1,47 @@
-﻿<UserControl x:Class="MultiUserEdit.Views.RulesView"
-             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:ymm="clr-namespace:YukkuriMovieMaker.Controls;assembly=YukkuriMovieMaker.Controls"
-             xmlns:loc="clr-namespace:MultiUserEdit"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             mc:Ignorable="d"
-             d:DesignHeight="640" d:DesignWidth="400">
-
+﻿<UserControl x:Class="MultiUserEdit.Views.RulesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ymm="clr-namespace:YukkuriMovieMaker.Controls;assembly=YukkuriMovieMaker.Controls"
+             xmlns:loc="clr-namespace:MultiUserEdit"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             mc:Ignorable="d"
+             d:DesignHeight="640" d:DesignWidth="400">
+
     <UserControl.Resources>
-        <BooleanToVisibilityConverter x:Key="BoolToVisConverter" />
-
-        <Style x:Key="SectionBorder" TargetType="Border">
-            <Setter Property="BorderBrush" Value="{DynamicResource {x:Static SystemColors.ActiveBorderBrushKey}}" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="4" />
-            <Setter Property="Padding" Value="12" />
-            <Setter Property="Margin" Value="0,0,0,10" />
-        </Style>
-
-        <Style x:Key="SectionTitle" TargetType="TextBlock">
-            <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="FontSize" Value="12" />
-            <Setter Property="Margin" Value="0,0,0,8" />
-        </Style>
-
-
-        <Style x:Key="RuleRow" TargetType="Grid">
-            <Setter Property="Margin" Value="0,4" />
-        </Style>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="SharedStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <BooleanToVisibilityConverter x:Key="BoolToVisConverter" />
+        </ResourceDictionary>
     </UserControl.Resources>
 
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="12">
-
             <StackPanel Visibility="{Binding IsHost, Converter={StaticResource BoolToVisConverter}}">
-                <Border Style="{StaticResource SectionBorder}">
-                    <StackPanel>
-                        <TextBlock Text="{x:Static loc:Texts.OperationRules}" FontWeight="Bold" FontSize="14" />
-                        <TextBlock Text="{x:Static loc:Texts.OperationRulesDescription}"
-                                   FontSize="11" Opacity="0.8" TextWrapping="Wrap" Margin="0,4,0,0" LineHeight="15" />
-                    </StackPanel>
-                </Border>
+                <StackPanel Margin="0,0,0,12">
+                    <TextBlock Text="{x:Static loc:Texts.OperationRules}" FontWeight="Bold" FontSize="14" />
+                    <TextBlock Text="{x:Static loc:Texts.OperationRulesDescription}" FontSize="11" Opacity="0.8" TextWrapping="Wrap" Margin="0,4,0,0" />
+                </StackPanel>
 
-                <Border Style="{StaticResource SectionBorder}">
+                <GroupBox>
+                    <GroupBox.Header>
+                        <TextBlock Text="{x:Static loc:Texts.Preset}" FontWeight="SemiBold" />
+                    </GroupBox.Header>
                     <StackPanel>
-                        <TextBlock Text="{x:Static loc:Texts.Preset}" Style="{StaticResource SectionTitle}" />
                         <RadioButton x:Name="GlobalFullRadio" Content="{x:Static loc:Texts.FullEdit}" GroupName="GlobalPresetGroup" Checked="OnGlobalPresetChecked" Cursor="Hand" Margin="0,3" />
                         <RadioButton x:Name="GlobalStandardRadio" Content="{x:Static loc:Texts.StandardEditLimitScenes}" GroupName="GlobalPresetGroup" Checked="OnGlobalPresetChecked" Cursor="Hand" Margin="0,3" />
                         <RadioButton x:Name="GlobalReadOnlyRadio" Content="{x:Static loc:Texts.ReadOnly}" GroupName="GlobalPresetGroup" Checked="OnGlobalPresetChecked" Cursor="Hand" Margin="0,3" />
                         <RadioButton x:Name="GlobalLiveMirrorRadio" Content="{x:Static loc:Texts.LiveMirrorFollowHost}" GroupName="GlobalPresetGroup" Checked="OnGlobalPresetChecked" Cursor="Hand" Margin="0,3" />
                     </StackPanel>
-                </Border>
+                </GroupBox>
 
-                <Border Style="{StaticResource SectionBorder}">
+                <GroupBox>
+                    <GroupBox.Header>
+                        <TextBlock Text="{x:Static loc:Texts.Item}" FontWeight="SemiBold" />
+                    </GroupBox.Header>
                     <StackPanel>
-                        <TextBlock Text="{x:Static loc:Texts.Item}" Style="{StaticResource SectionTitle}" />
                         <Grid Margin="0,4">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
@@ -72,7 +58,7 @@
                             <TextBlock Text="{x:Static loc:Texts.Delete}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0" />
                             <ymm:ToggleSlider x:Name="GlobalDeleteItemsCheck" Grid.Column="1" VerticalAlignment="Center" />
                         </Grid>
-                        <Grid Margin="18,2,0,4" IsEnabled="{Binding Value, ElementName=GlobalDeleteItemsCheck}">
+                        <Grid Margin="18,2,0,2" IsEnabled="{Binding Value, ElementName=GlobalDeleteItemsCheck}">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
@@ -97,11 +83,13 @@
                             <ymm:ToggleSlider x:Name="GlobalEditPropsCheck" Grid.Column="1" VerticalAlignment="Center" />
                         </Grid>
                     </StackPanel>
-                </Border>
+                </GroupBox>
 
-                <Border Style="{StaticResource SectionBorder}">
+                <GroupBox>
+                    <GroupBox.Header>
+                        <TextBlock Text="{x:Static loc:Texts.SceneTimeline}" FontWeight="SemiBold" />
+                    </GroupBox.Header>
                     <StackPanel>
-                        <TextBlock Text="{x:Static loc:Texts.SceneTimeline}" Style="{StaticResource SectionTitle}" />
                         <Grid Margin="0,4">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
@@ -119,11 +107,13 @@
                             <ymm:ToggleSlider x:Name="GlobalDeleteScenesCheck" Grid.Column="1" VerticalAlignment="Center" />
                         </Grid>
                     </StackPanel>
-                </Border>
+                </GroupBox>
 
-                <Border Style="{StaticResource SectionBorder}">
+                <GroupBox>
+                    <GroupBox.Header>
+                        <TextBlock Text="{x:Static loc:Texts.Other}" FontWeight="SemiBold" />
+                    </GroupBox.Header>
                     <StackPanel>
-                        <TextBlock Text="{x:Static loc:Texts.Other}" Style="{StaticResource SectionTitle}" />
                         <Grid Margin="0,4">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
@@ -148,7 +138,7 @@
                             <TextBlock Text="{x:Static loc:Texts.Image}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0" FontSize="11" />
                             <ymm:ToggleSlider x:Name="GlobalShareImagesCheck" Grid.Column="1" VerticalAlignment="Center" />
                         </Grid>
-                        <Grid Margin="18,2,0,4" IsEnabled="{Binding Value, ElementName=GlobalShareFilesCheck}">
+                        <Grid Margin="18,2,0,2" IsEnabled="{Binding Value, ElementName=GlobalShareFilesCheck}">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
@@ -165,89 +155,94 @@
                             <ymm:ToggleSlider x:Name="GlobalSyncSeekCheck" Grid.Column="1" VerticalAlignment="Center" />
                         </Grid>
                     </StackPanel>
-                </Border>
+                </GroupBox>
 
                 <Button Content="{x:Static loc:Texts.ApplyToAll}" Click="OnApplyGlobalRulesClick" Cursor="Hand" Height="32" Margin="0,2,0,0" />
             </StackPanel>
 
             <StackPanel x:Name="GuestPanel">
-                <Border Style="{StaticResource SectionBorder}">
+                <StackPanel Margin="0,0,0,12">
+                    <TextBlock Text="{x:Static loc:Texts.YourRules}" FontWeight="Bold" FontSize="14" />
+                    <TextBlock Text="{x:Static loc:Texts.YourRulesDescription}" FontSize="11" Opacity="0.8" TextWrapping="Wrap" Margin="0,4,0,0" />
+                </StackPanel>
+
+                <Grid Margin="0,0,0,12">
+                    <TextBlock Text="{x:Static loc:Texts.PermissionLevel}" Opacity="0.8" VerticalAlignment="Center" />
+                    <TextBlock x:Name="GuestLevelText" Text="{x:Static loc:Texts.FullEdit}" FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                </Grid>
+
+                <GroupBox>
+                    <GroupBox.Header>
+                        <TextBlock Text="{x:Static loc:Texts.Item}" FontWeight="SemiBold" />
+                    </GroupBox.Header>
                     <StackPanel>
-                        <TextBlock Text="{x:Static loc:Texts.YourRules}" FontWeight="Bold" FontSize="14" />
-                        <TextBlock Text="{x:Static loc:Texts.YourRulesDescription}" FontSize="11" Opacity="0.8" TextWrapping="Wrap" Margin="0,4,0,0" />
-                    </StackPanel>
-                </Border>
-
-                <Border Style="{StaticResource SectionBorder}">
-                    <StackPanel>
-                        <Grid Margin="0,0,0,8">
-                            <TextBlock Text="{x:Static loc:Texts.PermissionLevel}" FontSize="12" Opacity="0.8" VerticalAlignment="Center" />
-                            <TextBlock x:Name="GuestLevelText" Text="{x:Static loc:Texts.FullEdit}" FontWeight="Bold" FontSize="13" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                        <Grid Margin="0,4">
+                            <TextBlock Text="{x:Static loc:Texts.Add}" />
+                            <TextBlock x:Name="GuestAddText" Text="{x:Static loc:Texts.Allowed}" FontWeight="SemiBold" HorizontalAlignment="Right" />
                         </Grid>
-
-                        <Separator Margin="0,0,0,8" />
-
-                        <TextBlock Text="{x:Static loc:Texts.Item}" Style="{StaticResource SectionTitle}" />
-                        <Grid Style="{StaticResource RuleRow}">
-                            <TextBlock Text="{x:Static loc:Texts.Add}" FontSize="12" Margin="12,0,0,0" />
-                            <TextBlock x:Name="GuestAddText" Text="{x:Static loc:Texts.Allowed}" FontWeight="SemiBold" FontSize="12" HorizontalAlignment="Right" />
+                        <Grid Margin="0,4">
+                            <TextBlock Text="{x:Static loc:Texts.Delete}" />
+                            <TextBlock x:Name="GuestDeleteText" Text="{x:Static loc:Texts.Allowed}" FontWeight="SemiBold" HorizontalAlignment="Right" />
                         </Grid>
-                        <Grid Style="{StaticResource RuleRow}">
-                            <TextBlock Text="{x:Static loc:Texts.Delete}" FontSize="12" Margin="12,0,0,0" />
-                            <TextBlock x:Name="GuestDeleteText" Text="{x:Static loc:Texts.Allowed}" FontWeight="SemiBold" FontSize="12" HorizontalAlignment="Right" />
-                        </Grid>
-                        <Grid Style="{StaticResource RuleRow}">
-                            <TextBlock Text="{x:Static loc:Texts.OthersAddedItems}" FontSize="11" Margin="22,0,0,0" Opacity="0.85" />
+                        <Grid Margin="18,2,0,2">
+                            <TextBlock Text="{x:Static loc:Texts.OthersAddedItems}" FontSize="11" Opacity="0.85" />
                             <TextBlock x:Name="GuestDeleteOthersText" Text="{x:Static loc:Texts.Allowed}" FontWeight="SemiBold" FontSize="11" HorizontalAlignment="Right" />
                         </Grid>
-                        <Grid Style="{StaticResource RuleRow}">
-                            <TextBlock Text="{x:Static loc:Texts.MoveAndResize}" FontSize="12" Margin="12,0,0,0" />
-                            <TextBlock x:Name="GuestMoveText" Text="{x:Static loc:Texts.Allowed}" FontWeight="SemiBold" FontSize="12" HorizontalAlignment="Right" />
+                        <Grid Margin="0,4">
+                            <TextBlock Text="{x:Static loc:Texts.MoveAndResize}" />
+                            <TextBlock x:Name="GuestMoveText" Text="{x:Static loc:Texts.Allowed}" FontWeight="SemiBold" HorizontalAlignment="Right" />
                         </Grid>
-                        <Grid Style="{StaticResource RuleRow}">
-                            <TextBlock Text="{x:Static loc:Texts.Edit}" FontSize="12" Margin="12,0,0,0" />
-                            <TextBlock x:Name="GuestPropsText" Text="{x:Static loc:Texts.Allowed}" FontWeight="SemiBold" FontSize="12" HorizontalAlignment="Right" />
-                        </Grid>
-
-                        <Separator Margin="0,8" />
-
-                        <TextBlock Text="{x:Static loc:Texts.SceneTimeline}" Style="{StaticResource SectionTitle}" />
-                        <Grid Style="{StaticResource RuleRow}">
-                            <TextBlock Text="{x:Static loc:Texts.Add}" FontSize="12" Margin="12,0,0,0" />
-                            <TextBlock x:Name="GuestAddSceneText" Text="{x:Static loc:Texts.Allowed}" FontWeight="SemiBold" FontSize="12" HorizontalAlignment="Right" />
-                        </Grid>
-                        <Grid Style="{StaticResource RuleRow}">
-                            <TextBlock Text="{x:Static loc:Texts.Delete}" FontSize="12" Margin="12,0,0,0" />
-                            <TextBlock x:Name="GuestDeleteSceneText" Text="{x:Static loc:Texts.Allowed}" FontWeight="SemiBold" FontSize="12" HorizontalAlignment="Right" />
-                        </Grid>
-
-                        <Separator Margin="0,8" />
-
-                        <TextBlock Text="{x:Static loc:Texts.Other}" Style="{StaticResource SectionTitle}" />
-                        <Grid Style="{StaticResource RuleRow}">
-                            <TextBlock Text="{x:Static loc:Texts.SendMaterialFiles}" FontSize="12" Margin="12,0,0,0" />
-                            <TextBlock x:Name="GuestShareFilesText" Text="{x:Static loc:Texts.Allowed}" FontWeight="SemiBold" FontSize="12" HorizontalAlignment="Right" />
-                        </Grid>
-                        <Grid Style="{StaticResource RuleRow}">
-                            <TextBlock Text="{x:Static loc:Texts.Video}" FontSize="11" Margin="22,0,0,0" Opacity="0.85" />
-                            <TextBlock x:Name="GuestShareVideosText" Text="{x:Static loc:Texts.Allowed}" FontWeight="SemiBold" FontSize="11" HorizontalAlignment="Right" />
-                        </Grid>
-                        <Grid Style="{StaticResource RuleRow}">
-                            <TextBlock Text="{x:Static loc:Texts.Image}" FontSize="11" Margin="22,0,0,0" Opacity="0.85" />
-                            <TextBlock x:Name="GuestShareImagesText" Text="{x:Static loc:Texts.Allowed}" FontWeight="SemiBold" FontSize="11" HorizontalAlignment="Right" />
-                        </Grid>
-                        <Grid Style="{StaticResource RuleRow}">
-                            <TextBlock Text="{x:Static loc:Texts.Audio}" FontSize="11" Margin="22,0,0,0" Opacity="0.85" />
-                            <TextBlock x:Name="GuestShareAudioText" Text="{x:Static loc:Texts.Allowed}" FontWeight="SemiBold" FontSize="11" HorizontalAlignment="Right" />
-                        </Grid>
-                        <Grid Style="{StaticResource RuleRow}">
-                            <TextBlock Text="{x:Static loc:Texts.FollowHostPlaybackShort}" FontSize="12" Margin="12,0,0,0" />
-                            <TextBlock x:Name="GuestSyncSeekText" Text="{x:Static loc:Texts.Off}" FontWeight="SemiBold" FontSize="12" HorizontalAlignment="Right" />
+                        <Grid Margin="0,4">
+                            <TextBlock Text="{x:Static loc:Texts.Edit}" />
+                            <TextBlock x:Name="GuestPropsText" Text="{x:Static loc:Texts.Allowed}" FontWeight="SemiBold" HorizontalAlignment="Right" />
                         </Grid>
                     </StackPanel>
-                </Border>
-            </StackPanel>
+                </GroupBox>
 
+                <GroupBox>
+                    <GroupBox.Header>
+                        <TextBlock Text="{x:Static loc:Texts.SceneTimeline}" FontWeight="SemiBold" />
+                    </GroupBox.Header>
+                    <StackPanel>
+                        <Grid Margin="0,4">
+                            <TextBlock Text="{x:Static loc:Texts.Add}" />
+                            <TextBlock x:Name="GuestAddSceneText" Text="{x:Static loc:Texts.Allowed}" FontWeight="SemiBold" HorizontalAlignment="Right" />
+                        </Grid>
+                        <Grid Margin="0,4">
+                            <TextBlock Text="{x:Static loc:Texts.Delete}" />
+                            <TextBlock x:Name="GuestDeleteSceneText" Text="{x:Static loc:Texts.Allowed}" FontWeight="SemiBold" HorizontalAlignment="Right" />
+                        </Grid>
+                    </StackPanel>
+                </GroupBox>
+
+                <GroupBox>
+                    <GroupBox.Header>
+                        <TextBlock Text="{x:Static loc:Texts.Other}" FontWeight="SemiBold" />
+                    </GroupBox.Header>
+                    <StackPanel>
+                        <Grid Margin="0,4">
+                            <TextBlock Text="{x:Static loc:Texts.SendMaterialFiles}" />
+                            <TextBlock x:Name="GuestShareFilesText" Text="{x:Static loc:Texts.Allowed}" FontWeight="SemiBold" HorizontalAlignment="Right" />
+                        </Grid>
+                        <Grid Margin="18,2,0,2">
+                            <TextBlock Text="{x:Static loc:Texts.Video}" FontSize="11" Opacity="0.85" />
+                            <TextBlock x:Name="GuestShareVideosText" Text="{x:Static loc:Texts.Allowed}" FontWeight="SemiBold" FontSize="11" HorizontalAlignment="Right" />
+                        </Grid>
+                        <Grid Margin="18,2,0,2">
+                            <TextBlock Text="{x:Static loc:Texts.Image}" FontSize="11" Opacity="0.85" />
+                            <TextBlock x:Name="GuestShareImagesText" Text="{x:Static loc:Texts.Allowed}" FontWeight="SemiBold" FontSize="11" HorizontalAlignment="Right" />
+                        </Grid>
+                        <Grid Margin="18,2,0,2">
+                            <TextBlock Text="{x:Static loc:Texts.Audio}" FontSize="11" Opacity="0.85" />
+                            <TextBlock x:Name="GuestShareAudioText" Text="{x:Static loc:Texts.Allowed}" FontWeight="SemiBold" FontSize="11" HorizontalAlignment="Right" />
+                        </Grid>
+                        <Grid Margin="0,4">
+                            <TextBlock Text="{x:Static loc:Texts.FollowHostPlaybackShort}" />
+                            <TextBlock x:Name="GuestSyncSeekText" Text="{x:Static loc:Texts.Off}" FontWeight="SemiBold" HorizontalAlignment="Right" />
+                        </Grid>
+                    </StackPanel>
+                </GroupBox>
+            </StackPanel>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

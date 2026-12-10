@@ -4,6 +4,7 @@ using MultiUserEdit.Views.Controls;
 using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using YukkuriMovieMaker.Settings;
 using YukkuriMovieMaker.Views;
 
@@ -146,6 +147,18 @@ namespace MultiUserEdit.Views
         {
             if (homeView != null)
                 MainContentControl.Content = homeView;
+        }
+
+        private void OnTitleClick(object sender, MouseButtonEventArgs e)
+        {
+            SettingsNavPanel.Visibility = Visibility.Collapsed;
+            SettingsNavFooter.Visibility = Visibility.Collapsed;
+            MainNavPanel.Visibility = Visibility.Visible;
+            MainNavFooter.Visibility = Visibility.Visible;
+            SettingsBackButton.IsChecked = false;
+
+            HomeNavButton.IsChecked = true;
+            MainContentControl.Content = homeView;
         }
 
         private void OnNavRulesClick(object sender, RoutedEventArgs e)

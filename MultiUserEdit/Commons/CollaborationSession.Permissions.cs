@@ -176,12 +176,11 @@ namespace MultiUserEdit.Commons
             if (isApplyingRemoteEvent || !IsConnected) return;
             if (sender is IItem or Timeline or YukkuriMovieMaker.Project.Scenes or VideoInfo) return;
 
-            if (FirstOrDefaultTimeline != null && Scenes != null)
-            {
-                var index = Scenes.Timelines.IndexOf(FirstOrDefaultTimeline);
-                if (index < 0) index = 0;
+            if (Scenes == null) return;
 
-                foreach (var item in FirstOrDefaultTimeline.SelectedItems)
+            for (var index = 0; index < Scenes.Timelines.Count; index++)
+            {
+                foreach (var item in Scenes.Timelines[index].SelectedItems)
                 {
                     _ = eventSender.SendItemUpdatedThrottledAsync(item, index);
                 }

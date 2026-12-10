@@ -1,4 +1,5 @@
 ﻿using MultiUserEdit.Commons.Events;
+using MultiUserEdit.Views;
 using MultiUserEdit.Commons.Models;
 using MultiUserEdit.Networking;
 using MultiUserEdit.Settings;
@@ -290,14 +291,14 @@ namespace MultiUserEdit.Commons
 
             if (FileSendBlockedReason?.Invoke(filePath) is { } blockedReason)
             {
-                sendDecisions[filePath] = false;
+                Decide(filePath, false);
                 ErrorNotifier.NotifyList(Texts.SendFailedTitle, blockedReason, ErrorNotifier.Quote(Path.GetFileName(filePath)));
                 return Task.FromResult(false);
             }
 
             if (!MultiUserEditSettings.Default.IsExtensionAllowed(filePath))
             {
-                sendDecisions[filePath] = false;
+                Decide(filePath, false);
                 ErrorNotifier.NotifyList(
                     Texts.SendFailedTitle,
                     Texts.SendExtensionBlocked,
@@ -308,7 +309,7 @@ namespace MultiUserEdit.Commons
 
             if (!MultiUserEditSettings.Default.ConfirmBeforeFileSend || MediaFileResolver.IsReceivedCopy(filePath))
             {
-                sendDecisions[filePath] = true;
+                Decide(filePath, true);
                 return Task.FromResult(true);
             }
 
@@ -346,9 +347,48 @@ namespace MultiUserEdit.Commons
 
             foreach (var entry in batch)
             {
-                sendDecisions[entry.Key] = confirmed;
+                Decide(entry.Key, confirmed);
                 entry.Value.TrySetResult(confirmed);
             }
+        }
+
+        private readonly ConcurrentDictionary<string, bool> characterDecisions = new(StringComparer.Ordinal);
+
+        public IReadOnlyList<SharedFile> ConfirmCharacterSend(string characterName, IReadOnlyList<SharedFile> files)
+        {
+            var sendable = files
+                .Where(file => File.Exists(file.FullPath)
+                    && !IsSendDenied(file.FullPath)
+                    && FileSendBlockedReason?.Invoke(file.FullPath) == null
+                    && MultiUserEditSettings.Default.IsExtensionAllowed(file.FullPath))
+                .ToList();
+            if (sendable.Count == 0) return [];
+
+            var needsAsk = MultiUserEditSettings.Default.ConfirmBeforeFileSend
+                && sendable.Any(file => !IsSendAllowed(file.FullPath) && !MediaFileResolver.IsReceivedCopy(file.FullPath));
+            var allowed = true;
+            if (needsAsk && !characterDecisions.TryGetValue(characterName, out allowed))
+            {
+                allowed = AskCharacter(characterName, sendable.Count);
+                characterDecisions[characterName] = allowed;
+            }
+            if (!allowed) return [];
+
+            foreach (var file in sendable) Decide(file.FullPath, true);
+            return sendable;
+        }
+
+        private static bool AskCharacter(string characterName, int fileCount)
+        {
+            var confirmed = false;
+            System.Windows.Application.Current?.Dispatcher.Invoke(() =>
+            {
+                confirmed = MessageDialog.Show(
+                    string.Format(Texts.CharacterSendConfirm, characterName, fileCount),
+                    Texts.SendConfirmTitle,
+                    System.Windows.MessageBoxButton.YesNo) == System.Windows.MessageBoxResult.Yes;
+            });
+            return confirmed;
         }
 
         private static bool AskUser(IReadOnlyList<string> fileNames)
@@ -363,7 +403,7 @@ namespace MultiUserEdit.Commons
             var confirmed = false;
             System.Windows.Application.Current?.Dispatcher.Invoke(() =>
             {
-                confirmed = System.Windows.MessageBox.Show(
+                confirmed = MessageDialog.Show(
                     message,
                     Texts.SendConfirmTitle,
                     System.Windows.MessageBoxButton.YesNo) == System.Windows.MessageBoxResult.Yes;
@@ -372,10 +412,14 @@ namespace MultiUserEdit.Commons
             return confirmed;
         }
 
+        private void Decide(string filePath, bool allowed)
+        {
+            sendDecisions[filePath] = allowed;
+            MediaFileResolver.SetOriginalAllowed(filePath, allowed);
+        }
+
         public bool IsSendDenied(string filePath) =>
             sendDecisions.TryGetValue(filePath, out var allowed) && !allowed;
-
-        public void MarkSendAllowed(string filePath) => sendDecisions.TryAdd(filePath, true);
 
         public bool IsSendAllowed(string filePath) =>
             sendDecisions.TryGetValue(filePath, out var allowed) && allowed;
@@ -938,7 +982,7 @@ namespace MultiUserEdit.Commons
             var accepted = false;
             System.Windows.Application.Current?.Dispatcher.Invoke(() =>
             {
-                accepted = System.Windows.MessageBox.Show(
+                accepted = MessageDialog.Show(
                     message,
                     Texts.LargeFileTitle,
                     System.Windows.MessageBoxButton.YesNo) == System.Windows.MessageBoxResult.Yes;

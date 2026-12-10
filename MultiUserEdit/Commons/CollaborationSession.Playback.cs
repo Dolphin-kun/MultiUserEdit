@@ -17,22 +17,22 @@ namespace MultiUserEdit.Commons
 
             if (!IsHost && CurrentUserPermission.CanSyncSeekPosition && p.Role == UserRole.Host)
             {
-                QueuePlaybackSync(evt.CurrentFrame, evt.IsPlaying);
+                QueuePlaybackSync(evt.TimelineIndex, evt.CurrentFrame, evt.IsPlaying);
             }
         }
 
         private static readonly TimeSpan SeekApplyInterval = TimeSpan.FromMilliseconds(120);
 
         private readonly System.Threading.Lock seekLock = new();
-        private (int Frame, bool IsPlaying)? pendingSeek;
+        private (int TimelineIndex, int Frame, bool IsPlaying)? pendingSeek;
         private DateTime lastSeekAppliedAt = DateTime.MinValue;
         private bool seekFlushScheduled;
 
-        private void QueuePlaybackSync(int frame, bool isPlaying)
+        private void QueuePlaybackSync(int timelineIndex, int frame, bool isPlaying)
         {
             lock (seekLock)
             {
-                pendingSeek = (frame, isPlaying);
+                pendingSeek = (timelineIndex, frame, isPlaying);
 
                 var now = DateTime.UtcNow;
                 var waited = now - lastSeekAppliedAt;
@@ -41,7 +41,7 @@ namespace MultiUserEdit.Commons
                 {
                     lastSeekAppliedAt = now;
                     pendingSeek = null;
-                    _ = SyncPlaybackStateAsync(frame, isPlaying);
+                    _ = SyncPlaybackStateAsync(timelineIndex, frame, isPlaying);
                     return;
                 }
 
@@ -57,7 +57,7 @@ namespace MultiUserEdit.Commons
 
         private void FlushPendingSeek()
         {
-            (int Frame, bool IsPlaying) target;
+            (int TimelineIndex, int Frame, bool IsPlaying) target;
             lock (seekLock)
             {
                 seekFlushScheduled = false;
@@ -68,25 +68,25 @@ namespace MultiUserEdit.Commons
                 lastSeekAppliedAt = DateTime.UtcNow;
             }
 
-            _ = SyncPlaybackStateAsync(target.Frame, target.IsPlaying);
+            _ = SyncPlaybackStateAsync(target.TimelineIndex, target.Frame, target.IsPlaying);
         }
 
         private int lastAppliedRemoteFrame = -1;
         private DateTime lastAppliedRemoteFrameAt = DateTime.MinValue;
 
-        private async Task SyncPlaybackStateAsync(int frame, bool isPlaying)
+        private async Task SyncPlaybackStateAsync(int timelineIndex, int frame, bool isPlaying)
         {
             lastAppliedRemoteFrame = frame;
             lastAppliedRemoteFrameAt = DateTime.UtcNow;
 
-            if (!isPlaying && FirstOrDefaultTimeline != null)
+            if (!isPlaying && Scenes?.Timelines.ElementAtOrDefault(timelineIndex) is { } timeline)
             {
                 var previous = isApplyingRemoteEvent;
                 isApplyingRemoteEvent = true;
                 try
                 {
-                    FirstOrDefaultTimeline.UnlockCurrentFrame();
-                    FirstOrDefaultTimeline.CurrentFrame = frame;
+                    timeline.UnlockCurrentFrame();
+                    timeline.CurrentFrame = frame;
                 }
                 finally
                 {

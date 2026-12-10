@@ -63,7 +63,7 @@
         </StackPanel>
 
         <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0">
-            <Button Content="{x:Static loc:Texts.OK}" Click="OnDecideClick" Cursor="Hand" Width="90" Height="26" Margin="0" IsDefault="True" />
+            <Button Content="{x:Static loc:Texts.OK}" Click="OnDecideClick" Cursor="Hand" Width="90" Height="26" Margin="0" />
         </StackPanel>
     </Grid>
 </Window>

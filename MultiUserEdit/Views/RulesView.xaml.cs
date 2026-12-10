@@ -143,7 +143,7 @@ namespace MultiUserEdit.Views
             };
 
             viewModel.UpdateGlobalPermission(newPerm);
-            MessageBox.Show(Texts.RulesAppliedMessage, Texts.RulesAppliedTitle, MessageBoxButton.OK);
+            MessageDialog.Show(Texts.RulesAppliedMessage, Texts.RulesAppliedTitle, MessageBoxButton.OK);
         }
     }
 }

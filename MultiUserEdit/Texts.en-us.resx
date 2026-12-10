@@ -80,6 +80,8 @@
 <data name="OK" xml:space="preserve"><value>OK</value></data>
 <data name="Apply" xml:space="preserve"><value>Apply</value></data>
 <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+<data name="Yes" xml:space="preserve"><value>Yes</value></data>
+<data name="No" xml:space="preserve"><value>No</value></data>
 <data name="Close" xml:space="preserve"><value>Close</value></data>
 <data name="Add" xml:space="preserve"><value>Add</value></data>
 <data name="Delete" xml:space="preserve"><value>Delete</value></data>
@@ -100,8 +102,6 @@
 <data name="Display" xml:space="preserve"><value>Display</value></data>
 <data name="Integration" xml:space="preserve"><value>Integration</value></data>
 <data name="About" xml:space="preserve"><value>About</value></data>
-<data name="Connected" xml:space="preserve"><value>Connected</value></data>
-<data name="NotConnected" xml:space="preserve"><value>Not connected</value></data>
 <data name="DivergenceHint" xml:space="preserve"><value>If this concerns you, sync now. Any of your changes that have not reached the others will be lost.</value></data>
 <data name="SyncData" xml:space="preserve"><value>Sync data</value></data>
 <data name="SyncDataAction" xml:space="preserve"><value>Sync data</value></data>
@@ -131,6 +131,7 @@
 <data name="Join" xml:space="preserve"><value>Join</value></data>
 <data name="SyncDataTip" xml:space="preserve"><value>Makes your timeline match the host's again</value></data>
 <data name="SyncingNotice" xml:space="preserve"><value>Syncing…</value></data>
+<data name="UnloadableItemLabel" xml:space="preserve"><value>Unloadable item</value></data>
 <data name="Disconnect" xml:space="preserve"><value>Leave</value></data>
 <data name="CopyId" xml:space="preserve"><value>Copy ID</value></data>
 <data name="CopyInviteLink" xml:space="preserve"><value>Copy invite link</value></data>
@@ -214,11 +215,12 @@
 <data name="LatestVersion" xml:space="preserve"><value>Latest version:</value></data>
 <data name="NewVersionAvailable" xml:space="preserve"><value>A new version is available.</value></data>
 <data name="OpenDownloadPage" xml:space="preserve"><value>Open download page</value></data>
+<data name="WebVersion" xml:space="preserve"><value>Web version</value></data>
 <data name="CopyrightTitle" xml:space="preserve"><value>Copyright and terms of use</value></data>
 <data name="CopyrightNotice" xml:space="preserve"><value>The sender is responsible for the copyright and terms of use of assets (images, videos, audio, etc.) that are transferred or shared. Take care when sending paid assets or others whose redistribution is prohibited.</value></data>
 <data name="Timeline" xml:space="preserve"><value>Timeline</value></data>
 <data name="ShowOperatorName" xml:space="preserve"><value>Show names on items being edited</value></data>
-<data name="ShowOperatorNameHint" xml:space="preserve"><value>When off, items other participants are editing are shown only by the color of their frame.</value></data>
+<data name="ShowOperatorNameHint" xml:space="preserve"><value>When off, items other participants are editing are shown only by their frame color</value></data>
 <data name="FileSharingCache" xml:space="preserve"><value>File sharing and cache</value></data>
 <data name="ReceivedFileStorage" xml:space="preserve"><value>How received files are kept</value></data>
 <data name="TemporaryStorage" xml:space="preserve"><value>Keep only during the session (deleted on exit)</value></data>
@@ -253,15 +255,14 @@ You can change this later in Settings &gt; Files.</value></data>
 <data name="DeselectAll" xml:space="preserve"><value>Deselect all</value></data>
 <data name="ResetToDefault" xml:space="preserve"><value>Reset to default</value></data>
 <data name="RemoveFormat" xml:space="preserve"><value>Remove this format from the list</value></data>
-<data name="AddFormatHint" xml:space="preserve"><value>* Formats not in the list (e.g. .m2v) can be added here. Extensions that are not allowed (such as .exe and .bat) are blocked automatically and never transferred.</value></data>
 <data name="WebDeepLink" xml:space="preserve"><value>Web deep link</value></data>
-<data name="WebDeepLinkDescription" xml:space="preserve"><value>Protocol setting that lets one click in the browser open YMM4 and join automatically. (Registered automatically at startup)</value></data>
+<data name="WebDeepLinkDescription" xml:space="preserve"><value>Lets one click in the browser open YMM4 and join, and is registered automatically at startup</value></data>
 <data name="CurrentStatus" xml:space="preserve"><value>Current status:</value></data>
 <data name="Registered" xml:space="preserve"><value>Registered (enabled)</value></data>
 <data name="NotRegistered" xml:space="preserve"><value>Not registered</value></data>
 <data name="Reregister" xml:space="preserve"><value>Register again</value></data>
 <data name="Unregister" xml:space="preserve"><value>Unregister</value></data>
-<data name="DescriptionHint" xml:space="preserve"><value>Up to 140 characters and 3 lines (extra lines are merged automatically)</value></data>
+<data name="DescriptionHint" xml:space="preserve"><value>Up to 140 characters and 3 lines</value></data>
 <data name="Image" xml:space="preserve"><value>Images</value></data>
 <data name="Video" xml:space="preserve"><value>Videos</value></data>
 <data name="Audio" xml:space="preserve"><value>Audio</value></data>
@@ -404,6 +405,7 @@ If a character with the same name exists, it will be linked to that one instead.
 <data name="AllowInSettingsNote" xml:space="preserve"><value>Allow it in Settings → Files → Shareable extensions.</value></data>
 <data name="SendConfirm" xml:space="preserve"><value>Send the following files?</value></data>
 <data name="SendConfirmTitle" xml:space="preserve"><value>Send files</value></data>
+<data name="CharacterSendConfirm" xml:space="preserve"><value>Send {1} files such as the portrait of the character "{0}"?</value></data>
 <data name="ReceiveFailedTitle" xml:space="preserve"><value>Could not receive an asset</value></data>
 <data name="ReceiveExtensionBlocked" xml:space="preserve"><value>The following file cannot be received because its extension is not allowed in the sharing settings.</value></data>
 <data name="LargeFileIncoming" xml:space="preserve"><value>{0} is sending you a large asset file.

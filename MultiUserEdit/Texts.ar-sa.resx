@@ -80,6 +80,8 @@
 <data name="OK" xml:space="preserve"><value>موافق</value></data>
 <data name="Apply" xml:space="preserve"><value>تطبيق</value></data>
 <data name="Cancel" xml:space="preserve"><value>إلغاء</value></data>
+<data name="Yes" xml:space="preserve"><value>نعم</value></data>
+<data name="No" xml:space="preserve"><value>لا</value></data>
 <data name="Close" xml:space="preserve"><value>إغلاق</value></data>
 <data name="Add" xml:space="preserve"><value>إضافة</value></data>
 <data name="Delete" xml:space="preserve"><value>حذف</value></data>
@@ -100,8 +102,6 @@
 <data name="Display" xml:space="preserve"><value>العرض</value></data>
 <data name="Integration" xml:space="preserve"><value>التكامل</value></data>
 <data name="About" xml:space="preserve"><value>حول</value></data>
-<data name="Connected" xml:space="preserve"><value>متصل</value></data>
-<data name="NotConnected" xml:space="preserve"><value>غير متصل</value></data>
 <data name="DivergenceHint" xml:space="preserve"><value>إذا كان الأمر يقلقك فقم بالمزامنة. عند المزامنة ستُفقد تغييراتك التي لم تصل بعد.</value></data>
 <data name="SyncData" xml:space="preserve"><value>مزامنة البيانات</value></data>
 <data name="SyncDataAction" xml:space="preserve"><value>مزامنة البيانات</value></data>
@@ -131,6 +131,7 @@
 <data name="Join" xml:space="preserve"><value>انضمام</value></data>
 <data name="SyncDataTip" xml:space="preserve"><value>يعيد مطابقة مخططك الزمني مع المضيف</value></data>
 <data name="SyncingNotice" xml:space="preserve"><value>جارٍ المزامنة…</value></data>
+<data name="UnloadableItemLabel" xml:space="preserve"><value>عنصر تعذّر تحميله</value></data>
 <data name="Disconnect" xml:space="preserve"><value>مغادرة</value></data>
 <data name="CopyId" xml:space="preserve"><value>نسخ المعرّف</value></data>
 <data name="CopyInviteLink" xml:space="preserve"><value>نسخ رابط الدعوة</value></data>
@@ -214,11 +215,12 @@
 <data name="LatestVersion" xml:space="preserve"><value>أحدث إصدار:</value></data>
 <data name="NewVersionAvailable" xml:space="preserve"><value>يتوفر إصدار جديد.</value></data>
 <data name="OpenDownloadPage" xml:space="preserve"><value>فتح صفحة التنزيل</value></data>
+<data name="WebVersion" xml:space="preserve"><value>إصدار الويب</value></data>
 <data name="CopyrightTitle" xml:space="preserve"><value>حقوق النشر وشروط الاستخدام</value></data>
 <data name="CopyrightNotice" xml:space="preserve"><value>يتحمّل المُرسِل مسؤولية حقوق النشر وشروط استخدام المواد (الصور والفيديو والصوت وغيرها) التي تُنقل أو تُشارك. احرص عند إرسال المواد المدفوعة أو غيرها مما يُمنع إعادة توزيعه.</value></data>
 <data name="Timeline" xml:space="preserve"><value>المخطط الزمني</value></data>
 <data name="ShowOperatorName" xml:space="preserve"><value>إظهار الأسماء على العناصر قيد التحرير</value></data>
-<data name="ShowOperatorNameHint" xml:space="preserve"><value>عند الإيقاف، تُعرض العناصر التي يحررها مشاركون آخرون بلون الإطار فقط.</value></data>
+<data name="ShowOperatorNameHint" xml:space="preserve"><value>عند الإيقاف تُعرض العناصر التي يحررها مشاركون آخرون بلون الإطار فقط</value></data>
 <data name="FileSharingCache" xml:space="preserve"><value>مشاركة الملفات وذاكرة التخزين المؤقت</value></data>
 <data name="ReceivedFileStorage" xml:space="preserve"><value>طريقة حفظ الملفات المستلمة</value></data>
 <data name="TemporaryStorage" xml:space="preserve"><value>حفظ مؤقت أثناء الجلسة (يُحذف عند الخروج)</value></data>
@@ -253,15 +255,14 @@
 <data name="DeselectAll" xml:space="preserve"><value>إلغاء تحديد الكل</value></data>
 <data name="ResetToDefault" xml:space="preserve"><value>إعادة التعيين إلى الافتراضي</value></data>
 <data name="RemoveFormat" xml:space="preserve"><value>إزالة هذه الصيغة من القائمة</value></data>
-<data name="AddFormatHint" xml:space="preserve"><value>* يمكن إضافة الصيغ غير الموجودة في القائمة (مثل .m2v) من هنا. تُحظر الامتدادات غير المسموح بها (مثل .exe و.bat) تلقائيًا ولا تُنقل.</value></data>
 <data name="WebDeepLink" xml:space="preserve"><value>رابط الويب العميق</value></data>
-<data name="WebDeepLinkDescription" xml:space="preserve"><value>إعداد بروتوكول يتيح فتح YMM4 بنقرة واحدة من المتصفح والانضمام تلقائيًا. (يُسجَّل تلقائيًا عند بدء التشغيل)</value></data>
+<data name="WebDeepLinkDescription" xml:space="preserve"><value>إعداد يتيح فتح YMM4 والانضمام بنقرة واحدة من المتصفح ويُسجَّل تلقائيًا عند بدء التشغيل</value></data>
 <data name="CurrentStatus" xml:space="preserve"><value>الحالة الحالية:</value></data>
 <data name="Registered" xml:space="preserve"><value>مسجّل (مفعّل)</value></data>
 <data name="NotRegistered" xml:space="preserve"><value>غير مسجّل</value></data>
 <data name="Reregister" xml:space="preserve"><value>إعادة التسجيل</value></data>
 <data name="Unregister" xml:space="preserve"><value>إلغاء التسجيل</value></data>
-<data name="DescriptionHint" xml:space="preserve"><value>حتى 140 حرفًا و3 أسطر (تُدمج الأسطر الزائدة تلقائيًا)</value></data>
+<data name="DescriptionHint" xml:space="preserve"><value>حتى 140 حرفًا و3 أسطر</value></data>
 <data name="Image" xml:space="preserve"><value>الصور</value></data>
 <data name="Video" xml:space="preserve"><value>الفيديو</value></data>
 <data name="Audio" xml:space="preserve"><value>الصوت</value></data>
@@ -404,6 +405,7 @@
 <data name="AllowInSettingsNote" xml:space="preserve"><value>اسمح به من الإعدادات ← الملفات ← الامتدادات القابلة للمشاركة.</value></data>
 <data name="SendConfirm" xml:space="preserve"><value>هل تريد إرسال الملفات التالية؟</value></data>
 <data name="SendConfirmTitle" xml:space="preserve"><value>تأكيد إرسال الملفات</value></data>
+<data name="CharacterSendConfirm" xml:space="preserve"><value>هل تريد إرسال {1} من ملفات الشخصية «{0}» مثل الصورة؟</value></data>
 <data name="ReceiveFailedTitle" xml:space="preserve"><value>تعذّر استلام مادة</value></data>
 <data name="ReceiveExtensionBlocked" xml:space="preserve"><value>لا يمكن استلام الملف التالي لأن امتداده غير مسموح به في إعدادات المشاركة.</value></data>
 <data name="LargeFileIncoming" xml:space="preserve"><value>يرسل إليك {0} ملف مواد كبيرًا.

@@ -1,6 +1,5 @@
 ﻿using MultiUserEdit.Commons.Models;
 using MultiUserEdit.Settings;
-using MultiUserEdit.Views.Converters;
 using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Controls;
@@ -17,7 +16,6 @@ namespace MultiUserEdit.Views.SettingsPages
 
         public FileSettingsView()
         {
-            Resources.Add("EnumToBoolConverter", new EnumToBoolConverter());
             InitializeComponent();
 
             var view = new CollectionViewSource { Source = extensionOptions };

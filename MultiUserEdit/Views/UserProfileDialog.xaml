@@ -198,7 +198,9 @@
                     HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,1,2,0"
                     Padding="6,3" Background="Transparent" BorderThickness="0" ToolTip="{x:Static loc:Texts.Kick}">
                 <Path Data="{DynamicResource {x:Static icons:GeometryKeys.AccountRemove}}" Fill="#FF5252"
-                      Width="14" Height="14" Stretch="Uniform" />
+                      Width="24" Height="24" Stretch="None">
+                    <Path.LayoutTransform><ScaleTransform ScaleX="0.6667" ScaleY="0.6667" /></Path.LayoutTransform>
+                </Path>
             </Button>
         </Grid>
 
@@ -207,13 +209,15 @@
             <StackPanel Orientation="Horizontal">
                 <Path Data="{DynamicResource {x:Static icons:GeometryKeys.Refresh}}"
                       Fill="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}"
-                      Width="11" Height="11" Stretch="Uniform" Margin="0,0,5,0" />
+                      Width="24" Height="24" Stretch="None" Margin="0,0,8,0">
+                    <Path.LayoutTransform><ScaleTransform ScaleX="0.6667" ScaleY="0.6667" /></Path.LayoutTransform>
+                </Path>
                 <TextBlock Text="{x:Static loc:Texts.SyncFromThisUser}" VerticalAlignment="Center" />
             </StackPanel>
         </Button>
 
         <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0">
-            <Button Content="{x:Static loc:Texts.Apply}" Click="OnApplyClick" Cursor="Hand" Width="90" Height="26" Margin="0" IsDefault="True" />
+            <Button Content="{x:Static loc:Texts.Apply}" Click="OnApplyClick" Cursor="Hand" Width="90" Height="26" Margin="0" />
             <Button Content="{x:Static loc:Texts.Cancel}" Click="OnCancelClick" Cursor="Hand" Width="90" Height="26" Margin="0" IsCancel="True" />
         </StackPanel>
     </Grid>

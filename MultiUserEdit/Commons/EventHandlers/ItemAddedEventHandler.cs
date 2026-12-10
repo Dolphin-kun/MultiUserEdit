@@ -29,6 +29,7 @@ namespace MultiUserEdit.Commons.EventHandlers
                         ResourceAvailabilityChecker.Notify(editEvent.ItemId, editEvent.ExecutorId,
                             viewModel.GetUserName(editEvent.ExecutorId), editEvent.ItemJson, editEvent.ItemTypeName);
                     }
+                    KeepUnloadable(editEvent, timeline);
                     return;
                 }
 
@@ -75,6 +76,7 @@ namespace MultiUserEdit.Commons.EventHandlers
                             ErrorNotifier.Quote(name),
                             Texts.ResendFromSenderNote);
                     }
+                    KeepUnloadable(editEvent, timeline);
                     return;
                 }
 
@@ -106,6 +108,7 @@ namespace MultiUserEdit.Commons.EventHandlers
             catch (Exception ex)
             {
                 RenderReadiness.MarkMissing(editEvent.ItemId, editEvent.TimelineIndex);
+                KeepUnloadable(editEvent, timeline);
                 if (ItemJsonSanitizer.GetMissingPluginName(ex) is { } pluginName)
                 {
                     ErrorNotifier.NotifyList(
@@ -120,6 +123,12 @@ namespace MultiUserEdit.Commons.EventHandlers
                     Texts.ItemAddFailedTitle,
                     string.Format(Texts.ItemAddFailedDetail, editEvent.ItemTypeName, ex.Message));
             }
+        }
+
+        private static void KeepUnloadable(ItemAddedEvent editEvent, Timeline timeline)
+        {
+            if (timeline.Items.Any(existing => ItemIdManager.GetOrCreateId(existing) == editEvent.ItemId)) return;
+            UnloadableItem.Place(timeline, editEvent.ItemId, editEvent.ItemTypeName, editEvent.ItemJson, editEvent.Frame, editEvent.Layer);
         }
 
         private static IItem? AddItem(ItemAddedEvent editEvent, MultiUserEditViewModel viewModel, Timeline timeline, Type itemType, string itemJson)

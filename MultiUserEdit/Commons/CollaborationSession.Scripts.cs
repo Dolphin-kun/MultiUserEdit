@@ -1,4 +1,5 @@
 ﻿using MultiUserEdit.Commons.Events;
+using MultiUserEdit.Views;
 using MultiUserEdit.Commons.Models;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
@@ -159,14 +160,14 @@ namespace MultiUserEdit.Commons
                     var character = ScriptCharacters.FirstOrDefault(c => c.Name == entry.CharacterName);
                     if (character == null)
                     {
-                        MessageBox.Show(string.Format(Texts.ScriptCharacterMissing, entry.CharacterName), Texts.Scripts, MessageBoxButton.OK);
+                        MessageDialog.Show(string.Format(Texts.ScriptCharacterMissing, entry.CharacterName), Texts.Scripts, MessageBoxButton.OK);
                         return;
                     }
 
                     var parameter = new YukkuriMovieMaker.ViewModels.CommandParameter.AddVoiceItemCommandParameter(0, 0, character, entry.Serif.Trim(), []);
                     if (command == null || target == null || !await WaitUntilAsync(() => command.CanExecute(parameter, target), ScriptCommandWait))
                     {
-                        MessageBox.Show(Texts.ScriptGenerateFailed, Texts.Scripts, MessageBoxButton.OK);
+                        MessageDialog.Show(Texts.ScriptGenerateFailed, Texts.Scripts, MessageBoxButton.OK);
                         return;
                     }
 

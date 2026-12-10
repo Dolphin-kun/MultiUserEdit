@@ -9,48 +9,22 @@
              d:DesignHeight="500" d:DesignWidth="400">
 
     <UserControl.Resources>
-        <BooleanToVisibilityConverter x:Key="BoolToVisConverter" />
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="SharedStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <BooleanToVisibilityConverter x:Key="BoolToVisConverter" />
+        </ResourceDictionary>
     </UserControl.Resources>
 
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="12">
-            <Border BorderBrush="{DynamicResource {x:Static SystemColors.ActiveBorderBrushKey}}" BorderThickness="1" CornerRadius="4" Padding="12" Margin="0,0,0,12">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    
-                    <StackPanel Grid.Column="0">
-                        <TextBlock Text="{x:Static loc:Texts.PluginName}" FontWeight="Bold" FontSize="14" />
-                        <TextBlock Text="{Binding StatusText}" FontSize="12" Margin="0,4,0,0" Opacity="0.8" />
-                    </StackPanel>
-
-                    <Border Grid.Column="1" VerticalAlignment="Center" Padding="8,4" CornerRadius="4" BorderThickness="1" BorderBrush="{DynamicResource {x:Static SystemColors.ActiveBorderBrushKey}}">
-                        <TextBlock FontSize="11" FontWeight="SemiBold">
-                            <TextBlock.Style>
-                                <Style TargetType="TextBlock">
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding IsConnected}" Value="True">
-                                            <Setter Property="Text" Value="{x:Static loc:Texts.Connected}" />
-                                        </DataTrigger>
-                                        <DataTrigger Binding="{Binding IsConnected}" Value="False">
-                                            <Setter Property="Text" Value="{x:Static loc:Texts.NotConnected}" />
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </TextBlock.Style>
-                        </TextBlock>
-                    </Border>
-                </Grid>
-            </Border>
-
-            <Border BorderBrush="{DynamicResource {x:Static SystemColors.ActiveBorderBrushKey}}" BorderThickness="1"
-                    CornerRadius="4" Padding="12" Margin="0,0,0,12"
-                    Visibility="{Binding HasDivergenceWarning, Converter={StaticResource BoolToVisConverter}}">
+            <GroupBox Visibility="{Binding HasDivergenceWarning, Converter={StaticResource BoolToVisConverter}}">
+                <GroupBox.Header>
+                    <TextBlock Text="{Binding DivergenceWarningText}" FontWeight="SemiBold" />
+                </GroupBox.Header>
                 <StackPanel>
-                    <TextBlock Text="{Binding DivergenceWarningText}" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" />
-                    <TextBlock FontSize="11" Opacity="0.8" Margin="0,4,0,0" TextWrapping="Wrap"
+                    <TextBlock FontSize="11" Opacity="0.8" TextWrapping="Wrap"
                                Text="{x:Static loc:Texts.DivergenceHint}" />
 
                     <WrapPanel HorizontalAlignment="Right" Margin="0,10,0,0">
@@ -60,25 +34,26 @@
                                 Cursor="Hand" Padding="10,4" />
                     </WrapPanel>
                 </StackPanel>
-            </Border>
+            </GroupBox>
 
-            <Border x:Name="UpdateNotice" BorderBrush="{DynamicResource {x:Static SystemColors.ActiveBorderBrushKey}}" BorderThickness="1"
-                    CornerRadius="4" Padding="12" Margin="0,0,0,12"
-                    Visibility="{Binding HasUpdate, Converter={StaticResource BoolToVisConverter}}">
+            <GroupBox x:Name="UpdateNotice" Visibility="{Binding HasUpdate, Converter={StaticResource BoolToVisConverter}}">
+                <GroupBox.Header>
+                    <TextBlock FontWeight="SemiBold" Text="{Binding LatestVersion, Mode=OneWay, StringFormat={x:Static loc:Texts.NewVersionPublishedFormat}}" />
+                </GroupBox.Header>
                 <StackPanel>
-                    <TextBlock FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap"
-                               Text="{Binding LatestVersion, Mode=OneWay, StringFormat={x:Static loc:Texts.NewVersionPublishedFormat}}" />
-                    <TextBlock FontSize="11" Opacity="0.8" Margin="0,4,0,0" TextWrapping="Wrap"
+                    <TextBlock FontSize="11" Opacity="0.8" TextWrapping="Wrap"
                                Text="{x:Static loc:Texts.LatestOnlyPleaseUpdate}" />
 
                     <Button Content="{x:Static loc:Texts.OpenUpdatePage}" Command="{Binding OpenUpdateUrlCommand}"
                             Cursor="Hand" Padding="10,4" Margin="0,10,0,0" HorizontalAlignment="Right" />
                 </StackPanel>
-            </Border>
+            </GroupBox>
 
-            <Border BorderBrush="{DynamicResource {x:Static SystemColors.ActiveBorderBrushKey}}" BorderThickness="1" CornerRadius="4" Padding="12" Margin="0,0,0,12">
+            <GroupBox>
+                <GroupBox.Header>
+                    <TextBlock Text="{x:Static loc:Texts.Room}" FontWeight="SemiBold" />
+                </GroupBox.Header>
                 <StackPanel>
-                    <TextBlock Text="{x:Static loc:Texts.Room}" FontWeight="SemiBold" FontSize="13" Margin="0,0,0,10" />
 
                     <StackPanel>
                         <StackPanel.Style>
@@ -92,14 +67,14 @@
                             </Style>
                         </StackPanel.Style>
 
-                        <WrapPanel Margin="0,0,0,8">
-                            <RadioButton GroupName="RoomKind" Cursor="Hand" Margin="0,0,12,4"
+                        <WrapPanel Margin="0,0,0,4">
+                            <RadioButton GroupName="RoomKind" Cursor="Hand" Margin="0,0,12,0"
                                          IsChecked="{Binding IsNormalRoomSelected, Mode=TwoWay}"
                                          ToolTip="{x:Static loc:Texts.NormalRoomTip}">
                                 <TextBlock Text="{x:Static loc:Texts.NormalRoomLabel}" FontSize="12" VerticalAlignment="Center" />
                             </RadioButton>
 
-                            <RadioButton GroupName="RoomKind" Cursor="Hand" Margin="0,0,0,4"
+                            <RadioButton GroupName="RoomKind" Cursor="Hand"
                                          IsChecked="{Binding IsKeptRoomSelected, Mode=TwoWay}"
                                          ToolTip="{x:Static loc:Texts.KeptRoomTip}">
                                 <TextBlock Text="{x:Static loc:Texts.KeptRoomLabel}" FontSize="12" VerticalAlignment="Center" />
@@ -114,7 +89,9 @@
 
                             <Button Command="{Binding CreateRoomCommand}" Cursor="Hand" Height="32">
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                    <Path Data="{DynamicResource {x:Static icons:GeometryKeys.Plus}}" Fill="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}" Width="12" Height="12" Stretch="Uniform" Margin="0,0,6,0" />
+                                    <Path Data="{DynamicResource {x:Static icons:GeometryKeys.Plus}}" Fill="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}" Width="24" Height="24" Stretch="None" Margin="0,0,8,0">
+                                        <Path.LayoutTransform><ScaleTransform ScaleX="0.6667" ScaleY="0.6667" /></Path.LayoutTransform>
+                                    </Path>
                                     <TextBlock Text="{x:Static loc:Texts.CreateRoom}" VerticalAlignment="Center" />
                                 </StackPanel>
                             </Button>
@@ -124,11 +101,13 @@
                                     Visibility="{Binding IsKeptRoomSelected, Converter={StaticResource BoolToVisConverter}}">
                                 <Path Data="{DynamicResource {x:Static icons:GeometryKeys.ChevronDown}}"
                                       Fill="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}"
-                                      Width="10" Height="10" Stretch="Uniform" />
+                                      Width="24" Height="24" Stretch="None">
+                                    <Path.LayoutTransform><ScaleTransform ScaleX="0.6667" ScaleY="0.6667" /></Path.LayoutTransform>
+                                </Path>
                             </Button>
                         </Grid>
 
-                        <TextBlock Text="{x:Static loc:Texts.JoinExistingRoom}" FontSize="12" Margin="0,10,0,6" Opacity="0.85" />
+                        <TextBlock Text="{x:Static loc:Texts.JoinExistingRoom}" FontSize="12" Margin="0,10,0,0" Opacity="0.85" />
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
@@ -144,7 +123,9 @@
                                     Width="30" Height="25" Margin="0" Padding="0" ToolTip="{x:Static loc:Texts.JoinFromClipboard}">
                                 <Path Data="{DynamicResource {x:Static icons:GeometryKeys.ClipboardOutline}}"
                                       Fill="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}"
-                                      Width="14" Height="14" Stretch="Uniform" />
+                                      Width="24" Height="24" Stretch="None">
+                                    <Path.LayoutTransform><ScaleTransform ScaleX="0.6667" ScaleY="0.6667" /></Path.LayoutTransform>
+                                </Path>
                             </Button>
 
                             <Button Grid.Column="2" Command="{Binding JoinRoomCommand}" Click="OnJoinRoomClick" Cursor="Hand"
@@ -162,14 +143,18 @@
                         <Button Command="{Binding SyncNowCommand}" Cursor="Hand" Height="32"
                                 ToolTip="{x:Static loc:Texts.SyncDataTip}">
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                <Path Data="{DynamicResource {x:Static icons:GeometryKeys.Refresh}}" Fill="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}" Width="12" Height="12" Stretch="Uniform" Margin="0,0,6,0" />
+                                <Path Data="{DynamicResource {x:Static icons:GeometryKeys.Refresh}}" Fill="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}" Width="24" Height="24" Stretch="None" Margin="0,0,8,0">
+                                    <Path.LayoutTransform><ScaleTransform ScaleX="0.6667" ScaleY="0.6667" /></Path.LayoutTransform>
+                                </Path>
                                 <TextBlock Text="{x:Static loc:Texts.SyncDataAction}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                             </StackPanel>
                         </Button>
 
                         <Button Grid.Column="1" Command="{Binding DisconnectCommand}" Cursor="Hand" Height="32">
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                <Path Data="{DynamicResource {x:Static icons:GeometryKeys.Logout}}" Fill="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}" Width="12" Height="12" Stretch="Uniform" Margin="0,0,6,0" />
+                                <Path Data="{DynamicResource {x:Static icons:GeometryKeys.Logout}}" Fill="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}" Width="24" Height="24" Stretch="None" Margin="0,0,8,0">
+                                    <Path.LayoutTransform><ScaleTransform ScaleX="0.6667" ScaleY="0.6667" /></Path.LayoutTransform>
+                                </Path>
                                 <TextBlock Text="{x:Static loc:Texts.Disconnect}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                             </StackPanel>
                         </Button>
@@ -181,34 +166,41 @@
                         </Button>
                     </Grid>
 
-                    <TextBlock Text="{x:Static loc:Texts.SyncingNotice}" FontSize="11" Opacity="0.75" Margin="0,6,0,0"
-                               Visibility="{Binding IsSyncing, Converter={StaticResource BoolToVisConverter}}" />
-
-                    <Separator Margin="0,10,0,8" />
+                    <StackPanel Margin="0,6,0,0" Visibility="{Binding IsSyncing, Converter={StaticResource BoolToVisConverter}}">
+                        <TextBlock Text="{x:Static loc:Texts.SyncingNotice}" FontSize="11" Opacity="0.75" />
+                        <ProgressBar Height="4" Margin="0,4,0,0" Minimum="0" Maximum="{Binding SyncTotal, Mode=OneWay}" Value="{Binding SyncProgress, Mode=OneWay}"
+                                     IsIndeterminate="{Binding IsSyncProgressUnknown, Mode=OneWay}" />
+                    </StackPanel>
 
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                        <Button Command="{Binding CopyRoomIdCommand}" Cursor="Hand" Padding="6,3" Margin="0,0,4,0">
+                        <Button Command="{Binding CopyRoomIdCommand}" Cursor="Hand" Padding="6,3">
                             <StackPanel Orientation="Horizontal">
-                                <Path Data="{DynamicResource {x:Static icons:GeometryKeys.ContentCopy}}" Fill="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}" Width="11" Height="11" Stretch="Uniform" Margin="0,0,4,0" />
+                                <Path Data="{DynamicResource {x:Static icons:GeometryKeys.ContentCopy}}" Fill="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}" Width="24" Height="24" Stretch="None" Margin="0,0,8,0">
+                                    <Path.LayoutTransform><ScaleTransform ScaleX="0.6667" ScaleY="0.6667" /></Path.LayoutTransform>
+                                </Path>
                                 <TextBlock Text="{x:Static loc:Texts.CopyId}" FontSize="11" />
                             </StackPanel>
                         </Button>
                         <Button Command="{Binding CopyInviteLinkCommand}" Cursor="Hand" Padding="6,3">
                             <StackPanel Orientation="Horizontal">
-                                <Path Data="{DynamicResource {x:Static icons:GeometryKeys.LinkVariant}}" Fill="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}" Width="11" Height="11" Stretch="Uniform" Margin="0,0,4,0" />
+                                <Path Data="{DynamicResource {x:Static icons:GeometryKeys.LinkVariant}}" Fill="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}" Width="24" Height="24" Stretch="None" Margin="0,0,8,0">
+                                    <Path.LayoutTransform><ScaleTransform ScaleX="0.6667" ScaleY="0.6667" /></Path.LayoutTransform>
+                                </Path>
                                 <TextBlock Text="{x:Static loc:Texts.CopyInviteLink}" FontSize="11" />
                             </StackPanel>
                         </Button>
                     </StackPanel>
                 </StackPanel>
-            </Border>
+            </GroupBox>
 
-            <Border BorderBrush="{DynamicResource {x:Static SystemColors.ActiveBorderBrushKey}}" BorderThickness="1" CornerRadius="4" Padding="12" Margin="0,0,0,12">
+            <GroupBox>
+                <GroupBox.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{x:Static loc:Texts.ParticipantList}" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding Participants.Count, StringFormat={x:Static loc:Texts.ParticipantCount}}" Opacity="0.75" Margin="6,0,0,0" />
+                    </StackPanel>
+                </GroupBox.Header>
                 <StackPanel>
-                    <Grid Margin="0,0,0,8">
-                        <TextBlock Text="{x:Static loc:Texts.ParticipantList}" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center" />
-                        <TextBlock Text="{Binding Participants.Count, StringFormat={x:Static loc:Texts.ParticipantCount}}" FontSize="12" Opacity="0.75" HorizontalAlignment="Right" VerticalAlignment="Center" />
-                    </Grid>
 
                     <ItemsControl ItemsSource="{Binding Participants}">
                         <ItemsControl.ItemTemplate>
@@ -221,7 +213,7 @@
                                             <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
 
-                                        <Ellipse Grid.Column="0" Width="10" Height="10" Margin="0,0,8,0" VerticalAlignment="Center" ToolTip="{x:Static loc:Texts.UserColor}">
+                                        <Ellipse Grid.Column="0" Width="14" Height="14" Margin="0,0,8,0" VerticalAlignment="Center" ToolTip="{x:Static loc:Texts.UserColor}">
                                             <Ellipse.Fill>
                                                 <SolidColorBrush Color="{Binding ThemeColor}" />
                                             </Ellipse.Fill>
@@ -241,7 +233,9 @@
                                                     Cursor="Hand" Background="Transparent" BorderThickness="0" Padding="4,2" ToolTip="{x:Static loc:Texts.OpenUserInfo}">
                                                 <Path Data="{DynamicResource {x:Static icons:GeometryKeys.DotsVertical}}"
                                                       Fill="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}"
-                                                      Width="13" Height="13" Stretch="Uniform" />
+                                                      Width="24" Height="24" Stretch="None">
+                                                    <Path.LayoutTransform><ScaleTransform ScaleX="0.6667" ScaleY="0.6667" /></Path.LayoutTransform>
+                                                </Path>
                                             </Button>
                                         </StackPanel>
                                     </Grid>
@@ -250,7 +244,7 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
                 </StackPanel>
-            </Border>
+            </GroupBox>
 
         </StackPanel>
     </ScrollViewer>

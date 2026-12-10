@@ -1,11 +1,14 @@
 ﻿using MultiUserEdit.Commons.EventHandlers;
+using MultiUserEdit.Views;
 using MultiUserEdit.Commons.Events;
 using MultiUserEdit.Commons.Models;
 using MultiUserEdit.Networking;
 using Newtonsoft.Json;
+using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text;
 using System.Windows;
+using System.Windows.Threading;
 using YukkuriMovieMaker.Project;
 using YukkuriMovieMaker.Project.Items;
 
@@ -13,14 +16,15 @@ namespace MultiUserEdit.Commons
 {
     public partial class CollaborationSession
     {
-        private void ApplySyncScenes(OnlineScenes onlineScenes, Guid ownerId, bool isManual)
+        private const int SyncSliceMilliseconds = 30;
+
+        private (OnlineScenes Scenes, Guid ExecutorId, bool IsManual)? queuedSync;
+
+        private readonly List<SyncRequestEvent> deferredSyncRequests = [];
+
+        private async Task ApplySyncScenesAsync(OnlineScenes onlineScenes, Guid ownerId, bool isManual)
         {
             if (onlineScenes == null || Scenes == null) return;
-
-            if (isApplyingSyncScenes)
-            {
-                return;
-            }
 
             var showedSceneTabs = SceneTabRefresher.ShowsSceneTabs(Scenes);
 
@@ -28,11 +32,13 @@ namespace MultiUserEdit.Commons
             isApplyingSyncScenes = true;
             try
             {
-                ApplySyncScenesCore(onlineScenes, ownerId, isManual);
+                await ApplySyncScenesCoreAsync(onlineScenes, ownerId, isManual);
             }
             finally
             {
                 isApplyingSyncScenes = false;
+                SyncTotal = 0;
+                SyncProgress = 0;
                 RefreshSyncState();
             }
 
@@ -42,7 +48,7 @@ namespace MultiUserEdit.Commons
             if (showedSceneTabs != SceneTabRefresher.ShowsSceneTabs(Scenes)) RequestSceneTabRefresh();
         }
 
-        private void ApplySyncScenesCore(OnlineScenes onlineScenes, Guid ownerId, bool isManual)
+        private async Task ApplySyncScenesCoreAsync(OnlineScenes onlineScenes, Guid ownerId, bool isManual)
         {
 
             if (isManual)
@@ -53,7 +59,7 @@ namespace MultiUserEdit.Commons
                 if (!requestedByMe && Scenes.Timelines.Any(t => t.Items.Count > 0))
                 {
                     var sourceName = GetParticipantName(ownerId);
-                    var accepted = MessageBox.Show(
+                    var accepted = MessageDialog.Show(
                         string.Format(Texts.PeerSyncedData, sourceName) + "\n\n" + SyncFromConfirmMessage(sourceName),
                         Texts.SyncData,
                         MessageBoxButton.OKCancel) == MessageBoxResult.OK;
@@ -72,7 +78,7 @@ namespace MultiUserEdit.Commons
 
             if (!isManual && !restoringFromServer && Scenes.Timelines.Any(t => t.Items.Count > 0))
             {
-                var result = MessageBox.Show(
+                var result = MessageDialog.Show(
                     Texts.InitialSyncConfirm,
                     Texts.InitialSyncTitle,
                     MessageBoxButton.OKCancel);
@@ -86,11 +92,13 @@ namespace MultiUserEdit.Commons
 
             RememberLocalOriginals();
             eventSender.ClearAllBaselines();
-            SceneIdMap.Clear();
 
             var previousApplying = isApplyingRemoteEvent;
             isApplyingRemoteEvent = true;
-            using var undoScope = UndoRecordSuppressor.Suppress(undoRedoManager);
+            var undoScope = UndoRecordSuppressor.Suppress(undoRedoManager);
+            SyncTotal = onlineScenes.Timelines.Sum(t => t.Items.Count);
+            SyncProgress = 0;
+            var slice = Stopwatch.StartNew();
             try
             {
                 var hostSceneIds = onlineScenes.Timelines.Select(t => t.Id).Where(id => id != Guid.Empty).ToHashSet();
@@ -124,7 +132,7 @@ namespace MultiUserEdit.Commons
 
                     claimed.Add(timeline);
                     ordered.Add(timeline);
-                    SceneIdMap.Remember(onlineTimeline.Id, timeline.ID);
+                    if (onlineTimeline.Id != Guid.Empty && timeline.ID != onlineTimeline.Id) timeline.ID = onlineTimeline.Id;
 
                     timeline.Name = onlineTimeline.Name;
 
@@ -140,6 +148,15 @@ namespace MultiUserEdit.Commons
                     foreach (var onlineItem in onlineTimeline.Items)
                     {
                         AddSyncedItem(timeline, onlineItem, ownerId);
+                        SyncProgress++;
+                        if (slice.ElapsedMilliseconds < SyncSliceMilliseconds) continue;
+
+                        undoScope.Dispose();
+                        isApplyingRemoteEvent = previousApplying;
+                        await Dispatcher.Yield(DispatcherPriority.Background);
+                        isApplyingRemoteEvent = true;
+                        undoScope = UndoRecordSuppressor.Suppress(undoRedoManager);
+                        slice.Restart();
                     }
                 }
 
@@ -159,6 +176,7 @@ namespace MultiUserEdit.Commons
             finally
             {
                 isApplyingRemoteEvent = previousApplying;
+                undoScope.Dispose();
                 if (activeViewModel != null)
                 {
                     adornerManager.AttachAdorner(activeViewModel);
@@ -208,6 +226,7 @@ namespace MultiUserEdit.Commons
                 RenderReadiness.MarkMissing(onlineItem.ItemId, TimelineIndexOf(timeline));
                 ResourceAvailabilityChecker.Notify(onlineItem.ItemId, ownerId, GetParticipantName(ownerId),
                     onlineItem.ItemJson, onlineItem.ItemTypeName);
+                KeepUnloadable(timeline, onlineItem);
                 return;
             }
 
@@ -241,6 +260,7 @@ namespace MultiUserEdit.Commons
                                 ErrorNotifier.Quote(name),
                                 Texts.ResyncToReceiveNote);
                         }
+                        KeepUnloadable(timeline, onlineItem);
                         return;
                     }
                 }
@@ -276,7 +296,14 @@ namespace MultiUserEdit.Commons
             catch
             {
                 RenderReadiness.MarkMissing(onlineItem.ItemId, TimelineIndexOf(timeline));
+                KeepUnloadable(timeline, onlineItem);
             }
+        }
+
+        private static void KeepUnloadable(Timeline timeline, OnlineItem onlineItem)
+        {
+            if (timeline.Items.Any(existing => ItemIdManager.GetOrCreateId(existing) == onlineItem.ItemId)) return;
+            UnloadableItem.Place(timeline, onlineItem.ItemId, onlineItem.ItemTypeName, onlineItem.ItemJson, onlineItem.Frame, onlineItem.Layer);
         }
 
         internal void HandleSyncRequestEvent(SyncRequestEvent evt)
@@ -284,6 +311,12 @@ namespace MultiUserEdit.Commons
             var isAddressedToMe = evt.SourceUserId == LocalUserId
                 || (evt.SourceUserId == null && localUserRole == UserRole.Host);
             if (!isAddressedToMe) return;
+
+            if (isApplyingSyncScenes)
+            {
+                deferredSyncRequests.Add(evt);
+                return;
+            }
 
             SendSyncScenes(evt.ExecutorId.ToString(), evt.IsManual, transferFiles: !webParticipants.ContainsKey(evt.ExecutorId), knownDigests: evt.KnownDigests);
         }
@@ -320,7 +353,7 @@ namespace MultiUserEdit.Commons
                     var onlineItem = new OnlineItem
                     {
                         ItemId = ItemIdManager.GetOrCreateId(item),
-                        ItemTypeName = ItemTypeResolver.GetTypeName(itemType),
+                        ItemTypeName = ItemTypeResolver.GetTypeName(item),
                         ItemJson = LocalMediaGuard.StripVoiceCache(rawJson),
                         MediaFileNames = files.Count > 0 ? [.. files.Where(file => file.ShouldTransfer).Select(file => file.Name)] : null,
                         Frame = item.Frame,
@@ -363,12 +396,11 @@ namespace MultiUserEdit.Commons
 
             fileTransferManager.ForgetAnnouncedFiles();
 
-            foreach (var (file, characterName) in filesToTransfer.DistinctBy(entry => entry.File.FullPath, StringComparer.OrdinalIgnoreCase))
+            var entries = filesToTransfer.DistinctBy(entry => entry.File.FullPath, StringComparer.OrdinalIgnoreCase).ToList();
+            var allowed = await Task.WhenAll(entries.Select(entry => fileTransferManager.ConfirmSendAsync(entry.File.FullPath)));
+            for (var index = 0; index < entries.Count; index++)
             {
-                if (fileTransferManager.IsSendDenied(file.FullPath)) continue;
-
-                fileTransferManager.MarkSendAllowed(file.FullPath);
-                _ = fileTransferManager.TransferAsync(file, characterName, sessionClient, LocalUserId);
+                if (allowed[index]) _ = fileTransferManager.TransferAsync(entries[index].File, entries[index].CharacterName, sessionClient, LocalUserId);
             }
         }
 
@@ -456,16 +488,40 @@ namespace MultiUserEdit.Commons
 
         private void ApplyAndReleaseSync(OnlineScenes scenes, Guid executorId, bool isManual)
         {
+            if (isApplyingSyncScenes)
+            {
+                queuedSync = (scenes, executorId, isManual);
+                return;
+            }
+
+            _ = ApplyAndReleaseSyncAsync(scenes, executorId, isManual);
+        }
+
+        private async Task ApplyAndReleaseSyncAsync(OnlineScenes scenes, Guid executorId, bool isManual)
+        {
             try
             {
                 RenderReadiness.Clear();
-                ApplySyncScenes(scenes, executorId, isManual);
+                await ApplySyncScenesAsync(scenes, executorId, isManual);
             }
-            finally
+            catch (Exception ex)
             {
-                ReleaseHeldEvents();
-                RefreshSyncState();
+                PluginLog.Error("could not apply the synced data", ex);
             }
+
+            if (queuedSync is { } next)
+            {
+                queuedSync = null;
+                ApplyAndReleaseSync(next.Scenes, next.ExecutorId, next.IsManual);
+                return;
+            }
+
+            ReleaseHeldEvents();
+            RefreshSyncState();
+
+            var requests = deferredSyncRequests.ToList();
+            deferredSyncRequests.Clear();
+            foreach (var request in requests) HandleSyncRequestEvent(request);
         }
 
         private void ReleaseHeldEvents()
