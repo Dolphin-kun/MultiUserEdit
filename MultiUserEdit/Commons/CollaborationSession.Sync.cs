@@ -99,6 +99,7 @@ namespace MultiUserEdit.Commons
             SyncTotal = onlineScenes.Timelines.Sum(t => t.Items.Count);
             SyncProgress = 0;
             var slice = Stopwatch.StartNew();
+            var yielded = false;
             try
             {
                 var hostSceneIds = onlineScenes.Timelines.Select(t => t.Id).Where(id => id != Guid.Empty).ToHashSet();
@@ -152,7 +153,8 @@ namespace MultiUserEdit.Commons
                         if (slice.ElapsedMilliseconds < SyncSliceMilliseconds) continue;
 
                         undoScope.Dispose();
-                        isApplyingRemoteEvent = previousApplying;
+                        isApplyingRemoteEvent = false;
+                        yielded = true;
                         await Dispatcher.Yield(DispatcherPriority.Background);
                         isApplyingRemoteEvent = true;
                         undoScope = UndoRecordSuppressor.Suppress(undoRedoManager);
@@ -175,7 +177,7 @@ namespace MultiUserEdit.Commons
             }
             finally
             {
-                isApplyingRemoteEvent = previousApplying;
+                isApplyingRemoteEvent = !yielded && previousApplying;
                 undoScope.Dispose();
                 if (activeViewModel != null)
                 {
