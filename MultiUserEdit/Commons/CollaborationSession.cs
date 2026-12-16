@@ -564,13 +564,13 @@ namespace MultiUserEdit.Commons
 
             sessionClient.FileChannelChanged += () => Application.Current?.Dispatcher.InvokeAsync(BroadcastLocalPresence);
             sessionClient.HostIdentified += hostId => VerifiedHostId = hostId;
-            sessionClient.KeptRoomJoined += hasSnapshot =>
+            sessionClient.KeptRoomJoined += (tooLarge, hasSnapshot) =>
             {
                 isKeptRoom = true;
                 Application.Current?.Dispatcher.InvokeAsync(() =>
                 {
                     RefreshCommandStates();
-                    HandleKeptRoomJoined(hasSnapshot);
+                    HandleKeptRoomJoined(tooLarge, hasSnapshot);
                 });
             };
             sessionClient.SnapshotRequested += () => Application.Current?.Dispatcher.InvokeAsync(RequestSnapshotUpload);
@@ -601,7 +601,8 @@ namespace MultiUserEdit.Commons
                 ResolveMediaForWeb,
                 ConfirmMediaForWebAsync,
                 SendMediaToWeb,
-                name => fileTransferManager.IsReceivingFile(name));
+                name => fileTransferManager.IsReceivingFile(name),
+                userId => Participants.Any(p => p.UserId == userId) && PermissionOf(userId).CanEditProperties);
 
             missingReported = SendMissingResource;
             ResourceAvailabilityChecker.MissingReported = missingReported;
@@ -770,6 +771,7 @@ namespace MultiUserEdit.Commons
             if (Interlocked.Exchange(ref terminationNoticeSent, 1) != 0) return;
 
             AudioProxy.DeleteCache();
+            previewService.Dispose();
 
             if (IsConnected && !disposed)
             {
@@ -1812,6 +1814,7 @@ namespace MultiUserEdit.Commons
                 "rate_limited" => Texts.RoomRateLimited,
                 "too_many_joins" => Texts.RoomJoinRateLimited,
                 "kept_limit" => Texts.RoomKeptLimit,
+                "too_large" => Texts.RoomTooLarge,
                 "closed" => Texts.HostClosedRoom,
                 _ => Texts.RoomNotFound
             };

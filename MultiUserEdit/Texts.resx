@@ -468,4 +468,10 @@ YMM4が落ちたか、通信が途切れている可能性があります。
 <data name="RoomIdentityRejected" xml:space="preserve"><value>同じユーザーで別の接続がすでに部屋に入っているため、参加できませんでした。少し待ってからもう一度お試しください。</value></data>
 <data name="RoomRateLimited" xml:space="preserve"><value>短い時間に部屋を作りすぎたため、作成できませんでした。しばらく待ってからもう一度お試しください。</value></data>
 <data name="RoomJoinRateLimited" xml:space="preserve"><value>短い時間に何度も参加を試したため、参加できませんでした。しばらく待ってからもう一度お試しください。</value></data>
+<data name="KeptRoomTooLargeQuestion" xml:space="preserve"><value>この常設部屋は保存された編集の記録が大きくなりすぎたため読み込めません。
+最後に保存された状態に戻して再開しますか？それ以降の編集は失われます。
+
+「いいえ」を選ぶと部屋から退出します。</value></data>
+<data name="KeptRoomDiscardFailed" xml:space="preserve"><value>常設部屋を最後に保存された状態に戻せませんでした。少し待ってからもう一度お試しください。</value></data>
+<data name="RoomTooLarge" xml:space="preserve"><value>この常設部屋は保存された編集の記録が大きくなりすぎたため参加できません。部屋の作成者が参加して元に戻すまでお待ちください。</value></data>
 </root>

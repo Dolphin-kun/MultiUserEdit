@@ -468,4 +468,10 @@ Check that you are both using the same version of MultiUserEdit.</value></data>
 <data name="RoomIdentityRejected" xml:space="preserve"><value>Could not join because another connection with the same user is already in the room. Please wait a moment and try again.</value></data>
 <data name="RoomRateLimited" xml:space="preserve"><value>Too many rooms were created in a short time. Please wait a while and try again.</value></data>
 <data name="RoomJoinRateLimited" xml:space="preserve"><value>Too many join attempts in a short time. Please wait a while and try again.</value></data>
+<data name="KeptRoomTooLargeQuestion" xml:space="preserve"><value>This persistent room cannot be loaded because its saved edit history has grown too large.
+Resume from the last saved state? Edits made after it will be lost.
+
+Choose "No" to leave the room.</value></data>
+<data name="KeptRoomDiscardFailed" xml:space="preserve"><value>Could not return the persistent room to its last saved state. Please wait a moment and try again.</value></data>
+<data name="RoomTooLarge" xml:space="preserve"><value>You cannot join this persistent room because its saved edit history has grown too large. Wait until the room's creator joins and restores it.</value></data>
 </root>

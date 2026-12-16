@@ -547,7 +547,9 @@ namespace MultiUserEdit.Commons
             using var undoScope = UndoRecordSuppressor.Suppress(undoRedoManager, notify: !suppressRedraw);
             try
             {
+                var webExpected = CaptureWebExpectation(editEvent);
                 eventDispatcher.Dispatch(editEvent, activeViewModel);
+                if (webExpected != null) EchoWebResult(editEvent, webExpected);
             }
             catch (Exception ex)
             {

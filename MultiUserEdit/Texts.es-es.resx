@@ -468,4 +468,10 @@ Comprueba que ambos usáis la misma versión de MultiUserEdit.</value></data>
 <data name="RoomIdentityRejected" xml:space="preserve"><value>No se pudo unir porque otra conexión del mismo usuario ya está en la sala. Espera un momento e inténtalo de nuevo.</value></data>
 <data name="RoomRateLimited" xml:space="preserve"><value>Se crearon demasiadas salas en poco tiempo. Espera un rato e inténtalo de nuevo.</value></data>
 <data name="RoomJoinRateLimited" xml:space="preserve"><value>Demasiados intentos de unirse en poco tiempo. Espera un rato e inténtalo de nuevo.</value></data>
+<data name="KeptRoomTooLargeQuestion" xml:space="preserve"><value>Esta sala permanente no se puede cargar porque su historial de ediciones guardado es demasiado grande.
+¿Reanudar desde el último estado guardado? Se perderán las ediciones posteriores.
+
+Elige "No" para salir de la sala.</value></data>
+<data name="KeptRoomDiscardFailed" xml:space="preserve"><value>No se pudo devolver la sala permanente a su último estado guardado. Espera un momento e inténtalo de nuevo.</value></data>
+<data name="RoomTooLarge" xml:space="preserve"><value>No puedes unirte a esta sala permanente porque su historial de ediciones guardado es demasiado grande. Espera a que su creador entre y la restaure.</value></data>
 </root>

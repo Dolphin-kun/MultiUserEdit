@@ -81,6 +81,16 @@ namespace MultiUserEdit.Commons
                         RequestServerSync();
                         break;
 
+                    case "system:log_discarded":
+                        if (data.TryGetProperty("ok", out var discarded) && discarded.ValueKind == JsonValueKind.True)
+                        {
+                            StartKeptRoom(true);
+                            break;
+                        }
+                        MessageDialog.Show(Texts.KeptRoomDiscardFailed, Texts.RestoreKeptRoom, MessageBoxButton.OK);
+                        _ = StopNetworkAsync();
+                        break;
+
                     case "system:restore_failed":
                         if (!restoreRequestedByMe) break;
                         restoreRequestedByMe = false;
@@ -195,7 +205,7 @@ namespace MultiUserEdit.Commons
             Settings.MultiUserEditSettings.Default.SetKeptRoomMedia(RoomId, files);
         }
 
-        private void HandleKeptRoomJoined(bool hasSnapshot)
+        private void HandleKeptRoomJoined(bool tooLarge, bool hasSnapshot)
         {
             if (!IsConnected && !isJoining) return;
 
@@ -210,6 +220,12 @@ namespace MultiUserEdit.Commons
 
             if (localUserRole != UserRole.Host) return;
 
+            if (tooLarge)
+            {
+                AskToDiscardLog();
+                return;
+            }
+
             if (!sessionClient.IsConnected)
             {
                 pendingKeptStart = hasSnapshot;
@@ -220,6 +236,18 @@ namespace MultiUserEdit.Commons
         }
 
         private bool? pendingKeptStart;
+
+        private void AskToDiscardLog()
+        {
+            var discard = MessageDialog.Show(Texts.KeptRoomTooLargeQuestion, Texts.RestoreKeptRoom, MessageBoxButton.YesNo) == MessageBoxResult.Yes;
+            if (!discard)
+            {
+                _ = StopNetworkAsync();
+                return;
+            }
+
+            _ = sessionClient.SendAsync("server", new { type = "system:discard_log" });
+        }
 
         private void StartKeptRoom(bool hasSnapshot)
         {

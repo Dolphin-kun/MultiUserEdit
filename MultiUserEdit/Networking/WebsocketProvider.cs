@@ -562,7 +562,8 @@ namespace MultiUserEdit.Networking
                     if (dataProp.TryGetProperty("persistent", out var persistentProp) && persistentProp.ValueKind == JsonValueKind.True)
                     {
                         var hasSnapshot = dataProp.TryGetProperty("hasSnapshot", out var snapshotProp) && snapshotProp.ValueKind == JsonValueKind.True;
-                        KeptRoomInfoReceived?.Invoke(true, hasSnapshot);
+                        var tooLarge = dataProp.TryGetProperty("tooLarge", out var tooLargeProp) && tooLargeProp.ValueKind == JsonValueKind.True;
+                        KeptRoomInfoReceived?.Invoke(tooLarge, hasSnapshot);
                     }
                     return false;
                 }
@@ -596,7 +597,7 @@ namespace MultiUserEdit.Networking
                     ResyncRequired?.Invoke();
                     return false;
                 }
-                if (senderId == "server" && typeStr is "system:history" or "system:restored" or "system:restore_failed")
+                if (senderId == "server" && typeStr is "system:history" or "system:restored" or "system:restore_failed" or "system:log_discarded")
                 {
                     KeptRoomNotice?.Invoke(typeStr, dataProp.GetRawText());
                     return false;
