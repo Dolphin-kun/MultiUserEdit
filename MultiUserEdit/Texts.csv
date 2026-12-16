@@ -793,3 +793,30 @@ ScriptGenerateFailed,,ボイスアイテムを追加できませんでした。Y
 RoomIdentityRejected,,同じユーザーで別の接続がすでに部屋に入っているため、参加できませんでした。少し待ってからもう一度お試しください。,"Could not join because another connection with the same user is already in the room. Please wait a moment and try again.",由于同一用户的其他连接已在房间中，无法加入。请稍后再试。,由於同一使用者的其他連線已在房間中，無法加入。請稍後再試。,같은 사용자의 다른 연결이 이미 방에 있어 참여할 수 없습니다. 잠시 후 다시 시도하세요.,"No se pudo unir porque otra conexión del mismo usuario ya está en la sala. Espera un momento e inténtalo de nuevo.",تعذّر الانضمام لأن اتصالاً آخر للمستخدم نفسه موجود بالفعل في الغرفة. انتظر قليلاً ثم حاول مرة أخرى.,"Tidak dapat bergabung karena koneksi lain dari pengguna yang sama sudah ada di ruang. Tunggu sebentar lalu coba lagi.",
 RoomRateLimited,,短い時間に部屋を作りすぎたため、作成できませんでした。しばらく待ってからもう一度お試しください。,"Too many rooms were created in a short time. Please wait a while and try again.",短时间内创建的房间过多，无法创建。请稍后再试。,短時間內建立的房間過多，無法建立。請稍後再試。,짧은 시간에 방을 너무 많이 만들어 만들 수 없습니다. 잠시 후 다시 시도하세요.,"Se crearon demasiadas salas en poco tiempo. Espera un rato e inténtalo de nuevo.",تم إنشاء عدد كبير جدًا من الغرف في وقت قصير. انتظر قليلاً ثم حاول مرة أخرى.,"Terlalu banyak ruang dibuat dalam waktu singkat. Tunggu sebentar lalu coba lagi.",
 RoomJoinRateLimited,,短い時間に何度も参加を試したため、参加できませんでした。しばらく待ってからもう一度お試しください。,"Too many join attempts in a short time. Please wait a while and try again.",短时间内尝试加入的次数过多，无法加入。请稍后再试。,短時間內嘗試加入的次數過多，無法加入。請稍後再試。,짧은 시간에 너무 많이 참가를 시도하여 참가할 수 없습니다. 잠시 후 다시 시도하세요.,"Demasiados intentos de unirse en poco tiempo. Espera un rato e inténtalo de nuevo.",محاولات انضمام كثيرة جدًا في وقت قصير. انتظر قليلاً ثم حاول مرة أخرى.,"Terlalu banyak percobaan bergabung dalam waktu singkat. Tunggu sebentar lalu coba lagi.",
+KeptRoomTooLargeQuestion,,"この常設部屋は保存された編集の記録が大きくなりすぎたため読み込めません。
+最後に保存された状態に戻して再開しますか？それ以降の編集は失われます。
+
+「いいえ」を選ぶと部屋から退出します。","This persistent room cannot be loaded because its saved edit history has grown too large.
+Resume from the last saved state? Edits made after it will be lost.
+
+Choose ""No"" to leave the room.","此常驻房间保存的编辑记录过大，无法读取。
+要恢复到最后保存的状态并继续吗？之后的编辑将会丢失。
+
+选择“否”将离开房间。","此常駐房間儲存的編輯紀錄過大，無法讀取。
+要還原到最後儲存的狀態並繼續嗎？之後的編輯將會遺失。
+
+選擇「否」將離開房間。","이 상설 방은 저장된 편집 기록이 너무 커져서 불러올 수 없습니다.
+마지막으로 저장된 상태로 되돌려 다시 시작할까요? 그 이후의 편집은 사라집니다.
+
+""아니요""를 선택하면 방에서 나갑니다.","Esta sala permanente no se puede cargar porque su historial de ediciones guardado es demasiado grande.
+¿Reanudar desde el último estado guardado? Se perderán las ediciones posteriores.
+
+Elige ""No"" para salir de la sala.","لا يمكن تحميل هذه الغرفة الدائمة لأن سجل التعديلات المحفوظ أصبح كبيرًا جدًا.
+هل تريد المتابعة من آخر حالة محفوظة؟ ستُفقد التعديلات التي تمت بعدها.
+
+اختر ""لا"" لمغادرة الغرفة.","Ruang permanen ini tidak dapat dimuat karena riwayat suntingan yang tersimpan sudah terlalu besar.
+Lanjutkan dari kondisi terakhir yang tersimpan? Suntingan setelahnya akan hilang.
+
+Pilih ""Tidak"" untuk keluar dari ruang.",
+KeptRoomDiscardFailed,,常設部屋を最後に保存された状態に戻せませんでした。少し待ってからもう一度お試しください。,Could not return the persistent room to its last saved state. Please wait a moment and try again.,无法将常驻房间恢复到最后保存的状态。请稍后再试。,無法將常駐房間還原到最後儲存的狀態。請稍後再試。,상설 방을 마지막으로 저장된 상태로 되돌리지 못했습니다. 잠시 후 다시 시도하세요.,No se pudo devolver la sala permanente a su último estado guardado. Espera un momento e inténtalo de nuevo.,تعذّر إرجاع الغرفة الدائمة إلى آخر حالة محفوظة. انتظر قليلاً ثم حاول مرة أخرى.,Tidak dapat mengembalikan ruang permanen ke kondisi terakhir yang tersimpan. Tunggu sebentar lalu coba lagi.,
+RoomTooLarge,,この常設部屋は保存された編集の記録が大きくなりすぎたため参加できません。部屋の作成者が参加して元に戻すまでお待ちください。,You cannot join this persistent room because its saved edit history has grown too large. Wait until the room's creator joins and restores it.,此常驻房间保存的编辑记录过大，无法加入。请等待房间创建者加入并恢复。,此常駐房間儲存的編輯紀錄過大，無法加入。請等待房間建立者加入並還原。,이 상설 방은 저장된 편집 기록이 너무 커져서 참가할 수 없습니다. 방을 만든 사람이 참가해 되돌릴 때까지 기다려 주세요.,No puedes unirte a esta sala permanente porque su historial de ediciones guardado es demasiado grande. Espera a que su creador entre y la restaure.,لا يمكنك الانضمام إلى هذه الغرفة الدائمة لأن سجل التعديلات المحفوظ أصبح كبيرًا جدًا. انتظر حتى ينضم منشئ الغرفة ويستعيدها.,Anda tidak dapat bergabung ke ruang permanen ini karena riwayat suntingan yang tersimpan sudah terlalu besar. Tunggu sampai pembuat ruang bergabung dan memulihkannya.,

@@ -79,7 +79,7 @@ namespace MultiUserEdit.Networking
         public event Action<Guid, bool>? PeerDisconnected;
         public event Action<bool>? ConnectionStateChanged;
         public event Action<Guid>? HostIdentified;
-        public event Action<bool>? KeptRoomJoined;
+        public event Action<bool, bool>? KeptRoomJoined;
         public event Action? SnapshotRequested;
         public event Action? ResyncRequired;
         public event Action<string, string>? KeptRoomNotice;
@@ -104,7 +104,7 @@ namespace MultiUserEdit.Networking
             {
                 if (Guid.TryParse(hostUserId, out var hostId) && hostId != Guid.Empty) HostIdentified?.Invoke(hostId);
             };
-            this.networkProvider.KeptRoomInfoReceived += (_, hasSnapshot) => KeptRoomJoined?.Invoke(hasSnapshot);
+            this.networkProvider.KeptRoomInfoReceived += (tooLarge, hasSnapshot) => KeptRoomJoined?.Invoke(tooLarge, hasSnapshot);
             this.networkProvider.SnapshotRequested += () => SnapshotRequested?.Invoke();
             this.networkProvider.ResyncRequired += () => ResyncRequired?.Invoke();
             this.networkProvider.KeptRoomNotice += (type, data) => KeptRoomNotice?.Invoke(type, data);

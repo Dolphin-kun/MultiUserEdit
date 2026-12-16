@@ -4,8 +4,10 @@ using System.Reflection;
 using System.Windows;
 using MultiUserEdit.Commons.Events;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using YukkuriMovieMaker.Commons;
 using YukkuriMovieMaker.Controls;
+using YukkuriMovieMaker.ItemEditor;
 using YukkuriMovieMaker.Plugin;
 using YukkuriMovieMaker.Plugin.Effects;
 using YukkuriMovieMaker.Project;
@@ -21,7 +23,8 @@ namespace MultiUserEdit.Commons
         Func<string, string?> resolveMedia,
         Func<string, Task<bool>> confirmMedia,
         Action<Guid, string, string> sendMedia,
-        Func<string, bool> isReceiving)
+        Func<string, bool> isReceiving,
+        Func<Guid, bool> canEditProperties)
     {
         private static readonly TimeSpan ReceiveWait = TimeSpan.FromSeconds(60);
         private static readonly TimeSpan NotReceivingGrace = TimeSpan.FromSeconds(3);
@@ -41,6 +44,9 @@ namespace MultiUserEdit.Commons
                     break;
                 case MediaRequestEvent media:
                     Application.Current?.Dispatcher.InvokeAsync(() => ServeMediaAsync(media));
+                    break;
+                case CatalogRequestEvent { Kind: "choose" } choose:
+                    Application.Current?.Dispatcher.InvokeAsync(() => ChooseAsync(choose));
                     break;
                 case CatalogRequestEvent catalog:
                     Application.Current?.Dispatcher.InvokeAsync(() => SendCatalog(catalog));
@@ -140,6 +146,7 @@ namespace MultiUserEdit.Commons
                     "audioEffects" => JsonConvert.SerializeObject(EffectCatalog(PluginLoader.AudioEffects, type => type.GetCustomAttribute<AudioEffectAttribute>() is { } a ? (a.GetName(), a.GetCategories(), a.GetKeywords()) : null)),
                     "template" => EffectTemplate(request.Argument),
                     "characters" => JsonConvert.SerializeObject((CharacterSettingsAccessor.GetCharacters() ?? []).Where(c => !string.IsNullOrEmpty(c.Name)).Select(c => new { name = c.Name, color = $"#{c.Color.R:X2}{c.Color.G:X2}{c.Color.B:X2}" })),
+                    "choices" => ListChoices(request.Argument),
                     _ => "null"
                 };
             }
@@ -148,6 +155,91 @@ namespace MultiUserEdit.Commons
                 json = "null";
             }
             _ = send(request.ExecutorId, new CatalogEvent(request.RequestId, request.Kind, json) { DateTime = DateTime.UtcNow });
+        }
+
+        private string ListChoices(string? argument)
+        {
+            if (ResolveField(argument) is not { } field) return "null";
+            if (EditorChoices.List(field.Item, field.Owner, field.Property) is not { } choices) return "null";
+            return JsonConvert.SerializeObject(new
+            {
+                options = choices.Options.Select(option => new { label = option.Label, group = option.Group }),
+                selected = choices.Selected,
+            });
+        }
+
+        private async Task ChooseAsync(CatalogRequestEvent request)
+        {
+            var ok = false;
+            try
+            {
+                ok = await ChooseCoreAsync(request.ExecutorId, request.Argument);
+            }
+            catch
+            {
+            }
+            _ = send(request.ExecutorId, new CatalogEvent(request.RequestId, request.Kind, JsonConvert.SerializeObject(new { ok })) { DateTime = DateTime.UtcNow });
+        }
+
+        private async Task<bool> ChooseCoreAsync(Guid executorId, string? argument)
+        {
+            if (!canEditProperties(executorId) || ResolveField(argument) is not { } field) return false;
+
+            var before = JObject.Parse(JsonConvert.SerializeObject(field.Item, ItemSerializerOptions.Default));
+            if (JsonConvert.DeserializeObject<IItem>(before.ToString(), ItemSerializerOptions.Default) is not { } copy
+                || ResolveOwner(copy, field.Path) is not { } target) return false;
+
+            var editables = target.Chain.OfType<IEditable>().ToList();
+            foreach (var editable in editables) editable.BeginEdit();
+            var chosen = EditorChoices.Choose(copy, target.Owner, target.Property, field.Choice, field.Label);
+            for (var i = editables.Count - 1; i >= 0; i--) await editables[i].EndEditAsync();
+            if (!chosen) return false;
+
+            var after = JObject.Parse(JsonConvert.SerializeObject(copy, ItemSerializerOptions.Default));
+            var changes = new JObject();
+            foreach (var property in after.Properties())
+            {
+                if (!JToken.DeepEquals(property.Value, before[property.Name])) changes[property.Name] = property.Value.DeepClone();
+            }
+            if (changes.Count > 0) JsonConvert.PopulateObject(changes.ToString(), field.Item, ItemSerializerOptions.Default);
+            return true;
+        }
+
+        private (IItem Item, object Owner, PropertyInfo Property, string[] Path, int Choice, string? Label)? ResolveField(string? argument)
+        {
+            if (string.IsNullOrEmpty(argument)) return null;
+            var args = JObject.Parse(argument);
+            var path = args["path"]?.Select(token => token.ToString()).ToArray() ?? [];
+            if (path.Length == 0 || !Guid.TryParse((string?)args["item"], out var itemId)) return null;
+
+            var scenes = getScenes();
+            var timeline = (Guid.TryParse((string?)args["scene"], out var sceneId) ? scenes?.Timelines.FirstOrDefault(t => t.ID == sceneId) : null)
+                ?? scenes?.Timelines.ElementAtOrDefault((int?)args["index"] ?? -1);
+            var item = timeline?.Items.FirstOrDefault(candidate => ItemIdManager.GetOrCreateId(candidate) == itemId);
+            if (item == null) return null;
+
+            if (ResolveOwner(item, path) is not { } target) return null;
+            return (item, target.Owner, target.Property, path, (int?)args["choice"] ?? -1, (string?)args["label"]);
+        }
+
+        private static (object Owner, PropertyInfo Property, List<object> Chain)? ResolveOwner(object root, string[] path)
+        {
+            var chain = new List<object> { root };
+            object? owner = root;
+            for (var i = 0; i < path.Length - 1 && owner != null; i++)
+            {
+                if (i > 0 && !chain.Contains(owner)) chain.Add(owner);
+                if (path[i] == "$values")
+                {
+                    owner = owner is System.Collections.IList list && ++i < path.Length - 1 && int.TryParse(path[i], out var index) && index >= 0 && index < list.Count ? list[index] : null;
+                    continue;
+                }
+                owner = owner.GetType().GetProperty(path[i], BindingFlags.Public | BindingFlags.Instance)?.GetValue(owner);
+            }
+            var property = owner?.GetType().GetProperty(path[^1], BindingFlags.Public | BindingFlags.Instance);
+            if (owner == null || property == null) return null;
+            if (!chain.Contains(owner)) chain.Add(owner);
+            return (owner, property, chain);
         }
 
         private static List<object> AnimationCatalog()
@@ -299,7 +391,7 @@ namespace MultiUserEdit.Commons
         {
             var type = ItemTypeResolver.Resolve(typeName);
             if (type == null || type.IsAbstract) return "[]";
-            if (!typeof(IItem).IsAssignableFrom(type) && !typeof(IVideoEffect).IsAssignableFrom(type) && !typeof(IAudioEffect).IsAssignableFrom(type)) return "[]";
+            if (!typeof(System.ComponentModel.INotifyPropertyChanged).IsAssignableFrom(type)) return "[]";
 
             var properties = new List<object>();
             foreach (var property in type.GetProperties(BindingFlags.Public | BindingFlags.Instance))
@@ -336,7 +428,7 @@ namespace MultiUserEdit.Commons
                     continue;
                 }
 
-                var editor = property.GetCustomAttributes().FirstOrDefault(a => a is PropertyEditorAttribute2);
+                var editor = property.GetCustomAttributes().FirstOrDefault(a => a is PropertyEditorAttribute);
                 var entry = new Dictionary<string, object?>
                 {
                     ["name"] = property.Name,
@@ -404,9 +496,11 @@ namespace MultiUserEdit.Commons
             FrameNumberEditorAttribute => "frame",
             VideoEffectSelectorAttribute => "videoEffects",
             AudioEffectSelectorAttribute => "audioEffects",
+            FileSelectorAttribute or DirectorySelectorAttribute => "readonly",
             null when property.PropertyType == typeof(string) => "text",
             null when property.PropertyType == typeof(bool) => "toggle",
-            _ => "readonly",
+            null => "readonly",
+            _ => "choice",
         };
 
         private static string? SafeText(Func<string?> read)

@@ -468,4 +468,10 @@ YMM4 可能已當機，或通訊已中斷。
 <data name="RoomIdentityRejected" xml:space="preserve"><value>由於同一使用者的其他連線已在房間中，無法加入。請稍後再試。</value></data>
 <data name="RoomRateLimited" xml:space="preserve"><value>短時間內建立的房間過多，無法建立。請稍後再試。</value></data>
 <data name="RoomJoinRateLimited" xml:space="preserve"><value>短時間內嘗試加入的次數過多，無法加入。請稍後再試。</value></data>
+<data name="KeptRoomTooLargeQuestion" xml:space="preserve"><value>此常駐房間儲存的編輯紀錄過大，無法讀取。
+要還原到最後儲存的狀態並繼續嗎？之後的編輯將會遺失。
+
+選擇「否」將離開房間。</value></data>
+<data name="KeptRoomDiscardFailed" xml:space="preserve"><value>無法將常駐房間還原到最後儲存的狀態。請稍後再試。</value></data>
+<data name="RoomTooLarge" xml:space="preserve"><value>此常駐房間儲存的編輯紀錄過大，無法加入。請等待房間建立者加入並還原。</value></data>
 </root>

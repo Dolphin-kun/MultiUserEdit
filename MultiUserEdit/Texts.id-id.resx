@@ -468,4 +468,10 @@ Pastikan Anda berdua memakai versi MultiUserEdit yang sama.</value></data>
 <data name="RoomIdentityRejected" xml:space="preserve"><value>Tidak dapat bergabung karena koneksi lain dari pengguna yang sama sudah ada di ruang. Tunggu sebentar lalu coba lagi.</value></data>
 <data name="RoomRateLimited" xml:space="preserve"><value>Terlalu banyak ruang dibuat dalam waktu singkat. Tunggu sebentar lalu coba lagi.</value></data>
 <data name="RoomJoinRateLimited" xml:space="preserve"><value>Terlalu banyak percobaan bergabung dalam waktu singkat. Tunggu sebentar lalu coba lagi.</value></data>
+<data name="KeptRoomTooLargeQuestion" xml:space="preserve"><value>Ruang permanen ini tidak dapat dimuat karena riwayat suntingan yang tersimpan sudah terlalu besar.
+Lanjutkan dari kondisi terakhir yang tersimpan? Suntingan setelahnya akan hilang.
+
+Pilih "Tidak" untuk keluar dari ruang.</value></data>
+<data name="KeptRoomDiscardFailed" xml:space="preserve"><value>Tidak dapat mengembalikan ruang permanen ke kondisi terakhir yang tersimpan. Tunggu sebentar lalu coba lagi.</value></data>
+<data name="RoomTooLarge" xml:space="preserve"><value>Anda tidak dapat bergabung ke ruang permanen ini karena riwayat suntingan yang tersimpan sudah terlalu besar. Tunggu sampai pembuat ruang bergabung dan memulihkannya.</value></data>
 </root>

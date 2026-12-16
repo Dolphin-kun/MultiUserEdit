@@ -468,4 +468,10 @@
 <data name="RoomIdentityRejected" xml:space="preserve"><value>تعذّر الانضمام لأن اتصالاً آخر للمستخدم نفسه موجود بالفعل في الغرفة. انتظر قليلاً ثم حاول مرة أخرى.</value></data>
 <data name="RoomRateLimited" xml:space="preserve"><value>تم إنشاء عدد كبير جدًا من الغرف في وقت قصير. انتظر قليلاً ثم حاول مرة أخرى.</value></data>
 <data name="RoomJoinRateLimited" xml:space="preserve"><value>محاولات انضمام كثيرة جدًا في وقت قصير. انتظر قليلاً ثم حاول مرة أخرى.</value></data>
+<data name="KeptRoomTooLargeQuestion" xml:space="preserve"><value>لا يمكن تحميل هذه الغرفة الدائمة لأن سجل التعديلات المحفوظ أصبح كبيرًا جدًا.
+هل تريد المتابعة من آخر حالة محفوظة؟ ستُفقد التعديلات التي تمت بعدها.
+
+اختر "لا" لمغادرة الغرفة.</value></data>
+<data name="KeptRoomDiscardFailed" xml:space="preserve"><value>تعذّر إرجاع الغرفة الدائمة إلى آخر حالة محفوظة. انتظر قليلاً ثم حاول مرة أخرى.</value></data>
+<data name="RoomTooLarge" xml:space="preserve"><value>لا يمكنك الانضمام إلى هذه الغرفة الدائمة لأن سجل التعديلات المحفوظ أصبح كبيرًا جدًا. انتظر حتى ينضم منشئ الغرفة ويستعيدها.</value></data>
 </root>

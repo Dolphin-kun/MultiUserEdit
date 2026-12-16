@@ -23,6 +23,7 @@ namespace MultiUserEdit.Commons
         private const int MinIntervalMs = 125;
         private const int MaxIntervalMs = 2000;
         private const int MaxWaitMs = 1000;
+        private const int IdleReleaseMs = 60000;
 
         private sealed record CachedSource(Timeline Timeline, int Width, int Height, ITimelineSourceAndDevices Source);
 
@@ -36,6 +37,8 @@ namespace MultiUserEdit.Commons
         private readonly SemaphoreSlim signal = new(0);
         private readonly CancellationTokenSource stop = new();
         private readonly List<CachedSource> sources = [];
+        private readonly Lock renderLock = new();
+        private long lastRenderAt;
         private double averageRenderMs = 40;
 
         public PreviewService(Func<Scenes?> getScenes, Func<Guid, bool> isParticipant, Func<Guid, PreviewFrameEvent, Task> sendFrame)
@@ -99,11 +102,25 @@ namespace MultiUserEdit.Commons
             }
             finally
             {
-                lock (sources)
-                {
-                    foreach (var cached in sources) cached.Source.Dispose();
-                    sources.Clear();
-                }
+                ReleaseSources();
+            }
+        }
+
+        private void ReleaseSources()
+        {
+            lock (renderLock)
+            lock (sources)
+            {
+                foreach (var cached in sources) cached.Source.Dispose();
+                sources.Clear();
+            }
+        }
+
+        private bool HasSources
+        {
+            get
+            {
+                lock (sources) return sources.Count > 0;
             }
         }
 
@@ -159,6 +176,13 @@ namespace MultiUserEdit.Commons
                     .Distinct()
                     .ToList();
 
+                if (keys.Count == 0)
+                {
+                    if (Environment.TickCount64 - lastRenderAt > IdleReleaseMs && HasSources) ReleaseSources();
+                    continue;
+                }
+                lastRenderAt = Environment.TickCount64;
+
                 foreach (var (sceneId, timelineIndex, frame) in keys)
                 {
                     if (stop.IsCancellationRequested) return;
@@ -210,11 +234,18 @@ namespace MultiUserEdit.Commons
             if (cached == null) return null;
 
             var fps = Math.Max(1, cached.Timeline.VideoInfo.FPS);
-            cached.Source.Update(TimeSpan.FromSeconds(Math.Max(0, frameIndex) / (double)fps), TimelineSourceUsage.Paused);
+            lock (renderLock)
+            {
+                lock (sources)
+                {
+                    if (!sources.Contains(cached)) return null;
+                }
+                cached.Source.Update(TimeSpan.FromSeconds(Math.Max(0, frameIndex) / (double)fps), TimelineSourceUsage.Paused);
 
-            var bitmap = cached.Source.RenderBitmapSource();
-            bitmap.Freeze();
-            return bitmap;
+                var bitmap = cached.Source.RenderBitmapSource();
+                bitmap.Freeze();
+                return bitmap;
+            }
         }
 
         private static PreviewFrameEvent EncodeImage(BitmapSource bitmap, PreviewRequestEvent request)
@@ -242,6 +273,8 @@ namespace MultiUserEdit.Commons
 
         private CachedSource? FindSource(Guid sceneId, int timelineIndex)
         {
+            if (stop.IsCancellationRequested) return null;
+
             var scenes = getScenes();
             if (scenes == null) return null;
 
@@ -287,6 +320,7 @@ namespace MultiUserEdit.Commons
         public void Dispose()
         {
             if (!stop.IsCancellationRequested) stop.Cancel();
+            ReleaseSources();
         }
     }
 }

@@ -244,6 +244,9 @@ namespace MultiUserEdit.Commons
 
         public void ClearBaseline(Guid itemId) => lastSentItemJson.TryRemove(itemId, out _);
 
+        public string SerializeForBaseline(IItem item) =>
+            LocalMediaGuard.StripVoiceCache(MediaFileResolver.SerializeForSync(item, filter: fileTransferManager.IsSendAllowed).itemJson);
+
         public void ClearAllBaselines() => lastSentItemJson.Clear();
 
         private string? BuildPayload(Guid itemId, string itemJson)
