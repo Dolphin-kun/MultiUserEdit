@@ -505,6 +505,15 @@ namespace MultiUserEdit.Networking
             return false;
         }
 
+        public void InjectServerMessage(string json)
+        {
+            var roomNotFound = false;
+            string? reason = null;
+            string? latestVersion = null;
+            using var document = JsonDocument.Parse(json);
+            HandleEnvelope(document.RootElement, 0, ref roomNotFound, ref reason, ref latestVersion);
+        }
+
         private void NoteSequence(JsonElement root)
         {
             if (root.ValueKind == JsonValueKind.Object
@@ -597,7 +606,7 @@ namespace MultiUserEdit.Networking
                     ResyncRequired?.Invoke();
                     return false;
                 }
-                if (senderId == "server" && typeStr is "system:history" or "system:restored" or "system:restore_failed" or "system:log_discarded")
+                if (senderId == "server" && typeStr is "system:history" or "system:restored" or "system:restore_failed" or "system:log_discarded" or "system:snapshot_ticket" or "system:snapshot_download")
                 {
                     KeptRoomNotice?.Invoke(typeStr, dataProp.GetRawText());
                     return false;

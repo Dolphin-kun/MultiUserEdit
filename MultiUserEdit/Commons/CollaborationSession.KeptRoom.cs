@@ -4,6 +4,7 @@ using MultiUserEdit.Commons.Models;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.IO;
+using System.Net.Http;
 using System.Text.Json;
 using System.Windows;
 using YukkuriMovieMaker.Project;
@@ -89,6 +90,14 @@ namespace MultiUserEdit.Commons
                         }
                         MessageDialog.Show(Texts.KeptRoomDiscardFailed, Texts.RestoreKeptRoom, MessageBoxButton.OK);
                         _ = StopNetworkAsync();
+                        break;
+
+                    case "system:snapshot_ticket":
+                        if (data.TryGetProperty("url", out var uploadUrl) && uploadUrl.GetString() is { } upload) UploadSnapshot(upload);
+                        break;
+
+                    case "system:snapshot_download":
+                        if (data.TryGetProperty("url", out var downloadUrl) && downloadUrl.GetString() is { } download) _ = DownloadSnapshotAsync(download);
                         break;
 
                     case "system:restore_failed":
@@ -220,11 +229,13 @@ namespace MultiUserEdit.Commons
 
             if (localUserRole != UserRole.Host) return;
 
-            if (tooLarge)
+            if (tooLarge && !hasSnapshot)
             {
                 AskToDiscardLog();
                 return;
             }
+
+            if (tooLarge) snapshotUploadPending = true;
 
             if (!sessionClient.IsConnected)
             {
@@ -283,7 +294,7 @@ namespace MultiUserEdit.Commons
 
         private bool IsReadyForSnapshot()
         {
-            if (isApplyingSyncScenes || awaitingInitialSync || syncScenesTransfer.IsHolding) return false;
+            if (isApplyingSyncScenes || awaitingInitialSync || snapshotDownloading || syncScenesTransfer.IsHolding) return false;
             if (sessionClient.HasUnacknowledgedEdits) return false;
             if (DateTime.Now - sessionClient.LastProjectEditAt < SnapshotQuietPeriod) return false;
 
@@ -302,7 +313,73 @@ namespace MultiUserEdit.Commons
             if (!IsReadyForSnapshot()) return;
 
             snapshotUploadPending = false;
-            SendSyncScenes("server", isManual: false, baseSeq: lastAppliedSeq, transferFiles: false);
+            _ = sessionClient.SendAsync("server", new { type = "system:snapshot_ticket" });
+        }
+
+        private static readonly HttpClient snapshotClient = new() { Timeout = TimeSpan.FromMinutes(5) };
+
+        private void UploadSnapshot(string url)
+        {
+            if (!IsKeptRoom || !sessionClient.IsConnected) return;
+            if (!IsReadyForSnapshot())
+            {
+                snapshotUploadPending = true;
+                return;
+            }
+            if (BuildOnlineScenes() is not var (onlineScenes, _)) return;
+
+            var syncId = Guid.NewGuid();
+            var begin = new SyncScenesBeginEvent(syncId, false, lastAppliedSeq) { DateTime = DateTime.UtcNow, ExecutorId = LocalUserId };
+            _ = Task.Run(async () =>
+            {
+                try
+                {
+                    using var body = new MemoryStream();
+                    using (var writer = new StreamWriter(body, new System.Text.UTF8Encoding(false), leaveOpen: true))
+                    {
+                        writer.WriteLine(JsonSerializer.Serialize<EditEvent>(begin));
+                        foreach (var chunk in SyncScenesTransfer.Split(syncId, onlineScenes, false))
+                            writer.WriteLine(JsonSerializer.Serialize<EditEvent>(chunk with { DateTime = begin.DateTime, ExecutorId = LocalUserId }));
+                    }
+                    body.Position = 0;
+
+                    using var response = await snapshotClient.PutAsync(url, new StreamContent(body));
+                    if (!response.IsSuccessStatusCode) return;
+                    using var result = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+                    if (!result.RootElement.TryGetProperty("ok", out var ok) || ok.ValueKind != JsonValueKind.True) return;
+
+                    await sessionClient.SendAsync("server", new { type = "system:snapshot_stored" });
+                }
+                catch (Exception ex)
+                {
+                    PluginLog.Error("could not upload the room snapshot", ex);
+                }
+            });
+        }
+
+        private bool snapshotDownloading;
+
+        private async Task DownloadSnapshotAsync(string url)
+        {
+            snapshotDownloading = true;
+            try
+            {
+                using var response = await snapshotClient.GetAsync(url, HttpCompletionOption.ResponseHeadersRead);
+                response.EnsureSuccessStatusCode();
+                using var reader = new StreamReader(await response.Content.ReadAsStreamAsync());
+                while (await reader.ReadLineAsync() is { } line)
+                {
+                    if (line.Length > 0) sessionClient.InjectServerMessage(line);
+                }
+            }
+            catch (Exception ex)
+            {
+                PluginLog.Error("could not download the room snapshot", ex);
+            }
+            finally
+            {
+                snapshotDownloading = false;
+            }
         }
 
         private void AskWhatToKeepAfterHostLeft(string reason)

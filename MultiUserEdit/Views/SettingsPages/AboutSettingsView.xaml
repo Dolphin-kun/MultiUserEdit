@@ -54,16 +54,7 @@
                         </StackPanel.Style>
 
                         <TextBlock Text="{x:Static loc:Texts.NewVersionAvailable}" FontSize="11" Foreground="#FF9800" Margin="0,0,0,6" TextWrapping="Wrap" />
-                        <Button Command="{Binding OpenUpdateUrlCommand}" Cursor="Hand" Padding="10,4" HorizontalAlignment="Left">
-                            <StackPanel Orientation="Horizontal">
-                                <Path Data="{DynamicResource {x:Static icons:GeometryKeys.OpenInNew}}"
-                                      Fill="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}"
-                                      Width="24" Height="24" Stretch="None" Margin="0,0,8,0">
-                                    <Path.LayoutTransform><ScaleTransform ScaleX="0.6667" ScaleY="0.6667" /></Path.LayoutTransform>
-                                </Path>
-                                <TextBlock Text="{x:Static loc:Texts.OpenDownloadPage}" FontSize="11" />
-                            </StackPanel>
-                        </Button>
+                        <Button Content="{x:Static loc:Texts.OpenUpdatePage}" Command="{Binding OpenUpdateUrlCommand}" Cursor="Hand" Padding="10,4" FontSize="11" HorizontalAlignment="Left" />
                     </StackPanel>
                 </StackPanel>
             </GroupBox>

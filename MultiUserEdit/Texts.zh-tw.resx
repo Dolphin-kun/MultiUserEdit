@@ -107,7 +107,7 @@
 <data name="SyncDataAction" xml:space="preserve"><value>同步資料</value></data>
 <data name="NewVersionPublishedFormat" xml:space="preserve"><value>新版本 {0} 已發布</value></data>
 <data name="LatestOnlyPleaseUpdate" xml:space="preserve"><value>協同編輯只能在最新版本的外掛之間使用。請更新。</value></data>
-<data name="OpenUpdatePage" xml:space="preserve"><value>開啟更新頁面</value></data>
+<data name="OpenUpdatePage" xml:space="preserve"><value>開啟外掛入口</value></data>
 <data name="Room" xml:space="preserve"><value>房間</value></data>
 <data name="NormalRoomLabel" xml:space="preserve"><value>一般房間</value></data>
 <data name="NormalRoomTip" xml:space="preserve"><value>可使用到房主關閉為止的房間，最多可加入 100 人</value></data>
@@ -214,7 +214,6 @@
 <data name="CurrentVersion" xml:space="preserve"><value>目前版本：</value></data>
 <data name="LatestVersion" xml:space="preserve"><value>最新版本：</value></data>
 <data name="NewVersionAvailable" xml:space="preserve"><value>新版本已發布。</value></data>
-<data name="OpenDownloadPage" xml:space="preserve"><value>開啟下載頁面</value></data>
 <data name="WebVersion" xml:space="preserve"><value>網頁版</value></data>
 <data name="CopyrightTitle" xml:space="preserve"><value>關於著作權及使用條款</value></data>
 <data name="CopyrightNotice" xml:space="preserve"><value>傳送・共享的素材（圖片・影片・音訊等）的著作權及使用條款由傳送者負責。傳送禁止二次散布的付費素材等時請務必注意。</value></data>
@@ -322,7 +321,7 @@
 協同編輯只能在最新版本的外掛之間使用，更新前下次將無法連線。</value></data>
 <data name="OpenUpdatePageQuestion" xml:space="preserve"><value>{0}
 
-要開啟更新頁面嗎？</value></data>
+要開啟外掛入口嗎？</value></data>
 <data name="UpdateRequiredTitle" xml:space="preserve"><value>需要更新外掛</value></data>
 <data name="RelayConnectFailed" xml:space="preserve"><value>無法連線到中繼伺服器。
 

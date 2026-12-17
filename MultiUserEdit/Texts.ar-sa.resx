@@ -107,7 +107,7 @@
 <data name="SyncDataAction" xml:space="preserve"><value>مزامنة البيانات</value></data>
 <data name="NewVersionPublishedFormat" xml:space="preserve"><value>الإصدار {0} متاح</value></data>
 <data name="LatestOnlyPleaseUpdate" xml:space="preserve"><value>يعمل التحرير التعاوني فقط بين أحدث إصدارات الإضافة. يُرجى التحديث.</value></data>
-<data name="OpenUpdatePage" xml:space="preserve"><value>فتح صفحة التحديث</value></data>
+<data name="OpenUpdatePage" xml:space="preserve"><value>فتح بوابة الإضافات</value></data>
 <data name="Room" xml:space="preserve"><value>الغرفة</value></data>
 <data name="NormalRoomLabel" xml:space="preserve"><value>غرفة عادية</value></data>
 <data name="NormalRoomTip" xml:space="preserve"><value>غرفة تبقى حتى يغلقها المضيف ويمكن أن ينضم إليها حتى 100 شخص</value></data>
@@ -214,7 +214,6 @@
 <data name="CurrentVersion" xml:space="preserve"><value>الإصدار الحالي:</value></data>
 <data name="LatestVersion" xml:space="preserve"><value>أحدث إصدار:</value></data>
 <data name="NewVersionAvailable" xml:space="preserve"><value>يتوفر إصدار جديد.</value></data>
-<data name="OpenDownloadPage" xml:space="preserve"><value>فتح صفحة التنزيل</value></data>
 <data name="WebVersion" xml:space="preserve"><value>إصدار الويب</value></data>
 <data name="CopyrightTitle" xml:space="preserve"><value>حقوق النشر وشروط الاستخدام</value></data>
 <data name="CopyrightNotice" xml:space="preserve"><value>يتحمّل المُرسِل مسؤولية حقوق النشر وشروط استخدام المواد (الصور والفيديو والصوت وغيرها) التي تُنقل أو تُشارك. احرص عند إرسال المواد المدفوعة أو غيرها مما يُمنع إعادة توزيعه.</value></data>
@@ -322,7 +321,7 @@
 يعمل التحرير التعاوني فقط بين أحدث الإصدارات، لذا لن تتمكن من الاتصال في المرة القادمة حتى تقوم بالتحديث.</value></data>
 <data name="OpenUpdatePageQuestion" xml:space="preserve"><value>{0}
 
-هل تريد فتح صفحة التحديث؟</value></data>
+هل تريد فتح بوابة الإضافات؟</value></data>
 <data name="UpdateRequiredTitle" xml:space="preserve"><value>يلزم تحديث الإضافة</value></data>
 <data name="RelayConnectFailed" xml:space="preserve"><value>تعذّر الاتصال بخادم الترحيل.
 

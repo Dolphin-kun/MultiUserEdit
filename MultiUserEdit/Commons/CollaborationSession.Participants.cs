@@ -8,11 +8,12 @@ namespace MultiUserEdit.Commons
 {
     public partial class CollaborationSession
     {
-        private void UpdateParticipantActivity(Guid executorId)
+        private void UpdateParticipantActivity(Guid executorId, bool active)
         {
             if (executorId == Guid.Empty || executorId == LocalUserId || executorId == SessionClient.ServerUserId) return;
 
             NotePeerAlive(executorId);
+            if (!active) return;
 
             var p = EnsureParticipant(executorId);
             p.Status = UserStatus.Active;
@@ -75,10 +76,10 @@ namespace MultiUserEdit.Commons
                     Role = role,
                     HasFileChannel = evt.HasFileChannel,
                     IsWeb = evt.IsWeb,
-                    LastActivity = DateTime.Now,
+                    LastActivity = DateTime.Now - TimeSpan.FromSeconds(evt.IdleSeconds),
                     JoinedAt = DateTime.Now,
                     ThemeColor = ParticipantColorGenerator.Generate(evt.UserId),
-                    Status = UserStatus.Active
+                    Status = StatusAfterIdle(evt.IdleSeconds)
                 };
                 AddParticipantSorted(p);
             }
@@ -88,8 +89,8 @@ namespace MultiUserEdit.Commons
                 p.Description = ProfileText.NormalizeDescription(evt.Description);
                 p.Role = role;
                 p.HasFileChannel = evt.HasFileChannel;
-                p.LastActivity = DateTime.Now;
-                p.Status = UserStatus.Active;
+                p.LastActivity = DateTime.Now - TimeSpan.FromSeconds(evt.IdleSeconds);
+                p.Status = StatusAfterIdle(evt.IdleSeconds);
                 if (evt.ProfileId != Guid.Empty) p.ProfileId = evt.ProfileId;
                 MoveHostToTopIfNeeded(p);
             }
@@ -129,12 +130,18 @@ namespace MultiUserEdit.Commons
                     DateTime = DateTime.UtcNow,
                     ExecutorId = LocalUserId,
                     CanDirect = CanDirectNow,
-                    CanCatchUp = true
+                    CanCatchUp = true,
+                    IdleSeconds = LocalIdleSeconds
                 };
                 _ = sessionClient.SendAsync(null, replyEvt);
                 SendCurrentCursor(evt.UserId);
             }
         }
+
+        private int LocalIdleSeconds => (int)Math.Max(0, (DateTime.Now - sessionClient.LastActiveAt).TotalSeconds);
+
+        private static UserStatus StatusAfterIdle(int idleSeconds) =>
+            TimeSpan.FromSeconds(idleSeconds) > AwayThreshold ? UserStatus.Away : UserStatus.Active;
 
         private void SendCurrentCursor(Guid? target)
         {
@@ -143,7 +150,8 @@ namespace MultiUserEdit.Commons
             var cursor = new CursorMovedEvent(timeline.CurrentFrame, Scenes?.Timelines.IndexOf(timeline) ?? 0, getIsPlayingFunc?.Invoke() ?? false)
             {
                 DateTime = DateTime.UtcNow,
-                ExecutorId = LocalUserId
+                ExecutorId = LocalUserId,
+                IsAutomatic = true
             };
             _ = sessionClient.SendAsync(target?.ToString(), cursor);
         }

@@ -107,7 +107,7 @@
 <data name="SyncDataAction" xml:space="preserve"><value>데이터 동기화</value></data>
 <data name="NewVersionPublishedFormat" xml:space="preserve"><value>새 버전 {0}이(가) 공개되었습니다</value></data>
 <data name="LatestOnlyPleaseUpdate" xml:space="preserve"><value>공동 편집은 최신 플러그인끼리만 사용할 수 있습니다. 업데이트해 주세요.</value></data>
-<data name="OpenUpdatePage" xml:space="preserve"><value>업데이트 페이지 열기</value></data>
+<data name="OpenUpdatePage" xml:space="preserve"><value>플러그인 포털 열기</value></data>
 <data name="Room" xml:space="preserve"><value>방</value></data>
 <data name="NormalRoomLabel" xml:space="preserve"><value>일반 방</value></data>
 <data name="NormalRoomTip" xml:space="preserve"><value>호스트가 닫을 때까지 쓸 수 있는 방으로, 최대 100명까지 참가할 수 있습니다</value></data>
@@ -214,7 +214,6 @@
 <data name="CurrentVersion" xml:space="preserve"><value>현재 버전:</value></data>
 <data name="LatestVersion" xml:space="preserve"><value>최신 버전:</value></data>
 <data name="NewVersionAvailable" xml:space="preserve"><value>새 버전이 공개되었습니다.</value></data>
-<data name="OpenDownloadPage" xml:space="preserve"><value>다운로드 페이지 열기</value></data>
 <data name="WebVersion" xml:space="preserve"><value>웹 버전</value></data>
 <data name="CopyrightTitle" xml:space="preserve"><value>저작권 및 이용 약관</value></data>
 <data name="CopyrightNotice" xml:space="preserve"><value>전송・공유되는 소재(이미지・동영상・음성 등)의 저작권 및 이용 약관은 보낸 사람의 책임입니다. 재배포가 금지된 유료 소재 등을 보낼 때는 충분히 주의하세요.</value></data>
@@ -322,7 +321,7 @@ IP 주소는 전달되지 않지만 큰 파일은 시간이 더 걸립니다. 1G
 공동 편집은 최신 플러그인끼리만 사용할 수 있으므로, 업데이트하기 전까지 다음부터 연결할 수 없습니다.</value></data>
 <data name="OpenUpdatePageQuestion" xml:space="preserve"><value>{0}
 
-업데이트 페이지를 여시겠습니까?</value></data>
+플러그인 포털을 여시겠습니까?</value></data>
 <data name="UpdateRequiredTitle" xml:space="preserve"><value>플러그인 업데이트가 필요합니다</value></data>
 <data name="RelayConnectFailed" xml:space="preserve"><value>중계 서버에 연결하지 못했습니다.
 

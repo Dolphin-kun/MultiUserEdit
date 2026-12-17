@@ -8,6 +8,7 @@ namespace MultiUserEdit.Networking
         Task DisconnectAsync();
         Task SendAsync(string? targetId, object data);
         Task SendToManyAsync(IReadOnlyList<string> targetIds, object data);
+        void InjectServerMessage(string json);
 
         event EventHandler<EditEvent> EventReceived;
         event Action Disconnected;

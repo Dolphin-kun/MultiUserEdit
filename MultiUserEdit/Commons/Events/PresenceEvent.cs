@@ -6,5 +6,6 @@ namespace MultiUserEdit.Commons.Events
     {
         public bool CanDirect { get; init; }
         public bool CanCatchUp { get; init; }
+        public int IdleSeconds { get; init; }
     }
 }
