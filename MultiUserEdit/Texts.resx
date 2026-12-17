@@ -107,7 +107,7 @@
 <data name="SyncDataAction" xml:space="preserve"><value>データを同期する</value></data>
 <data name="NewVersionPublishedFormat" xml:space="preserve"><value>新しいバージョン {0} が公開されています</value></data>
 <data name="LatestOnlyPleaseUpdate" xml:space="preserve"><value>共同編集は最新のプラグイン同士でのみ利用できます。更新してください。</value></data>
-<data name="OpenUpdatePage" xml:space="preserve"><value>更新ページを開く</value></data>
+<data name="OpenUpdatePage" xml:space="preserve"><value>プラグインポータルを開く</value></data>
 <data name="Room" xml:space="preserve"><value>部屋</value></data>
 <data name="NormalRoomLabel" xml:space="preserve"><value>通常の部屋</value></data>
 <data name="NormalRoomTip" xml:space="preserve"><value>ホストが閉じるまで使える部屋で、最大100人まで参加できます</value></data>
@@ -214,7 +214,6 @@
 <data name="CurrentVersion" xml:space="preserve"><value>現在のバージョン:</value></data>
 <data name="LatestVersion" xml:space="preserve"><value>最新のバージョン:</value></data>
 <data name="NewVersionAvailable" xml:space="preserve"><value>新しいバージョンが公開されています。</value></data>
-<data name="OpenDownloadPage" xml:space="preserve"><value>ダウンロードページを開く</value></data>
 <data name="WebVersion" xml:space="preserve"><value>Web版</value></data>
 <data name="CopyrightTitle" xml:space="preserve"><value>著作権および利用規約について</value></data>
 <data name="CopyrightNotice" xml:space="preserve"><value>転送・共有される素材（画像・動画・音声等）の著作権および利用規約は送信者の責任となります。二次配布が禁止されている有料素材などの送信には十分ご注意ください。</value></data>
@@ -322,7 +321,7 @@ IPアドレスは相手に伝わりませんが、大きいファイルは時間
 共同編集は最新のプラグイン同士でのみ利用できるため、更新するまで次回から接続できません。</value></data>
 <data name="OpenUpdatePageQuestion" xml:space="preserve"><value>{0}
 
-更新ページを開きますか？</value></data>
+プラグインポータルを開きますか？</value></data>
 <data name="UpdateRequiredTitle" xml:space="preserve"><value>プラグインの更新が必要です</value></data>
 <data name="RelayConnectFailed" xml:space="preserve"><value>中継サーバーに接続できませんでした。
 

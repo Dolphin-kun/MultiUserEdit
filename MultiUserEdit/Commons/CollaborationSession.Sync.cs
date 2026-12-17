@@ -331,7 +331,22 @@ namespace MultiUserEdit.Commons
 
         private void SendSyncScenes(string? targetId, bool isManual, long baseSeq = 0, bool transferFiles = true, IReadOnlyDictionary<Guid, string>? knownDigests = null)
         {
-            if (Scenes == null) return;
+            if (BuildOnlineScenes(knownDigests) is not var (onlineScenes, filesToTransfer)) return;
+
+            var syncId = Guid.NewGuid();
+
+            _ = sessionClient.SendAsync(targetId, new SyncScenesBeginEvent(syncId, isManual, baseSeq)
+            {
+                DateTime = DateTime.UtcNow,
+                ExecutorId = LocalUserId
+            });
+
+            _ = SendSyncThenFilesAsync(targetId, syncId, onlineScenes, isManual, transferFiles ? filesToTransfer : []);
+        }
+
+        private (OnlineScenes Scenes, List<(SharedFile File, string? CharacterName)> Files)? BuildOnlineScenes(IReadOnlyDictionary<Guid, string>? knownDigests = null)
+        {
+            if (Scenes == null) return null;
 
             var onlineScenes = new OnlineScenes();
             var filesToTransfer = new List<(SharedFile File, string? CharacterName)>();
@@ -379,15 +394,7 @@ namespace MultiUserEdit.Commons
                 onlineScenes.Timelines.Add(onlineTimeline);
             }
 
-            var syncId = Guid.NewGuid();
-
-            _ = sessionClient.SendAsync(targetId, new SyncScenesBeginEvent(syncId, isManual, baseSeq)
-            {
-                DateTime = DateTime.UtcNow,
-                ExecutorId = LocalUserId
-            });
-
-            _ = SendSyncThenFilesAsync(targetId, syncId, onlineScenes, isManual, transferFiles ? filesToTransfer : []);
+            return (onlineScenes, filesToTransfer);
         }
 
         private async Task SendSyncThenFilesAsync(string? targetId, Guid syncId, OnlineScenes onlineScenes, bool isManual, List<(SharedFile File, string? CharacterName)> filesToTransfer)

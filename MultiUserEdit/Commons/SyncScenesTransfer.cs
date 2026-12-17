@@ -1,6 +1,8 @@
 ﻿using MultiUserEdit.Commons.Events;
 using MultiUserEdit.Commons.Models;
 using System.Collections.Concurrent;
+using System.IO;
+using System.IO.Compression;
 using System.Text.Json;
 
 namespace MultiUserEdit.Commons
@@ -31,7 +33,7 @@ namespace MultiUserEdit.Commons
 
         public static IReadOnlyList<SyncScenesChunkEvent> Split(Guid syncId, OnlineScenes scenes, bool isManual)
         {
-            var payload = JsonSerializer.SerializeToUtf8Bytes(scenes);
+            var payload = Compress(JsonSerializer.SerializeToUtf8Bytes(scenes));
             var totalChunks = Math.Max(1, (int)Math.Ceiling((double)payload.Length / ChunkSize));
 
             var chunks = new List<SyncScenesChunkEvent>(totalChunks);
@@ -47,9 +49,31 @@ namespace MultiUserEdit.Commons
             return chunks;
         }
 
+        private static byte[] Compress(byte[] payload)
+        {
+            using var output = new MemoryStream();
+            using (var gzip = new GZipStream(output, CompressionLevel.Optimal)) gzip.Write(payload);
+            return output.ToArray();
+        }
+
+        private static byte[] Decompress(byte[] payload)
+        {
+            if (payload.Length < 2 || payload[0] != 0x1f || payload[1] != 0x8b) return payload;
+            using var input = new GZipStream(new MemoryStream(payload), CompressionMode.Decompress);
+            using var output = new MemoryStream();
+            input.CopyTo(output);
+            return output.ToArray();
+        }
+
         public static bool IsProjectEdit(EditEvent editEvent) => editEvent
             is ItemAddedEvent or ItemRemovedEvent or ItemMovedEvent or ItemUpdatedEvent
             or SceneAddedEvent or SceneRemovedEvent or SceneRenamedEvent or VideoInfoUpdatedEvent;
+
+        public static bool IsUserActivity(EditEvent editEvent) => editEvent switch
+        {
+            CursorMovedEvent { IsAutomatic: true } or ItemUpdatedEvent { IsAutomatic: true } => false,
+            _ => IsProjectEdit(editEvent) || editEvent is CursorMovedEvent or ItemLockedEvent or ItemUnlockedEvent
+        };
 
         public void BeginHolding(Guid syncId)
         {
@@ -186,7 +210,7 @@ namespace MultiUserEdit.Commons
                     offset += chunk.Length;
                 }
 
-                return JsonSerializer.Deserialize<OnlineScenes>(payload);
+                return JsonSerializer.Deserialize<OnlineScenes>(Decompress(payload));
             }
             catch (Exception ex)
             {

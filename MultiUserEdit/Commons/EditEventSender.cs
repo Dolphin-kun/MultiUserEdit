@@ -301,7 +301,7 @@ namespace MultiUserEdit.Commons
 
         public Func<IItem, bool>? IsItemAlive { get; set; }
 
-        public async Task SendItemUpdatedAsync(IItem item, int timelineIndex)
+        public async Task SendItemUpdatedAsync(IItem item, int timelineIndex, bool isAutomatic = false)
         {
             if (Suppressed) return;
 
@@ -329,7 +329,8 @@ namespace MultiUserEdit.Commons
                 var evt = new ItemUpdatedEvent(itemId, timelineIndex, payload, mediaFileNames)
                 {
                     DateTime = DateTime.UtcNow,
-                    ExecutorId = LocalUserId
+                    ExecutorId = LocalUserId,
+                    IsAutomatic = isAutomatic
                 };
                 await sessionClient.SendAsync(null, evt);
 

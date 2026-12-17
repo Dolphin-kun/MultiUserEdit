@@ -107,7 +107,7 @@
 <data name="SyncDataAction" xml:space="preserve"><value>同步数据</value></data>
 <data name="NewVersionPublishedFormat" xml:space="preserve"><value>新版本 {0} 已发布</value></data>
 <data name="LatestOnlyPleaseUpdate" xml:space="preserve"><value>协同编辑只能在最新版本的插件之间使用。请更新。</value></data>
-<data name="OpenUpdatePage" xml:space="preserve"><value>打开更新页面</value></data>
+<data name="OpenUpdatePage" xml:space="preserve"><value>打开插件门户</value></data>
 <data name="Room" xml:space="preserve"><value>房间</value></data>
 <data name="NormalRoomLabel" xml:space="preserve"><value>普通房间</value></data>
 <data name="NormalRoomTip" xml:space="preserve"><value>可使用到房主关闭为止的房间，最多可加入 100 人</value></data>
@@ -214,7 +214,6 @@
 <data name="CurrentVersion" xml:space="preserve"><value>当前版本：</value></data>
 <data name="LatestVersion" xml:space="preserve"><value>最新版本：</value></data>
 <data name="NewVersionAvailable" xml:space="preserve"><value>新版本已发布。</value></data>
-<data name="OpenDownloadPage" xml:space="preserve"><value>打开下载页面</value></data>
 <data name="WebVersion" xml:space="preserve"><value>网页版</value></data>
 <data name="CopyrightTitle" xml:space="preserve"><value>关于著作权及使用条款</value></data>
 <data name="CopyrightNotice" xml:space="preserve"><value>传送・共享的素材（图片・视频・音频等）的著作权及使用条款由发送者负责。发送禁止二次分发的付费素材等时请务必注意。</value></data>
@@ -322,7 +321,7 @@
 协同编辑只能在最新版本的插件之间使用，更新前下次将无法连接。</value></data>
 <data name="OpenUpdatePageQuestion" xml:space="preserve"><value>{0}
 
-要打开更新页面吗？</value></data>
+要打开插件门户吗？</value></data>
 <data name="UpdateRequiredTitle" xml:space="preserve"><value>需要更新插件</value></data>
 <data name="RelayConnectFailed" xml:space="preserve"><value>无法连接到中继服务器。
 

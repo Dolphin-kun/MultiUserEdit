@@ -411,7 +411,8 @@ namespace MultiUserEdit.Commons
                 DateTime = DateTime.UtcNow,
                 ExecutorId = LocalUserId,
                 CanDirect = CanDirectNow,
-                CanCatchUp = true
+                CanCatchUp = true,
+                IdleSeconds = LocalIdleSeconds
             };
             _ = sessionClient.SendAsync(null, presenceEvt);
         }
@@ -854,7 +855,7 @@ namespace MultiUserEdit.Commons
             {
                 if (p.UserId == LocalUserId)
                 {
-                    p.LastActivity = sessionClient.LastSentAt;
+                    p.LastActivity = sessionClient.LastActiveAt;
                     p.Status = now - p.LastActivity > AwayThreshold ? UserStatus.Away : UserStatus.Active;
                     continue;
                 }
@@ -1568,7 +1569,7 @@ namespace MultiUserEdit.Commons
                 else if (editEvent is FileTransferCancelEvent cancel) fileTransferManager.NoteCancelledByPeer(cancel.TransferId, cancel.CancelledBy);
 
                 var executorId = editEvent.ExecutorId;
-                dispatcher.InvokeAsync(() => UpdateParticipantActivity(executorId));
+                dispatcher.InvokeAsync(() => UpdateParticipantActivity(executorId, false));
                 return;
             }
 
@@ -1697,7 +1698,7 @@ namespace MultiUserEdit.Commons
             var isReplay = editEvent is ReplayedEvent;
             if (editEvent is ReplayedEvent replayed) editEvent = replayed.Inner;
 
-            if (!isReplay) UpdateParticipantActivity(editEvent.ExecutorId);
+            if (!isReplay) UpdateParticipantActivity(editEvent.ExecutorId, SyncScenesTransfer.IsUserActivity(editEvent));
 
             if (!IsAllowedFrom(editEvent))
             {

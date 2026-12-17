@@ -107,7 +107,7 @@
 <data name="SyncDataAction" xml:space="preserve"><value>Sincronizar datos</value></data>
 <data name="NewVersionPublishedFormat" xml:space="preserve"><value>La versión {0} está disponible</value></data>
 <data name="LatestOnlyPleaseUpdate" xml:space="preserve"><value>La edición colaborativa solo funciona entre las versiones más recientes del complemento. Actualízalo.</value></data>
-<data name="OpenUpdatePage" xml:space="preserve"><value>Abrir página de actualización</value></data>
+<data name="OpenUpdatePage" xml:space="preserve"><value>Abrir el portal de complementos</value></data>
 <data name="Room" xml:space="preserve"><value>Sala</value></data>
 <data name="NormalRoomLabel" xml:space="preserve"><value>Sala normal</value></data>
 <data name="NormalRoomTip" xml:space="preserve"><value>Una sala que dura hasta que el anfitrión la cierra, con hasta 100 personas</value></data>
@@ -214,7 +214,6 @@
 <data name="CurrentVersion" xml:space="preserve"><value>Versión actual:</value></data>
 <data name="LatestVersion" xml:space="preserve"><value>Última versión:</value></data>
 <data name="NewVersionAvailable" xml:space="preserve"><value>Hay una versión nueva disponible.</value></data>
-<data name="OpenDownloadPage" xml:space="preserve"><value>Abrir página de descarga</value></data>
 <data name="WebVersion" xml:space="preserve"><value>Versión web</value></data>
 <data name="CopyrightTitle" xml:space="preserve"><value>Derechos de autor y condiciones de uso</value></data>
 <data name="CopyrightNotice" xml:space="preserve"><value>El remitente es responsable de los derechos de autor y las condiciones de uso de los recursos (imágenes, vídeos, audio, etc.) que se transfieren o comparten. Ten cuidado al enviar recursos de pago u otros cuya redistribución esté prohibida.</value></data>
@@ -322,7 +321,7 @@ La edición colaborativa solo funciona entre las versiones más recientes del co
 La edición colaborativa solo funciona entre las versiones más recientes, así que no podrás conectarte la próxima vez hasta que actualices.</value></data>
 <data name="OpenUpdatePageQuestion" xml:space="preserve"><value>{0}
 
-¿Abrir la página de actualización?</value></data>
+¿Abrir el portal de complementos?</value></data>
 <data name="UpdateRequiredTitle" xml:space="preserve"><value>Hay que actualizar el complemento</value></data>
 <data name="RelayConnectFailed" xml:space="preserve"><value>No se pudo conectar al servidor de retransmisión.
 

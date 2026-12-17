@@ -107,7 +107,7 @@
 <data name="SyncDataAction" xml:space="preserve"><value>Sync data</value></data>
 <data name="NewVersionPublishedFormat" xml:space="preserve"><value>Version {0} is available</value></data>
 <data name="LatestOnlyPleaseUpdate" xml:space="preserve"><value>Collaborative editing works only between the latest plugin versions. Please update.</value></data>
-<data name="OpenUpdatePage" xml:space="preserve"><value>Open update page</value></data>
+<data name="OpenUpdatePage" xml:space="preserve"><value>Open Plugin Portal</value></data>
 <data name="Room" xml:space="preserve"><value>Room</value></data>
 <data name="NormalRoomLabel" xml:space="preserve"><value>Regular room</value></data>
 <data name="NormalRoomTip" xml:space="preserve"><value>A room that lasts until the host closes it, for up to 100 people</value></data>
@@ -214,7 +214,6 @@
 <data name="CurrentVersion" xml:space="preserve"><value>Current version:</value></data>
 <data name="LatestVersion" xml:space="preserve"><value>Latest version:</value></data>
 <data name="NewVersionAvailable" xml:space="preserve"><value>A new version is available.</value></data>
-<data name="OpenDownloadPage" xml:space="preserve"><value>Open download page</value></data>
 <data name="WebVersion" xml:space="preserve"><value>Web version</value></data>
 <data name="CopyrightTitle" xml:space="preserve"><value>Copyright and terms of use</value></data>
 <data name="CopyrightNotice" xml:space="preserve"><value>The sender is responsible for the copyright and terms of use of assets (images, videos, audio, etc.) that are transferred or shared. Take care when sending paid assets or others whose redistribution is prohibited.</value></data>
@@ -322,7 +321,7 @@ Collaborative editing works only between the latest plugin versions.</value></da
 Collaborative editing works only between the latest plugin versions, so you will not be able to connect next time until you update.</value></data>
 <data name="OpenUpdatePageQuestion" xml:space="preserve"><value>{0}
 
-Open the update page?</value></data>
+Open the Plugin Portal?</value></data>
 <data name="UpdateRequiredTitle" xml:space="preserve"><value>Plugin update required</value></data>
 <data name="RelayConnectFailed" xml:space="preserve"><value>Could not connect to the relay server.
 

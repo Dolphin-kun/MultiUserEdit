@@ -2,8 +2,10 @@
 using System.Net.Http;
 using System.Reflection;
 using System.Text.Json;
+using System.Windows;
 using System.Windows.Input;
 using YukkuriMovieMaker.Commons;
+using YukkuriMovieMaker.Settings;
 
 namespace MultiUserEdit.Commons
 {
@@ -12,6 +14,8 @@ namespace MultiUserEdit.Commons
         public const string PostId = "1789275383618793";
 
         private const string FallbackUrl = "https://ymm4-info.net/";
+
+        private const string PluginPortalViewModelName = "YukkuriMovieMaker.Plugin.Community.Tool.PluginPortal.PluginPortalViewModel, YukkuriMovieMaker.Plugin.Community";
 
         private static readonly HttpClient httpClient = new() { Timeout = TimeSpan.FromSeconds(10) };
 
@@ -85,6 +89,12 @@ namespace MultiUserEdit.Commons
         {
             try
             {
+                if (Type.GetType(PluginPortalViewModelName) is { } portal)
+                {
+                    CommandRegistry.Execute(Commands.OpenToolWindow, new OpenToolWindowCommandArgs(portal), Application.Current?.MainWindow);
+                    return;
+                }
+
                 Process.Start(new ProcessStartInfo
                 {
                     FileName = string.IsNullOrEmpty(downloadUrl) ? FallbackUrl : downloadUrl,

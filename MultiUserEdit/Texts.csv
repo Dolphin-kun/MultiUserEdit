@@ -47,7 +47,7 @@ SyncData,,データの同期,Sync data,同步数据,同步資料,데이터 동�
 SyncDataAction,,データを同期する,Sync data,同步数据,同步資料,데이터 동기화,Sincronizar datos,مزامنة البيانات,Sinkronkan data,
 NewVersionPublishedFormat,0: version,新しいバージョン {0} が公開されています,Version {0} is available,新版本 {0} 已发布,新版本 {0} 已發布,새 버전 {0}이(가) 공개되었습니다,La versión {0} está disponible,الإصدار {0} متاح,Versi {0} sudah tersedia,
 LatestOnlyPleaseUpdate,,共同編集は最新のプラグイン同士でのみ利用できます。更新してください。,Collaborative editing works only between the latest plugin versions. Please update.,协同编辑只能在最新版本的插件之间使用。请更新。,協同編輯只能在最新版本的外掛之間使用。請更新。,공동 편집은 최신 플러그인끼리만 사용할 수 있습니다. 업데이트해 주세요.,La edición colaborativa solo funciona entre las versiones más recientes del complemento. Actualízalo.,يعمل التحرير التعاوني فقط بين أحدث إصدارات الإضافة. يُرجى التحديث.,Pengeditan bersama hanya dapat digunakan antar plugin versi terbaru. Silakan perbarui.,
-OpenUpdatePage,,更新ページを開く,Open update page,打开更新页面,開啟更新頁面,업데이트 페이지 열기,Abrir página de actualización,فتح صفحة التحديث,Buka halaman pembaruan,
+OpenUpdatePage,,プラグインポータルを開く,Open Plugin Portal,打开插件门户,開啟外掛入口,플러그인 포털 열기,Abrir el portal de complementos,فتح بوابة الإضافات,Buka Portal Plugin,
 Room,,部屋,Room,房间,房間,방,Sala,الغرفة,Ruang,
 NormalRoomLabel,,通常の部屋,Regular room,普通房间,一般房間,일반 방,Sala normal,غرفة عادية,Ruang biasa,
 NormalRoomTip,,ホストが閉じるまで使える部屋で、最大100人まで参加できます,"A room that lasts until the host closes it, for up to 100 people",可使用到房主关闭为止的房间，最多可加入 100 人,可使用到房主關閉為止的房間，最多可加入 100 人,"호스트가 닫을 때까지 쓸 수 있는 방으로, 최대 100명까지 참가할 수 있습니다","Una sala que dura hasta que el anfitrión la cierra, con hasta 100 personas",غرفة تبقى حتى يغلقها المضيف ويمكن أن ينضم إليها حتى 100 شخص,"Ruang yang bisa dipakai sampai host menutupnya, maksimal 100 orang",
@@ -154,7 +154,6 @@ Version,,バージョン,Version,版本,版本,버전,Versión,الإصدار,Ve
 CurrentVersion,,現在のバージョン:,Current version:,当前版本：,目前版本：,현재 버전:,Versión actual:,الإصدار الحالي:,Versi saat ini:,
 LatestVersion,,最新のバージョン:,Latest version:,最新版本：,最新版本：,최신 버전:,Última versión:,أحدث إصدار:,Versi terbaru:,
 NewVersionAvailable,,新しいバージョンが公開されています。,A new version is available.,新版本已发布。,新版本已發布。,새 버전이 공개되었습니다.,Hay una versión nueva disponible.,يتوفر إصدار جديد.,Versi baru sudah tersedia.,
-OpenDownloadPage,,ダウンロードページを開く,Open download page,打开下载页面,開啟下載頁面,다운로드 페이지 열기,Abrir página de descarga,فتح صفحة التنزيل,Buka halaman unduhan,
 WebVersion,,Web版,Web version,网页版,網頁版,웹 버전,Versión web,إصدار الويب,Versi web,
 CopyrightTitle,,著作権および利用規約について,Copyright and terms of use,关于著作权及使用条款,關於著作權及使用條款,저작권 및 이용 약관,Derechos de autor y condiciones de uso,حقوق النشر وشروط الاستخدام,Hak cipta dan ketentuan penggunaan,
 CopyrightNotice,,転送・共有される素材（画像・動画・音声等）の著作権および利用規約は送信者の責任となります。二次配布が禁止されている有料素材などの送信には十分ご注意ください。,"The sender is responsible for the copyright and terms of use of assets (images, videos, audio, etc.) that are transferred or shared. Take care when sending paid assets or others whose redistribution is prohibited.",传送・共享的素材（图片・视频・音频等）的著作权及使用条款由发送者负责。发送禁止二次分发的付费素材等时请务必注意。,傳送・共享的素材（圖片・影片・音訊等）的著作權及使用條款由傳送者負責。傳送禁止二次散布的付費素材等時請務必注意。,전송・공유되는 소재(이미지・동영상・음성 등)의 저작권 및 이용 약관은 보낸 사람의 책임입니다. 재배포가 금지된 유료 소재 등을 보낼 때는 충분히 주의하세요.,"El remitente es responsable de los derechos de autor y las condiciones de uso de los recursos (imágenes, vídeos, audio, etc.) que se transfieren o comparten. Ten cuidado al enviar recursos de pago u otros cuya redistribución esté prohibida.",يتحمّل المُرسِل مسؤولية حقوق النشر وشروط استخدام المواد (الصور والفيديو والصوت وغيرها) التي تُنقل أو تُشارك. احرص عند إرسال المواد المدفوعة أو غيرها مما يُمنع إعادة توزيعه.,"Hak cipta dan ketentuan penggunaan materi (gambar, video, audio, dll.) yang ditransfer atau dibagikan menjadi tanggung jawab pengirim. Berhati-hatilah saat mengirim materi berbayar atau materi lain yang dilarang didistribusikan ulang.",
@@ -381,21 +380,21 @@ La edición colaborativa solo funciona entre las versiones más recientes, así 
 Pengeditan bersama hanya dapat digunakan antar plugin versi terbaru, jadi Anda tidak dapat terhubung lain kali sebelum memperbarui.",
 OpenUpdatePageQuestion,0: reason,"{0}
 
-更新ページを開きますか？","{0}
+プラグインポータルを開きますか？","{0}
 
-Open the update page?","{0}
+Open the Plugin Portal?","{0}
 
-要打开更新页面吗？","{0}
+要打开插件门户吗？","{0}
 
-要開啟更新頁面嗎？","{0}
+要開啟外掛入口嗎？","{0}
 
-업데이트 페이지를 여시겠습니까?","{0}
+플러그인 포털을 여시겠습니까?","{0}
 
-¿Abrir la página de actualización?","{0}
+¿Abrir el portal de complementos?","{0}
 
-هل تريد فتح صفحة التحديث؟","{0}
+هل تريد فتح بوابة الإضافات؟","{0}
 
-Buka halaman pembaruan?",
+Buka Portal Plugin?",
 UpdateRequiredTitle,,プラグインの更新が必要です,Plugin update required,需要更新插件,需要更新外掛,플러그인 업데이트가 필요합니다,Hay que actualizar el complemento,يلزم تحديث الإضافة,Plugin perlu diperbarui,
 RelayConnectFailed,0: cause,"中継サーバーに接続できませんでした。
 

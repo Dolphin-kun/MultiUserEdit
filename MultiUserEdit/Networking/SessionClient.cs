@@ -148,6 +148,7 @@ namespace MultiUserEdit.Networking
                     IsConnected = true;
                     InRoom = true;
                     LastSentAt = DateTime.Now;
+                    LastActiveAt = DateTime.Now;
                     LastReceivedAt = DateTime.Now;
                     if (useRelay) BeginFileChannel(roomId, role, hostKey);
                 }
@@ -194,9 +195,12 @@ namespace MultiUserEdit.Networking
 
         public DateTime LastProjectEditAt { get; private set; } = DateTime.MinValue;
 
+        public DateTime LastActiveAt { get; private set; } = DateTime.Now;
+
         public Task SendAsync(string? targetId, object data)
         {
             LastSentAt = DateTime.Now;
+            if (data is EditEvent activity && SyncScenesTransfer.IsUserActivity(activity)) LastActiveAt = DateTime.Now;
             if (targetId == null && data is EditEvent edit && SyncScenesTransfer.IsProjectEdit(edit))
             {
                 LastProjectEditAt = DateTime.Now;
@@ -206,6 +210,8 @@ namespace MultiUserEdit.Networking
             }
             return networkProvider.SendAsync(targetId, data);
         }
+
+        public void InjectServerMessage(string json) => networkProvider.InjectServerMessage(json);
 
         public Task SendFileDataAsync(string? targetId, object data)
         {

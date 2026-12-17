@@ -107,7 +107,7 @@
 <data name="SyncDataAction" xml:space="preserve"><value>Sinkronkan data</value></data>
 <data name="NewVersionPublishedFormat" xml:space="preserve"><value>Versi {0} sudah tersedia</value></data>
 <data name="LatestOnlyPleaseUpdate" xml:space="preserve"><value>Pengeditan bersama hanya dapat digunakan antar plugin versi terbaru. Silakan perbarui.</value></data>
-<data name="OpenUpdatePage" xml:space="preserve"><value>Buka halaman pembaruan</value></data>
+<data name="OpenUpdatePage" xml:space="preserve"><value>Buka Portal Plugin</value></data>
 <data name="Room" xml:space="preserve"><value>Ruang</value></data>
 <data name="NormalRoomLabel" xml:space="preserve"><value>Ruang biasa</value></data>
 <data name="NormalRoomTip" xml:space="preserve"><value>Ruang yang bisa dipakai sampai host menutupnya, maksimal 100 orang</value></data>
@@ -214,7 +214,6 @@
 <data name="CurrentVersion" xml:space="preserve"><value>Versi saat ini:</value></data>
 <data name="LatestVersion" xml:space="preserve"><value>Versi terbaru:</value></data>
 <data name="NewVersionAvailable" xml:space="preserve"><value>Versi baru sudah tersedia.</value></data>
-<data name="OpenDownloadPage" xml:space="preserve"><value>Buka halaman unduhan</value></data>
 <data name="WebVersion" xml:space="preserve"><value>Versi web</value></data>
 <data name="CopyrightTitle" xml:space="preserve"><value>Hak cipta dan ketentuan penggunaan</value></data>
 <data name="CopyrightNotice" xml:space="preserve"><value>Hak cipta dan ketentuan penggunaan materi (gambar, video, audio, dll.) yang ditransfer atau dibagikan menjadi tanggung jawab pengirim. Berhati-hatilah saat mengirim materi berbayar atau materi lain yang dilarang didistribusikan ulang.</value></data>
@@ -322,7 +321,7 @@ Pengeditan bersama hanya dapat digunakan antar plugin versi terbaru.</value></da
 Pengeditan bersama hanya dapat digunakan antar plugin versi terbaru, jadi Anda tidak dapat terhubung lain kali sebelum memperbarui.</value></data>
 <data name="OpenUpdatePageQuestion" xml:space="preserve"><value>{0}
 
-Buka halaman pembaruan?</value></data>
+Buka Portal Plugin?</value></data>
 <data name="UpdateRequiredTitle" xml:space="preserve"><value>Plugin perlu diperbarui</value></data>
 <data name="RelayConnectFailed" xml:space="preserve"><value>Tidak dapat terhubung ke server relai.
 

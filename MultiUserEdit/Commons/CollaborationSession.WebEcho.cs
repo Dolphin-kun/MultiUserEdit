@@ -63,7 +63,7 @@ namespace MultiUserEdit.Commons
             if (item == null || item is UnloadableItem) return;
 
             eventSender.SetBaseline(itemId, expected);
-            _ = eventSender.SendItemUpdatedAsync(item, timelineIndex);
+            _ = eventSender.SendItemUpdatedAsync(item, timelineIndex, isAutomatic: true);
         }
     }
 }
