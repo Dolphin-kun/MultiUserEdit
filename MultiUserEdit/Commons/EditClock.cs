@@ -19,6 +19,8 @@ namespace MultiUserEdit.Commons
         private readonly ConcurrentDictionary<Guid, Mark> items = new();
         private long last;
 
+        public Lock Gate { get; } = new();
+
         public static long ToStamp(DateTime at) => new DateTimeOffset(at.ToUniversalTime()).ToUnixTimeMilliseconds();
 
         public long Next()

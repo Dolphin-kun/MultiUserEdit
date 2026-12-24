@@ -4,6 +4,7 @@
              xmlns:ymm="clr-namespace:YukkuriMovieMaker.Controls;assembly=YukkuriMovieMaker.Controls"
         xmlns:loc="clr-namespace:MultiUserEdit"
         xmlns:icons="clr-namespace:YukkuriMovieMaker.Resources.Icons;assembly=YukkuriMovieMaker.Plugin"
+        xmlns:controls="clr-namespace:MultiUserEdit.Views.Controls"
         Title="{x:Static loc:Texts.UserInfo}" Height="440" Width="380"
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
         ShowInTaskbar="False">
@@ -13,212 +14,218 @@
     </Window.Style>
 
     <Window.Resources>
-        <Style x:Key="EqualWidthTabItemStyle" TargetType="TabItem" BasedOn="{StaticResource {x:Type TabItem}}">
-            <Setter Property="MinWidth" Value="92" />
-            <Setter Property="Padding" Value="10,4" />
-            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-            <Setter Property="VerticalContentAlignment" Value="Stretch" />  
-            <Setter Property="Cursor" Value="Hand" />
-        </Style>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="SharedStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <Style x:Key="EqualWidthTabItemStyle" TargetType="TabItem" BasedOn="{StaticResource {x:Type TabItem}}">
+                <Setter Property="MinWidth" Value="92" />
+                <Setter Property="Padding" Value="10,4" />
+                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                <Setter Property="VerticalContentAlignment" Value="Stretch" />  
+                <Setter Property="Cursor" Value="Hand" />
+            </Style>
+        </ResourceDictionary>
     </Window.Resources>
 
-    <Grid>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
-            <RowDefinition Height="Auto" />
-        </Grid.RowDefinitions>
-
-        <StackPanel Grid.Row="0" Margin="14,12,14,10">
-            <StackPanel Orientation="Horizontal">
-                <Ellipse x:Name="ColorSwatch" Width="12" Height="12" VerticalAlignment="Center" Margin="0,0,8,0" />
-                <TextBlock x:Name="UserNameText" FontSize="16" FontWeight="Bold" VerticalAlignment="Center"
-                           TextTrimming="CharacterEllipsis" MaxWidth="230" />
-                <Border x:Name="RoleBadge" Margin="8,0,0,0" Padding="6,1" CornerRadius="3" VerticalAlignment="Center"
-                        BorderThickness="1" BorderBrush="{DynamicResource {x:Static SystemColors.ActiveBorderBrushKey}}">
-                    <TextBlock x:Name="RoleText" FontSize="10" Opacity="0.85" />
-                </Border>
-            </StackPanel>
-
-            <TextBlock x:Name="DescriptionText" FontSize="11" Opacity="0.8" TextWrapping="Wrap"
-                       MaxHeight="32" TextTrimming="CharacterEllipsis" Margin="20,4,0,0" />
-
-            <StackPanel Margin="20,10,0,0">
-                <StackPanel Orientation="Horizontal" Margin="0,0,0,3">
-                    <Ellipse x:Name="StatusDot" Width="7" Height="7" VerticalAlignment="Center" Margin="0,0,5,0" />
-                    <TextBlock x:Name="StatusLabel" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
-                </StackPanel>
+    <controls:DialogLayout>
+        <controls:DialogLayout.Footer>
+            <Button x:Name="SyncFromButton" Click="OnSyncFromClick" Cursor="Hand" HorizontalAlignment="Left" Padding="8,0">
                 <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="{x:Static loc:Texts.EditTime}" Margin="0,0,4,0" FontSize="12" Opacity="0.75" />
-                    <TextBlock x:Name="EditDurationText" FontSize="12" FontWeight="SemiBold" />
+                    <Path Data="{DynamicResource {x:Static icons:GeometryKeys.Refresh}}"
+                          Fill="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}"
+                          Width="24" Height="24" Stretch="None" Margin="0,0,8,0">
+                        <Path.LayoutTransform><ScaleTransform ScaleX="0.6667" ScaleY="0.6667" /></Path.LayoutTransform>
+                    </Path>
+                    <TextBlock Text="{x:Static loc:Texts.SyncFromThisUser}" VerticalAlignment="Center" />
                 </StackPanel>
-                <StackPanel x:Name="TotalDurationPanel" Orientation="Horizontal" Margin="0,3,0,0">
-                    <TextBlock Text="{x:Static loc:Texts.TotalTime}" Margin="0,0,4,0" FontSize="12" Opacity="0.75" />
-                    <TextBlock x:Name="TotalDurationText" FontSize="12" FontWeight="SemiBold" />
-                </StackPanel>
-            </StackPanel>
-        </StackPanel>
-
-        <Separator Grid.Row="1" Margin="0" />
-
-        <Grid Grid.Row="2" Margin="0">
-            <TabControl x:Name="Tabs" BorderThickness="1">
-                <TabItem x:Name="ProfileTab" Header="{x:Static loc:Texts.Profile}" Style="{StaticResource EqualWidthTabItemStyle}"
-                         HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
-                    <StackPanel Margin="10,8,10,8">
-                        <TextBlock Text="{x:Static loc:Texts.DisplayName}" FontSize="11" Opacity="0.75" Margin="0,0,0,3" />
-                        <TextBox x:Name="UserNameBox" Height="26" Padding="6,3" VerticalContentAlignment="Center" MaxLength="32" />
-
-                        <TextBlock Text="{x:Static loc:Texts.SelfIntroduction}" FontSize="11" Opacity="0.75" Margin="0,10,0,3" />
-                        <TextBox x:Name="DescriptionBox" Height="72" Padding="6,4" TextWrapping="Wrap"
-                                 AcceptsReturn="True" VerticalScrollBarVisibility="Auto" />
-                        <TextBlock x:Name="DescriptionHint" FontSize="10" Opacity="0.6" Margin="0,3,0,0" TextWrapping="Wrap" />
-
-                        <TextBlock x:Name="ReadOnlyNote" Text="{x:Static loc:Texts.CannotEditOthersProfile}"
-                                   FontSize="10" Opacity="0.65" Margin="0,8,0,0" TextWrapping="Wrap" />
-                    </StackPanel>
-                </TabItem>
-
-                <TabItem x:Name="PermissionTab" Header="{x:Static loc:Texts.Permission}" Style="{StaticResource EqualWidthTabItemStyle}"
-                         HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
-                    <ScrollViewer VerticalScrollBarVisibility="Auto">
-                        <StackPanel x:Name="PermissionPanel" Margin="10,8,10,8">
-                            <TextBlock Text="{x:Static loc:Texts.PermissionPreset}" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,6" />
-                            <RadioButton x:Name="FullRadio" Content="{x:Static loc:Texts.FullEditDetail}" GroupName="PresetGroup" Checked="OnPresetChecked" Cursor="Hand" Margin="0,2" />
-                            <RadioButton x:Name="StandardRadio" Content="{x:Static loc:Texts.StandardEditDetail}" GroupName="PresetGroup" Checked="OnPresetChecked" Cursor="Hand" Margin="0,2" />
-                            <RadioButton x:Name="ReadOnlyRadio" Content="{x:Static loc:Texts.ReadOnlyDetail}" GroupName="PresetGroup" Checked="OnPresetChecked" Cursor="Hand" Margin="0,2" />
-                            <RadioButton x:Name="LiveMirrorRadio" Content="{x:Static loc:Texts.LiveMirrorDetail}" GroupName="PresetGroup" Checked="OnPresetChecked" Cursor="Hand" Margin="0,2" />
-
-                            <Separator Margin="0,10" />
-
-                            <TextBlock Text="{x:Static loc:Texts.CustomizeRules}" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,6" />
-                            <Grid Margin="0,3">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Text="{x:Static loc:Texts.AllowAddItems}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0" />
-                                <ymm:ToggleSlider x:Name="AddItemsCheck" Grid.Column="1" VerticalAlignment="Center" />
-                            </Grid>
-                            <Grid Margin="0,3">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Text="{x:Static loc:Texts.AllowDeleteItems}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0" />
-                                <ymm:ToggleSlider x:Name="DeleteItemsCheck" Grid.Column="1" VerticalAlignment="Center" />
-                            </Grid>
-                            <Grid Margin="18,2,0,3" IsEnabled="{Binding Value, ElementName=DeleteItemsCheck}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Text="{x:Static loc:Texts.AllowDeleteOthersItems}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0" FontSize="11" />
-                                <ymm:ToggleSlider x:Name="DeleteOthersCheck" Grid.Column="1" VerticalAlignment="Center" />
-                            </Grid>
-                            <Grid Margin="0,3">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Text="{x:Static loc:Texts.AllowMoveItems}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0" />
-                                <ymm:ToggleSlider x:Name="MoveItemsCheck" Grid.Column="1" VerticalAlignment="Center" />
-                            </Grid>
-                            <Grid Margin="0,3">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Text="{x:Static loc:Texts.AllowEditItems}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0" />
-                                <ymm:ToggleSlider x:Name="EditPropsCheck" Grid.Column="1" VerticalAlignment="Center" />
-                            </Grid>
-                            <Grid Margin="0,3">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Text="{x:Static loc:Texts.AllowAddScenes}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0" />
-                                <ymm:ToggleSlider x:Name="AddScenesCheck" Grid.Column="1" VerticalAlignment="Center" />
-                            </Grid>
-                            <Grid Margin="0,3">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Text="{x:Static loc:Texts.AllowDeleteScenes}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0" />
-                                <ymm:ToggleSlider x:Name="DeleteScenesCheck" Grid.Column="1" VerticalAlignment="Center" />
-                            </Grid>
-                            <Grid Margin="0,3">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Text="{x:Static loc:Texts.AllowSendFiles}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0" />
-                                <ymm:ToggleSlider x:Name="ShareFilesCheck" Grid.Column="1" VerticalAlignment="Center" />
-                            </Grid>
-                            <Grid Margin="18,2,0,2" IsEnabled="{Binding Value, ElementName=ShareFilesCheck}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Text="{x:Static loc:Texts.Video}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0" FontSize="11" />
-                                <ymm:ToggleSlider x:Name="ShareVideosCheck" Grid.Column="1" VerticalAlignment="Center" />
-                            </Grid>
-                            <Grid Margin="18,2,0,2" IsEnabled="{Binding Value, ElementName=ShareFilesCheck}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Text="{x:Static loc:Texts.Image}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0" FontSize="11" />
-                                <ymm:ToggleSlider x:Name="ShareImagesCheck" Grid.Column="1" VerticalAlignment="Center" />
-                            </Grid>
-                            <Grid Margin="18,2,0,3" IsEnabled="{Binding Value, ElementName=ShareFilesCheck}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Text="{x:Static loc:Texts.Audio}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0" FontSize="11" />
-                                <ymm:ToggleSlider x:Name="ShareAudioCheck" Grid.Column="1" VerticalAlignment="Center" />
-                            </Grid>
-                            <Grid Margin="0,3">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Text="{x:Static loc:Texts.AutoFollowHost}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0" />
-                                <ymm:ToggleSlider x:Name="SyncSeekCheck" Grid.Column="1" VerticalAlignment="Center" />
-                            </Grid>
-                        </StackPanel>
-                    </ScrollViewer>
-                </TabItem>
-            </TabControl>
-
-            <Button x:Name="KickButton" Click="OnKickClick" Cursor="Hand"
-                    HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,1,2,0"
-                    Padding="6,3" Background="Transparent" BorderThickness="0" ToolTip="{x:Static loc:Texts.Kick}">
-                <Path Data="{DynamicResource {x:Static icons:GeometryKeys.AccountRemove}}" Fill="#FF5252"
-                      Width="24" Height="24" Stretch="None">
-                    <Path.LayoutTransform><ScaleTransform ScaleX="0.6667" ScaleY="0.6667" /></Path.LayoutTransform>
-                </Path>
             </Button>
-        </Grid>
+        </controls:DialogLayout.Footer>
+        <controls:DialogLayout.Buttons>
+            <Button x:Name="ApplyButton" Click="OnApplyClick" />
+        </controls:DialogLayout.Buttons>
 
-        <Button x:Name="SyncFromButton" Grid.Row="3" Click="OnSyncFromClick" Cursor="Hand"
-                HorizontalAlignment="Left" VerticalAlignment="Bottom" Height="26" Padding="8,0" Margin="0">
-            <StackPanel Orientation="Horizontal">
-                <Path Data="{DynamicResource {x:Static icons:GeometryKeys.Refresh}}"
-                      Fill="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}"
-                      Width="24" Height="24" Stretch="None" Margin="0,0,8,0">
-                    <Path.LayoutTransform><ScaleTransform ScaleX="0.6667" ScaleY="0.6667" /></Path.LayoutTransform>
-                </Path>
-                <TextBlock Text="{x:Static loc:Texts.SyncFromThisUser}" VerticalAlignment="Center" />
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <StackPanel Grid.Row="0" Margin="14,12,14,10">
+                <StackPanel Orientation="Horizontal">
+                    <Ellipse x:Name="ColorSwatch" Width="12" Height="12" VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <TextBlock x:Name="UserNameText" FontSize="16" FontWeight="Bold" VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis" MaxWidth="230" />
+                    <Border x:Name="RoleBadge" Margin="8,0,0,0" Padding="6,1" CornerRadius="3" VerticalAlignment="Center"
+                            BorderThickness="1" BorderBrush="{DynamicResource {x:Static SystemColors.ActiveBorderBrushKey}}">
+                        <TextBlock x:Name="RoleText" FontSize="10" Opacity="0.85" />
+                    </Border>
+                </StackPanel>
+
+                <TextBlock x:Name="DescriptionText" FontSize="11" Opacity="0.8" TextWrapping="Wrap"
+                           MaxHeight="32" TextTrimming="CharacterEllipsis" Margin="20,4,0,0" />
+
+                <StackPanel Margin="20,10,0,0">
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,3">
+                        <Ellipse x:Name="StatusDot" Width="7" Height="7" VerticalAlignment="Center" Margin="0,0,5,0" />
+                        <TextBlock x:Name="StatusLabel" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{x:Static loc:Texts.EditTime}" Margin="0,0,4,0" FontSize="12" Opacity="0.75" />
+                        <TextBlock x:Name="EditDurationText" FontSize="12" FontWeight="SemiBold" />
+                    </StackPanel>
+                    <StackPanel x:Name="TotalDurationPanel" Orientation="Horizontal" Margin="0,3,0,0">
+                        <TextBlock Text="{x:Static loc:Texts.TotalTime}" Margin="0,0,4,0" FontSize="12" Opacity="0.75" />
+                        <TextBlock x:Name="TotalDurationText" FontSize="12" FontWeight="SemiBold" />
+                    </StackPanel>
+                </StackPanel>
             </StackPanel>
-        </Button>
 
-        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0">
-            <Button Content="{x:Static loc:Texts.Apply}" Click="OnApplyClick" Cursor="Hand" Width="90" Height="26" Margin="0" />
-            <Button Content="{x:Static loc:Texts.Cancel}" Click="OnCancelClick" Cursor="Hand" Width="90" Height="26" Margin="0" IsCancel="True" />
-        </StackPanel>
-    </Grid>
+            <Separator Grid.Row="1" Margin="0" />
+
+            <Grid Grid.Row="2" Margin="0">
+                <TabControl x:Name="Tabs" BorderThickness="1">
+                    <TabItem x:Name="ProfileTab" Header="{x:Static loc:Texts.Profile}" Style="{StaticResource EqualWidthTabItemStyle}"
+                             HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+                        <StackPanel Margin="10,8,10,8">
+                            <TextBlock Text="{x:Static loc:Texts.DisplayName}" FontSize="11" Opacity="0.75" Margin="0,0,0,3" />
+                            <TextBox x:Name="UserNameBox" Height="26" Padding="6,3" VerticalContentAlignment="Center" MaxLength="32" />
+
+                            <TextBlock Text="{x:Static loc:Texts.SelfIntroduction}" FontSize="11" Opacity="0.75" Margin="0,10,0,3" />
+                            <TextBox x:Name="DescriptionBox" Height="72" Padding="6,4" TextWrapping="Wrap"
+                                     AcceptsReturn="True" VerticalScrollBarVisibility="Auto" />
+                            <TextBlock x:Name="DescriptionHint" FontSize="10" Opacity="0.6" Margin="0,3,0,0" TextWrapping="Wrap" />
+
+                            <TextBlock x:Name="ReadOnlyNote" Text="{x:Static loc:Texts.CannotEditOthersProfile}"
+                                       FontSize="10" Opacity="0.65" Margin="0,8,0,0" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </TabItem>
+
+                    <TabItem x:Name="PermissionTab" Header="{x:Static loc:Texts.Permission}" Style="{StaticResource EqualWidthTabItemStyle}"
+                             HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel x:Name="PermissionPanel" Margin="10,8,10,8">
+                                <TextBlock Text="{x:Static loc:Texts.PermissionPreset}" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,6" />
+                                <RadioButton x:Name="FullRadio" Content="{x:Static loc:Texts.FullEdit}" GroupName="PresetGroup" Checked="OnPresetChecked" Cursor="Hand" Margin="0,2" />
+                                <RadioButton x:Name="StandardRadio" Content="{x:Static loc:Texts.StandardEditLimitScenes}" GroupName="PresetGroup" Checked="OnPresetChecked" Cursor="Hand" Margin="0,2" />
+                                <RadioButton x:Name="ReadOnlyRadio" Content="{x:Static loc:Texts.ReadOnly}" GroupName="PresetGroup" Checked="OnPresetChecked" Cursor="Hand" Margin="0,2" />
+                                <RadioButton x:Name="LiveMirrorRadio" Content="{x:Static loc:Texts.LiveMirrorFollowHost}" GroupName="PresetGroup" Checked="OnPresetChecked" Cursor="Hand" Margin="0,2" />
+
+                                <Separator Margin="0,10" />
+
+                                <TextBlock Text="{x:Static loc:Texts.CustomizeRules}" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,6" />
+                                <Grid Margin="0,3">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{x:Static loc:Texts.AllowAddItems}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0" />
+                                    <ymm:ToggleSlider x:Name="AddItemsCheck" Grid.Column="1" VerticalAlignment="Center" />
+                                </Grid>
+                                <Grid Margin="0,3">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{x:Static loc:Texts.AllowDeleteItems}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0" />
+                                    <ymm:ToggleSlider x:Name="DeleteItemsCheck" Grid.Column="1" VerticalAlignment="Center" />
+                                </Grid>
+                                <Grid Margin="18,2,0,3" IsEnabled="{Binding Value, ElementName=DeleteItemsCheck}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{x:Static loc:Texts.AllowDeleteOthersItems}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0" FontSize="11" />
+                                    <ymm:ToggleSlider x:Name="DeleteOthersCheck" Grid.Column="1" VerticalAlignment="Center" />
+                                </Grid>
+                                <Grid Margin="0,3">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{x:Static loc:Texts.AllowMoveItems}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0" />
+                                    <ymm:ToggleSlider x:Name="MoveItemsCheck" Grid.Column="1" VerticalAlignment="Center" />
+                                </Grid>
+                                <Grid Margin="0,3">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{x:Static loc:Texts.AllowEditItems}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0" />
+                                    <ymm:ToggleSlider x:Name="EditPropsCheck" Grid.Column="1" VerticalAlignment="Center" />
+                                </Grid>
+                                <Grid Margin="0,3">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{x:Static loc:Texts.AllowAddScenes}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0" />
+                                    <ymm:ToggleSlider x:Name="AddScenesCheck" Grid.Column="1" VerticalAlignment="Center" />
+                                </Grid>
+                                <Grid Margin="0,3">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{x:Static loc:Texts.AllowDeleteScenes}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0" />
+                                    <ymm:ToggleSlider x:Name="DeleteScenesCheck" Grid.Column="1" VerticalAlignment="Center" />
+                                </Grid>
+                                <Grid Margin="0,3">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{x:Static loc:Texts.AllowSendFiles}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0" />
+                                    <ymm:ToggleSlider x:Name="ShareFilesCheck" Grid.Column="1" VerticalAlignment="Center" />
+                                </Grid>
+                                <Grid Margin="18,2,0,2" IsEnabled="{Binding Value, ElementName=ShareFilesCheck}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{x:Static loc:Texts.Video}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0" FontSize="11" />
+                                    <ymm:ToggleSlider x:Name="ShareVideosCheck" Grid.Column="1" VerticalAlignment="Center" />
+                                </Grid>
+                                <Grid Margin="18,2,0,2" IsEnabled="{Binding Value, ElementName=ShareFilesCheck}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{x:Static loc:Texts.Image}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0" FontSize="11" />
+                                    <ymm:ToggleSlider x:Name="ShareImagesCheck" Grid.Column="1" VerticalAlignment="Center" />
+                                </Grid>
+                                <Grid Margin="18,2,0,3" IsEnabled="{Binding Value, ElementName=ShareFilesCheck}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{x:Static loc:Texts.Audio}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0" FontSize="11" />
+                                    <ymm:ToggleSlider x:Name="ShareAudioCheck" Grid.Column="1" VerticalAlignment="Center" />
+                                </Grid>
+                                <Grid Margin="0,3">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{x:Static loc:Texts.FollowHostPlayback}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0" />
+                                    <ymm:ToggleSlider x:Name="SyncSeekCheck" Grid.Column="1" VerticalAlignment="Center" />
+                                </Grid>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </TabItem>
+                </TabControl>
+
+                <Button x:Name="KickButton" Click="OnKickClick" Cursor="Hand"
+                        HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,1,2,0"
+                        Padding="6,3" Background="Transparent" BorderThickness="0" ToolTip="{x:Static loc:Texts.Kick}">
+                    <Path Data="{DynamicResource {x:Static icons:GeometryKeys.AccountRemove}}" Fill="#FF5252"
+                          Width="24" Height="24" Stretch="None">
+                        <Path.LayoutTransform><ScaleTransform ScaleX="0.6667" ScaleY="0.6667" /></Path.LayoutTransform>
+                    </Path>
+                </Button>
+            </Grid>
+        </Grid>
+    </controls:DialogLayout>
 </Window>

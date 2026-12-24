@@ -90,6 +90,7 @@ namespace MultiUserEdit.Views
         {
             PermissionTab.Visibility = canManage ? Visibility.Visible : Visibility.Collapsed;
             KickButton.Visibility = canManage ? Visibility.Visible : Visibility.Collapsed;
+            ApplyButton.Content = isSelf || canManage ? Texts.Apply : Texts.Close;
             SyncFromButton.Visibility = isSelf ? Visibility.Collapsed : Visibility.Visible;
 
             if (!canManage) return;
@@ -164,7 +165,7 @@ namespace MultiUserEdit.Views
 
         private void OnKickClick(object sender, RoutedEventArgs e)
         {
-            var result = MessageDialog.Show(
+            var result = MessageBoxHelper.Show(
                 string.Format(Texts.KickConfirmProfile, participant.UserName),
                 Texts.KickUserTitle,
                 MessageBoxButton.OKCancel);
@@ -203,12 +204,6 @@ namespace MultiUserEdit.Views
             }
 
             DialogResult = true;
-            Close();
-        }
-
-        private void OnCancelClick(object sender, RoutedEventArgs e)
-        {
-            DialogResult = false;
             Close();
         }
     }

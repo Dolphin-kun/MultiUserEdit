@@ -22,12 +22,21 @@ namespace MultiUserEdit.Commons
         private int lastAcked = -1;
         private bool slowStart = true;
         private volatile int minWindow = LegacyMinWindow;
+        private TaskCompletionSource nextAck = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public Task NextAck => Volatile.Read(ref nextAck).Task;
 
         public int Window => Math.Clamp((int)Volatile.Read(ref window), minWindow, maxWindow);
 
         public void Sent(int chunkIndex) => sentAt[chunkIndex] = Stopwatch.GetTimestamp();
 
         public void Acked(Guid receiver, int chunkIndex)
+        {
+            Measure(receiver, chunkIndex);
+            Interlocked.Exchange(ref nextAck, new(TaskCreationOptions.RunContinuationsAsynchronously)).TrySetResult();
+        }
+
+        private void Measure(Guid receiver, int chunkIndex)
         {
             if (!sentAt.TryGetValue(chunkIndex, out var sent)) return;
 

@@ -11,17 +11,30 @@ namespace MultiUserEdit.Commons
 {
     public partial class CollaborationSession
     {
+        private readonly Lock reconnectLock = new();
+
+        private bool isReconnecting;
+        public bool IsReconnecting
+        {
+            get => isReconnecting;
+            private set => Set(ref isReconnecting, value);
+        }
+
         private void HandleDisconnected()
         {
-
-            if (!isReconnecting) heardBeforeDrop = sessionClient.LastHeardAt;
-
             eventSender.ClearAllBaselines();
 
-            if (disposed || isReconnecting || string.IsNullOrEmpty(RoomId))
+            if (disposed || string.IsNullOrEmpty(RoomId))
             {
                 ResetNetworkState();
                 return;
+            }
+
+            lock (reconnectLock)
+            {
+                if (IsReconnecting) return;
+                heardBeforeDrop = sessionClient.LastHeardAt;
+                IsReconnecting = true;
             }
 
             _ = ReconnectAsync(RoomId, localUserRole);
@@ -29,41 +42,38 @@ namespace MultiUserEdit.Commons
 
         private async Task ReconnectAsync(string targetRoomId, UserRole role)
         {
-            isReconnecting = true;
-            try
+            var generation = Volatile.Read(ref connectGeneration);
+
+            for (var attempt = 0; attempt < MaxReconnectAttempts; attempt++)
             {
-                for (var attempt = 0; attempt < ReconnectDelays.Length; attempt++)
+                await Task.Delay(ReconnectDelays[Math.Min(attempt, ReconnectDelays.Length - 1)]);
+
+                if (disposed || generation != Volatile.Read(ref connectGeneration)) return;
+
+                try
                 {
-                    await Task.Delay(ReconnectDelays[attempt]);
-
-                    if (disposed || sessionClient.IsConnected || RoomId != targetRoomId) return;
-
-                    try
-                    {
-                        await sessionClient.StartAsync(targetRoomId, role == UserRole.Host, hostKey);
-                    }
-                    catch
-                    {
-                        continue;
-                    }
-
-                    if (!sessionClient.IsConnected) continue;
-
-                    BroadcastLocalPresence();
-                    Application.Current?.Dispatcher.InvokeAsync(() => SendCurrentCursor(null));
-                    CatchUpAfterReconnect(role);
-                    return;
+                    await sessionClient.StartAsync(targetRoomId, role == UserRole.Host, hostKey);
+                }
+                catch
+                {
+                    continue;
                 }
 
-                ErrorNotifier.NotifyOnce(
-                    Texts.ConnectionLostTitle,
-                    Texts.ConnectionLostMessage);
-                ResetNetworkState();
+                lock (reconnectLock)
+                {
+                    if (!sessionClient.IsConnected) continue;
+                    IsReconnecting = false;
+                }
+
+                BroadcastLocalPresence();
+                Application.Current?.Dispatcher.InvokeAsync(() => SendCurrentCursor(null));
+                CatchUpAfterReconnect(role);
+                return;
             }
-            finally
-            {
-                isReconnecting = false;
-            }
+
+            ResetNetworkState();
+            Application.Current?.Dispatcher.InvokeAsync(() =>
+                MessageBoxHelper.Show(Texts.ConnectionLostMessage, Texts.ConnectionLostTitle, MessageBoxButton.OK));
         }
 
         private static readonly TimeSpan CatchUpMargin = TimeSpan.FromSeconds(5);
@@ -75,6 +85,7 @@ namespace MultiUserEdit.Commons
 
         private readonly List<(DateTime At, EditEvent Event)> catchUpBuffer = [];
         private readonly System.Collections.Concurrent.ConcurrentDictionary<Guid, byte> catchUpPeers = new();
+        private readonly System.Collections.Concurrent.ConcurrentDictionary<Guid, byte> brotliPeers = new();
         private bool catchingUp;
         private bool receivedCatchUp;
         private DateTime lastCatchUpArrival;
@@ -166,7 +177,7 @@ namespace MultiUserEdit.Commons
                 sessionClient.Clock.Note(edit!, stamp);
                 var suppress = index < ordered.Count - 1;
                 if (edit!.ExecutorId == LocalUserId) DispatchEvent(edit, suppress);
-                else ApplyEvent(new ReplayedEvent(edit), suppress);
+                else ApplyEvent(new ReplayedEvent(edit, IsFromServer: false), suppress);
             }
         }
 
@@ -304,15 +315,12 @@ namespace MultiUserEdit.Commons
             });
         }
 
-        private static readonly string[] LocallyGeneratedVoiceProperties =
-            ["VoiceCache", "Pronounce", "LipSyncFrames", "LipSyncSourceFileStamp", "VoiceLength"];
-
         private static string WithoutLocallyGeneratedVoice(string json)
         {
             try
             {
                 var root = Newtonsoft.Json.Linq.JObject.Parse(json);
-                foreach (var name in LocallyGeneratedVoiceProperties) root.Remove(name);
+                foreach (var name in VoiceSynthesizer.GeneratedProperties) root.Remove(name);
                 return root.ToString(Formatting.None);
             }
             catch

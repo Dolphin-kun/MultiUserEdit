@@ -20,6 +20,8 @@ namespace MultiUserEdit.Commons.Models
         private DateTime joinedAt = DateTime.Now;
         public DateTime JoinedAt { get => joinedAt; set => Set(ref joinedAt, value); }
 
+        public DateTime TotalCountedUntil { get; set; } = DateTime.Now;
+
         private bool hasFileChannel;
         public bool HasFileChannel { get => hasFileChannel; set => Set(ref hasFileChannel, value); }
 
@@ -41,6 +43,9 @@ namespace MultiUserEdit.Commons.Models
             set => Set(ref status, value, nameof(Status), nameof(StatusBrush), nameof(StatusText));
         }
 
+        private bool isMerging;
+        public bool IsMerging { get => isMerging; set => Set(ref isMerging, value, nameof(IsMerging), nameof(StatusText)); }
+
         private static readonly Brush ActiveBrush = Frozen(Color.FromRgb(76, 175, 80));
         private static readonly Brush AwayBrush = Frozen(Color.FromRgb(255, 152, 0));
         private static readonly Brush OfflineBrush = Frozen(Color.FromRgb(158, 158, 158));
@@ -61,6 +66,7 @@ namespace MultiUserEdit.Commons.Models
 
         public string StatusText => Status switch
         {
+            not UserStatus.Disconnected when IsMerging => Texts.StatusMerging,
             UserStatus.Active => Texts.StatusOnline,
             UserStatus.Away => Texts.StatusAway,
             UserStatus.Disconnected => Texts.StatusDisconnected,

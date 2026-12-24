@@ -29,6 +29,7 @@ namespace MultiUserEdit.Commons
             Register(new CharacterSharedEventHandler());
             Register(new SceneAddedEventHandler());
             Register(new SceneRemovedEventHandler());
+            Register(new SceneMovedEventHandler());
             Register(new SceneRenamedEventHandler());
             Register(new VideoInfoUpdatedEventHandler());
             Register(new ItemStateRequestEventHandler());

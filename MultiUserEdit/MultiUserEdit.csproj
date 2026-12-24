@@ -5,7 +5,7 @@
 		<Nullable>enable</Nullable>
 		<UseWPF>true</UseWPF>
 
-		<Version>2.1.0</Version>
+		<Version>3.0.0</Version>
 		<IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
 
 		<!--Pdb内にソースコードのフルパスを含めない-->
@@ -26,6 +26,10 @@
 		</Reference>
 		<Reference Include="YukkuriMovieMaker.Plugin">
 			<HintPath>$(YMM4RefDirPath)YukkuriMovieMaker.Plugin.dll</HintPath>
+		</Reference>
+		<Reference Include="AvalonDock">
+			<HintPath>$(YMM4RefDirPath)AvalonDock.dll</HintPath>
+			<Private>false</Private>
 		</Reference>
 		<Reference Include="ReactiveProperty">
 			<HintPath>$(YMM4RefDirPath)ReactiveProperty.dll</HintPath>

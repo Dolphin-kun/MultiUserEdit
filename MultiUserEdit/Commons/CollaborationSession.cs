@@ -1,8 +1,8 @@
-using MultiUserEdit.Views;
 using MultiUserEdit.Commons.Events;
 using MultiUserEdit.Commons.Models;
 using MultiUserEdit.Networking;
 using MultiUserEdit.ViewModels;
+using System.Collections.Immutable;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Collections.Concurrent;
@@ -25,6 +25,7 @@ namespace MultiUserEdit.Commons
 
         private readonly AdornerManager adornerManager;
         public AdornerManager AdornerManager => adornerManager;
+        private readonly SceneTabs sceneTabs;
 
         private readonly FileTransferManager fileTransferManager;
         internal FileTransferManager FileTransferManager => fileTransferManager;
@@ -112,6 +113,11 @@ namespace MultiUserEdit.Commons
 
         internal IReadOnlyList<SentFileRecord> GetSentFiles() => fileTransferManager.GetSentFiles();
 
+        internal IReadOnlyList<FileRecipient> GetFileRecipients(string filePath) =>
+            [.. Participants
+                .Where(p => p.UserId != LocalUserId && !p.IsWeb && p.Status != UserStatus.Disconnected)
+                .Select(p => new FileRecipient(p.UserName, p.ThemeColor, fileTransferManager.IsHeldBy(filePath, p.UserId)))];
+
         private Func<int, bool, Task>? previewSeekAction;
         private Func<bool>? getIsPlayingFunc;
         public void SetPreviewSeekAction(Func<int, bool, Task> action, Func<bool>? isPlayingFunc = null)
@@ -155,7 +161,8 @@ namespace MultiUserEdit.Commons
         {
             if (participant.ProfileId == Guid.Empty) return;
 
-            var elapsed = (DateTime.Now - participant.JoinedAt).TotalSeconds;
+            var now = DateTime.Now;
+            var elapsed = (now - participant.TotalCountedUntil).TotalSeconds;
             if (elapsed <= 0) return;
 
             var key = participant.ProfileId.ToString();
@@ -167,7 +174,7 @@ namespace MultiUserEdit.Commons
 
             record.UserName = participant.UserName;
             record.TotalSeconds += elapsed;
-            participant.JoinedAt = DateTime.Now;
+            participant.TotalCountedUntil = now;
         }
 
         public double? GetTotalParticipationSeconds(Participant participant)
@@ -178,7 +185,7 @@ namespace MultiUserEdit.Commons
                 ? record.TotalSeconds
                 : 0;
 
-            return stored + Math.Max(0, (DateTime.Now - participant.JoinedAt).TotalSeconds);
+            return stored + Math.Max(0, (DateTime.Now - participant.TotalCountedUntil).TotalSeconds);
         }
 
         internal ProjectParticipationState CaptureParticipationState()
@@ -203,11 +210,14 @@ namespace MultiUserEdit.Commons
         public ICommand RegisterProtocolCommand { get; }
         public ICommand UnregisterProtocolCommand { get; }
         public ICommand DisconnectCommand { get; }
+        public ICommand LinkProjectCommand { get; }
+        public ICommand OverwriteRoomCommand { get; }
         public ICommand DeleteKeptRoomCommand { get; }
         public ICommand SyncNowCommand { get; }
         public ICommand KickUserCommand { get; }
 
         private bool awaitingInitialSync;
+        private bool isServerSyncConfirmed;
         private Guid? pendingManualSyncSource;
 
         private bool isSyncing;
@@ -264,7 +274,7 @@ namespace MultiUserEdit.Commons
             HasDivergenceWarning = false;
 
             var sourceName = GetParticipantName(sourceUserId);
-            var confirmed = MessageDialog.Show(
+            var confirmed = MessageBoxHelper.Show(
                 SyncFromConfirmMessage(sourceName),
                 Texts.SyncData,
                 MessageBoxButton.OKCancel) == MessageBoxResult.OK;
@@ -280,6 +290,7 @@ namespace MultiUserEdit.Commons
 
             var request = new SyncRequestEvent(sourceUserId, IsManual: true)
             {
+                ReadsBrotli = true,
                 DateTime = DateTime.UtcNow,
                 ExecutorId = LocalUserId
             };
@@ -298,6 +309,14 @@ namespace MultiUserEdit.Commons
 
             if (IsKeptRoom)
             {
+                var confirmed = MessageBoxHelper.Show(
+                    Texts.KeptRoomSyncConfirm,
+                    Texts.SyncData,
+                    MessageBoxButton.OKCancel) == MessageBoxResult.OK;
+
+                if (!confirmed || !IsConnected) return;
+
+                isServerSyncConfirmed = true;
                 RequestServerSync();
                 return;
             }
@@ -310,14 +329,14 @@ namespace MultiUserEdit.Commons
             }
 
             {
-                var confirmed = MessageDialog.Show(
+                var confirmed = MessageBoxHelper.Show(
                     Texts.SyncAllConfirm,
                     Texts.SyncData,
                     MessageBoxButton.OKCancel) == MessageBoxResult.OK;
 
                 if (!confirmed) return;
 
-                SendSyncScenes(null, isManual: true);
+                SendSyncScenes(null, isManual: true, useBrotli: Participants.All(p => p.UserId == LocalUserId || brotliPeers.ContainsKey(p.UserId)));
             }
         }
 
@@ -392,30 +411,29 @@ namespace MultiUserEdit.Commons
         public static Guid LocalProfileId =>
             Guid.TryParse(Settings.MultiUserEditSettings.Default.ProfileId, out var id) ? id : Guid.Empty;
 
-        private bool CanDirectNow => peerTransport != null && DirectTransferChoice.Current != false;
+        private bool CanDirectNow => peerTransport != null && Settings.MultiUserEditSettings.Default.UseDirectTransfer;
 
-        private void OnDirectTransferDecided(bool useDirect)
+        private void OnSettingsChanged(object? sender, PropertyChangedEventArgs e)
         {
-            var transport = peerTransport;
-            if (transport == null) return;
-            _ = Task.Run(() => transport.ResolveDeferred(useDirect));
-            if (!useDirect) BroadcastLocalPresence();
+            if (e.PropertyName == nameof(Settings.MultiUserEditSettings.UseDirectTransfer)) BroadcastLocalPresence();
         }
 
         private void BroadcastLocalPresence()
         {
-            if (!IsConnected) return;
+            if (IsConnected) _ = sessionClient.SendAsync(null, CreatePresence(isReply: true));
+        }
 
-            var presenceEvt = new PresenceEvent(LocalUserId, UserName, localUserRole, true, LocalProfileId, UserDescription, UpdateChecker.Instance.CurrentVersion, sessionClient.HasFileChannel)
+        private PresenceEvent CreatePresence(bool isReply) =>
+            new(LocalUserId, UserName, localUserRole, isReply, LocalProfileId, UserDescription, UpdateChecker.Instance.CurrentVersion, sessionClient.HasFileChannel)
             {
                 DateTime = DateTime.UtcNow,
                 ExecutorId = LocalUserId,
                 CanDirect = CanDirectNow,
                 CanCatchUp = true,
-                IdleSeconds = LocalIdleSeconds
+                ReadsBrotli = true,
+                IdleSeconds = isReply ? LocalIdleSeconds : 0,
+                IsMerging = mergeDialog != null
             };
-            _ = sessionClient.SendAsync(null, presenceEvt);
-        }
 
         public bool IsSpectator =>
             !IsHost
@@ -483,6 +501,7 @@ namespace MultiUserEdit.Commons
             sessionClient = new SessionClient(new WebsocketProvider(coalesce: true), userId => new WebsocketProvider(userId));
             eventDispatcher = new ClientEventDispatcher();
             adornerManager = new AdornerManager(() => MainView);
+            sceneTabs = new SceneTabs(CanSyncSceneTabs, MoveScenesByTabs);
             fileTransferManager = new FileTransferManager
             {
                 GetPeerCount = () => Participants.Count(p => p.UserId != LocalUserId && !p.IsWeb && p.Status != UserStatus.Disconnected),
@@ -494,6 +513,7 @@ namespace MultiUserEdit.Commons
                 IsItemAlive = item => Scenes?.Timelines.Any(timeline => timeline.Items.Contains(item)) ?? false,
                 IsSendingSuppressed = () => IsSpectator
             };
+            pointerSender = new PointerSender(sessionClient, () => LocalUserId, () => Participants.Count(p => p.Status != UserStatus.Disconnected));
             timelineSyncManager = new TimelineSyncManager(eventSender, () => isApplyingRemoteEvent, IsItemEditableLocally, OnTimelineCurrentFrameChanged)
             {
                 RejectAddition = RejectRestrictedAddition,
@@ -509,13 +529,14 @@ namespace MultiUserEdit.Commons
                 userId => Participants.FirstOrDefault(p => p.UserId == userId)?.UserName ?? string.Empty,
                 () => activeViewModel,
                 ExecuteRemoteAction,
-                () => MainView);
+                () => MainView,
+                waitingItems.HasCharacter);
 
             fileTransferManager.GetPeerIds = () => [.. peerFileChannels.Keys.Where(id => !webParticipants.ContainsKey(id))];
             fileTransferManager.PeerHasFileChannel = userId =>
                 peerFileChannels.TryGetValue(userId, out var hasChannel) && hasChannel;
             fileTransferManager.IsPeerPresent = userId => peerFileChannels.ContainsKey(userId);
-            if (Settings.MultiUserEditSettings.Default.UseDirectTransfer && PeerTransport.IsAvailable)
+            if (PeerTransport.IsAvailable)
             {
                 peerTransport = new PeerTransport((target, signal) => sessionClient.SendAsync(target.ToString(), signal with { ExecutorId = LocalUserId }))
                 {
@@ -523,17 +544,11 @@ namespace MultiUserEdit.Commons
                     ReceiveChunk = fileTransferManager.HandleChunkBytes,
                     ReceiveAck = (from, transferId, index) => fileTransferManager.HandleChunkAck(new FileChunkAckEvent(transferId, index) { ExecutorId = from }),
                     IsCancelled = fileTransferManager.IsCancelledBy,
-                    AllowIncoming = remote =>
-                    {
-                        var choice = DirectTransferChoice.Current;
-                        if (choice == null) _ = DirectTransferChoice.AskAsync();
-                        return choice;
-                    },
+                    AllowIncoming = () => CanDirectNow,
                 };
                 fileTransferManager.Peers = peerTransport;
-                fileTransferManager.CanUseDirect = userId => directPeers.ContainsKey(userId);
-                fileTransferManager.ConfirmDirect = DirectTransferChoice.AskAsync;
-                DirectTransferChoice.Decided += OnDirectTransferDecided;
+                fileTransferManager.CanUseDirect = userId => CanDirectNow && directPeers.ContainsKey(userId);
+                Settings.MultiUserEditSettings.Default.PropertyChanged += OnSettingsChanged;
             }
             fileTransferManager.SendChunkAck = (senderId, transferId, chunkIndex) =>
             {
@@ -617,21 +632,18 @@ namespace MultiUserEdit.Commons
 
             CreateRoomCommand = new ActionCommand(_ => !IsConnected && !isJoining, async _ => await CreateRoomAsync(selectedRoomKind));
             JoinRoomCommand = new ActionCommand(_ => !IsConnected && !isJoining && RoomIdParser.Parse(InputRoomId) != null, async _ => await JoinRoomAsync());
-            CopyRoomIdCommand = new ActionCommand(_ => IsConnected && !string.IsNullOrEmpty(RoomId), _ => Clipboard.SetText(RoomId));
+            CopyRoomIdCommand = new ActionCommand(_ => IsConnected && !string.IsNullOrEmpty(RoomId), _ => CopyText(RoomId));
             AddScriptsToTimelineCommand = new ActionCommand(_ => !addingScripts, async _ => await AddScriptsToTimelineAsync());
             DeleteScriptCommand = new ActionCommand(p => p is ScriptEntry, p => { if (p is ScriptEntry entry) DeleteScript(entry); });
             Scripts.CollectionChanged += OnScriptsChanged;
             EnsureTrailingScriptRow();
-            CopyInviteLinkCommand = new ActionCommand(_ => IsConnected && !string.IsNullOrEmpty(RoomId), _ => Clipboard.SetText($"{WebLinks.Home}?roomId={RoomId}"));
+            CopyInviteLinkCommand = new ActionCommand(_ => IsConnected && !string.IsNullOrEmpty(RoomId), _ => CopyText($"{WebLinks.Home}?roomId={RoomId}"));
             JoinFromClipboardCommand = new ActionCommand(_ => !IsConnected && !isJoining, async _ =>
             {
-                if (Clipboard.ContainsText())
+                if (RoomIdParser.Parse(ClipboardHelper.TryGetText()) is { } extracted)
                 {
-                    if (RoomIdParser.Parse(Clipboard.GetText()) is { } extracted)
-                    {
-                        InputRoomId = extracted;
-                        await JoinRoomAsync();
-                    }
+                    InputRoomId = extracted;
+                    await JoinRoomAsync();
                 }
             });
             RegisterProtocolCommand = new ActionCommand(_ => true, _ =>
@@ -639,7 +651,7 @@ namespace MultiUserEdit.Commons
                 if (ProtocolRegister.RegisterCustomProtocol())
                 {
                     IsProtocolRegistered = true;
-                    MessageDialog.Show(Texts.DeepLinkRegistered, Texts.RegisterDone, MessageBoxButton.OK);
+                    MessageBoxHelper.Show(Texts.DeepLinkRegistered, Texts.RegisterDone, MessageBoxButton.OK);
                 }
             });
             UnregisterProtocolCommand = new ActionCommand(_ => true, _ =>
@@ -647,26 +659,19 @@ namespace MultiUserEdit.Commons
                 if (ProtocolRegister.UnregisterCustomProtocol())
                 {
                     IsProtocolRegistered = false;
-                    MessageDialog.Show(Texts.DeepLinkUnregistered, Texts.UnregisterDone, MessageBoxButton.OK);
+                    MessageBoxHelper.Show(Texts.DeepLinkUnregistered, Texts.UnregisterDone, MessageBoxButton.OK);
                 }
             });
             DisconnectCommand = new ActionCommand(_ => IsConnected || isJoining, async _ => await StopNetworkAsync());
+            LinkProjectCommand = new ActionCommand(_ => CanLinkProject, _ => LinkProject());
+            OverwriteRoomCommand = new ActionCommand(_ => IsKeptRoomOwner, async _ => await OverwriteRoomAsync());
             DeleteKeptRoomCommand = new ActionCommand(_ => IsKeptRoomOwner, async _ => await DeleteKeptRoomAsync());
             SyncNowCommand = new ActionCommand(_ => IsConnected && !isJoining, _ => SyncNow());
             KickUserCommand = new ActionCommand(
                 param => IsHost && param is Guid targetId && targetId != LocalUserId,
                 async param =>
                 {
-                    if (param is Guid targetUserId)
-                    {
-                        var target = Participants.FirstOrDefault(p => p.UserId == targetUserId);
-                        var name = target?.UserName ?? Texts.ThisUser;
-                        var result = MessageDialog.Show(string.Format(Texts.KickConfirm, name), Texts.KickConfirmTitle, MessageBoxButton.OKCancel);
-                        if (result == MessageBoxResult.OK)
-                        {
-                            await KickUserAsync(targetUserId);
-                        }
-                    }
+                    if (param is Guid targetUserId) await KickUserAsync(targetUserId);
                 });
 
             AppDomain.CurrentDomain.ProcessExit += CurrentDomain_ProcessExit;
@@ -680,6 +685,7 @@ namespace MultiUserEdit.Commons
             {
                 MediaFileResolver.OriginalNoted -= OnOriginalNoted;
                 WatchProjectPath(null);
+                stateSave.Wait(StateSaveLimit);
             });
             DeepLinkListener.Start();
             DeepLinkListener.TakePending(JoinFromDeepLink);
@@ -694,6 +700,7 @@ namespace MultiUserEdit.Commons
 
             disposer.CollectAction(sessionClient, () => _ = sessionClient.StopAsync());
             disposer.CollectAction(adornerManager, adornerManager.DetachAdorner);
+            disposer.Collect(sceneTabs);
             disposer.CollectAction(fileTransferManager, fileTransferManager.CancelAll);
             disposer.CollectAction(locallyLockedItems, () =>
             {
@@ -708,8 +715,8 @@ namespace MultiUserEdit.Commons
             });
             disposer.CollectAction(nameof(undoRedoManager), () =>
             {
-                undoRedoManager?.UndoRedoCommandCreated -= OnUndoRedoCommandCreated;
                 undoRedoManager?.Recorded -= UndoRedoManager_Recorded;
+                undoRedoManager?.HistoryChanged -= UndoRedoManager_HistoryChanged;
             });
             disposer.CollectAction(nameof(HandleEventReceived), () =>
             {
@@ -733,7 +740,7 @@ namespace MultiUserEdit.Commons
                 watchedMainView?.Closed -= OnMainViewClosed;
             });
             disposer.Collect(peerTransport);
-            disposer.CollectAction(nameof(OnDirectTransferDecided), () => DirectTransferChoice.Decided -= OnDirectTransferDecided);
+            disposer.CollectAction(nameof(OnSettingsChanged), () => Settings.MultiUserEditSettings.Default.PropertyChanged -= OnSettingsChanged);
             disposer.Collect(previewService);
             disposer.Collect(previewStreams);
             disposer.Collect(renderStatusTimer);
@@ -868,6 +875,7 @@ namespace MultiUserEdit.Commons
             RefreshSyncState();
             TryUploadSnapshot();
             SaveKeptMedia();
+            SaveLinkedState();
 
             var staleOperations = OperatingItems
                 .Where(kvp => DateTime.UtcNow - kvp.Value.LastActivity > TimeSpan.FromSeconds(10))
@@ -919,12 +927,13 @@ namespace MultiUserEdit.Commons
         public void SetTimelineToolInfo(TimelineToolInfo info, MultiUserEditViewModel viewModel)
         {
             addItemStatus = info.AsyncAwaitStatus;
-            undoRedoManager?.UndoRedoCommandCreated -= OnUndoRedoCommandCreated;
             undoRedoManager?.Recorded -= UndoRedoManager_Recorded;
+            undoRedoManager?.HistoryChanged -= UndoRedoManager_HistoryChanged;
             if (Scenes is not null)
             {
+                SendSceneChanges();
+                foreach (var timeline in scenesSnapshot.Union(Scenes.Timelines)) timelineSyncManager.UnregisterTimeline(timeline);
                 UnsubscribeScenesEvents();
-                foreach (var timeline in Scenes.Timelines) timelineSyncManager.UnregisterTimeline(timeline);
             }
 
             undoRedoManager = info.UndoRedoManager;
@@ -935,8 +944,8 @@ namespace MultiUserEdit.Commons
             FirstOrDefaultTimeline = Scenes?.Timelines.FirstOrDefault(t => t.ID == info.Timeline?.ID) ?? Scenes?.Timelines.FirstOrDefault();
             cursorTimeline = FirstOrDefaultTimeline;
 
-            undoRedoManager?.UndoRedoCommandCreated += OnUndoRedoCommandCreated;
             undoRedoManager?.Recorded += UndoRedoManager_Recorded;
+            undoRedoManager?.HistoryChanged += UndoRedoManager_HistoryChanged;
 
             if (Scenes is not null)
             {
@@ -970,6 +979,7 @@ namespace MultiUserEdit.Commons
                 npc.PropertyChanged += Scenes_PropertyChanged;
             }
             scenesSnapshot = Scenes?.Timelines.ToList() ?? [];
+            if (Scenes != null) sceneTabs.Watch(Scenes, MainView);
         }
 
         private void UnsubscribeScenesEvents()
@@ -983,24 +993,27 @@ namespace MultiUserEdit.Commons
 
         private void Scenes_PropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
-            if (isApplyingRemoteEvent || !IsConnected || Scenes == null) return;
-            if (e.PropertyName != nameof(Scenes.Timelines)) return;
+            if (e.PropertyName == nameof(Scenes.Timelines)) SendSceneChanges();
+        }
+
+        private void SendSceneChanges()
+        {
+            if (isApplyingRemoteEvent || isRejectingScenes || !IsConnected || activeViewModel == null) return;
 
             var currentTimelines = Scenes.Timelines.ToList();
-
-            if (!CurrentUserPermission.CanAddScenes && currentTimelines.Count > scenesSnapshot.Count)
+            if (currentTimelines.Count == 0 && (IsKeptRoom || !IsHost))
             {
-                var newlyAdded = currentTimelines.Except(scenesSnapshot).ToList();
-                var previous = isApplyingRemoteEvent;
-                isApplyingRemoteEvent = true;
-                try
-                {
-                    foreach (var t in newlyAdded)
-                    {
-                        Scenes.DeleteScene(t);
-                    }
-                }
-                finally { isApplyingRemoteEvent = previous; }
+                LeaveForAnotherProject();
+                return;
+            }
+
+            var known = scenesSnapshot.Where(currentTimelines.Contains).ToList();
+            var hasRemoved = known.Count < scenesSnapshot.Count;
+            var hasAddedOrMoved = !known.SequenceEqual(currentTimelines);
+
+            if ((hasAddedOrMoved && !CurrentUserPermission.CanAddScenes) || (hasRemoved && !CurrentUserPermission.CanDeleteScenes))
+            {
+                RejectSceneChanges();
                 return;
             }
 
@@ -1010,24 +1023,76 @@ namespace MultiUserEdit.Commons
                 if (currentTimelines.Contains(oldT)) continue;
 
                 timelineSyncManager.UnregisterTimeline(oldT);
+                waitingItems.ForgetScene(oldT.ID);
                 SendSceneRemoved(i, oldT.ID);
             }
 
-            if (activeViewModel != null)
+            for (int i = 0; i < currentTimelines.Count; i++)
             {
-                for (int i = 0; i < currentTimelines.Count; i++)
-                {
-                    var t = currentTimelines[i];
-                    if (!scenesSnapshot.Contains(t))
-                    {
-                        timelineSyncManager.RegisterTimeline(t, activeViewModel);
-                        SendSceneAdded(i, t.Name, t.ID);
-                    }
-                }
+                var t = currentTimelines[i];
+                if (scenesSnapshot.Contains(t)) continue;
+
+                timelineSyncManager.RegisterTimeline(t, activeViewModel);
+                SendSceneAdded(Math.Min(i, known.Count), t);
+                known.Insert(Math.Min(i, known.Count), t);
             }
+
+            SendSceneMoves(known, currentTimelines);
 
             scenesSnapshot = currentTimelines;
         }
+
+        private bool isRejectingScenes;
+
+        private void RejectSceneChanges()
+        {
+            var allowed = scenesSnapshot.ToList();
+            var shown = cursorTimeline;
+            isRejectingScenes = true;
+            Application.Current?.Dispatcher.InvokeAsync(() =>
+            {
+                isRejectingScenes = false;
+                if (!IsConnected) return;
+
+                ExecuteRemoteAction(() => Scenes.Timelines = [.. allowed]);
+                TrackRemoteSceneChanges();
+                if (shown != null)
+                    Application.Current?.Dispatcher.InvokeAsync(() => sceneTabs.Show(shown), System.Windows.Threading.DispatcherPriority.Background);
+
+                ErrorNotifier.NotifyOnce(Texts.CannotChangeSceneTitle, Texts.SceneChangeNotAllowed);
+            });
+        }
+
+        private bool CanSyncSceneTabs() => IsConnected && !awaitingInitialSync && !isApplyingSyncScenes;
+
+        private void MoveScenesByTabs(ImmutableList<Timeline> moved)
+        {
+            using var undoScope = UndoRecordSuppressor.Suppress(undoRedoManager);
+            Scenes.Timelines = moved;
+        }
+
+        private void AdoptSceneTabOrder()
+        {
+            if (sceneTabs.GetOrderByTabs() is not { } ordered) return;
+
+            ExecuteRemoteAction(() => Scenes.Timelines = ordered);
+            TrackRemoteSceneChanges();
+        }
+
+        private void SendSceneMoves(List<Timeline> known, List<Timeline> current)
+        {
+            for (int i = 0; i < current.Count; i++)
+            {
+                var from = known.IndexOf(current[i]);
+                if (from < 0 || from == i) continue;
+
+                known.RemoveAt(from);
+                known.Insert(i, current[i]);
+                _ = eventSender.SendSceneMovedAsync(i, from, current[i].ID);
+            }
+        }
+
+        private readonly Dictionary<Guid, Timeline> removedScenes = [];
 
         public void ExecuteRemoteAction(Action action)
         {
@@ -1044,9 +1109,14 @@ namespace MultiUserEdit.Commons
             }
         }
 
-        private void SendSceneAdded(int index, string name, Guid sceneId)
+        private void SendSceneAdded(int index, Timeline scene)
         {
-            if (CurrentUserPermission.CanAddScenes) _ = eventSender.SendSceneAddedAsync(index, name, sceneId);
+            if (!CurrentUserPermission.CanAddScenes) return;
+
+            _ = eventSender.SendSceneAddedAsync(index, scene.Name, scene.ID);
+            var info = scene.VideoInfo;
+            _ = eventSender.SendVideoInfoUpdatedAsync(index, info.Width, info.Height, info.FPS, info.Hz, VideoInfoSerializer.ToText(info.BackgroundColor));
+            foreach (var item in scene.Items) _ = eventSender.SendItemAddedAsync(item, item.Frame, item.Layer, index);
         }
 
         private void SendSceneRemoved(int index, Guid sceneId)
@@ -1124,7 +1194,7 @@ namespace MultiUserEdit.Commons
 
                 var index = Math.Clamp(evt.Index, 0, Scenes.Timelines.Count);
 
-                var timeline = CreateSceneForSync(new OnlineTimeline
+                var timeline = RestoreRemovedScene(sceneId, index) ?? CreateSceneForSync(new OnlineTimeline
                 {
                     Id = sceneId,
                     Name = evt.Name
@@ -1152,6 +1222,15 @@ namespace MultiUserEdit.Commons
             if (showedSceneTabs != SceneTabRefresher.ShowsSceneTabs(Scenes)) RequestSceneTabRefresh();
         }
 
+        private Timeline? RestoreRemovedScene(Guid sceneId, int index)
+        {
+            if (!removedScenes.Remove(sceneId, out var timeline)) return null;
+
+            timeline.DeleteItems([.. timeline.Items]);
+            Scenes.Timelines = Scenes.Timelines.Insert(index, timeline);
+            return timeline;
+        }
+
         internal void HandleSceneRemoved(SceneRemovedEvent evt)
         {
             if (Scenes == null) return;
@@ -1166,6 +1245,8 @@ namespace MultiUserEdit.Commons
                 if (timeline != null)
                 {
                     Scenes.DeleteScene(timeline);
+                    removedScenes[timeline.ID] = timeline;
+                    waitingItems.ForgetScene(timeline.ID);
                     TrackRemoteSceneChanges();
                 }
             }
@@ -1175,6 +1256,18 @@ namespace MultiUserEdit.Commons
             }
 
             if (showedSceneTabs != SceneTabRefresher.ShowsSceneTabs(Scenes)) RequestSceneTabRefresh();
+        }
+
+        internal void HandleSceneMoved(SceneMovedEvent evt)
+        {
+            if (Scenes == null) return;
+
+            var timeline = Scenes.Timelines.FirstOrDefault(t => t.ID == evt.SceneId);
+            if (timeline == null) return;
+
+            var rest = Scenes.Timelines.Remove(timeline);
+            Scenes.Timelines = rest.Insert(Math.Clamp(evt.Index, 0, rest.Count), timeline);
+            TrackRemoteSceneChanges();
         }
 
         public void RefreshCommandStates()
@@ -1189,6 +1282,7 @@ namespace MultiUserEdit.Commons
             OnPropertyChanged(nameof(IsConnected));
             OnPropertyChanged(nameof(IsHost));
             OnPropertyChanged(nameof(IsKeptRoomOwner));
+            NotifyLinkedProject();
             OnPropertyChanged(nameof(RoomId));
             OnPropertyChanged(nameof(InputRoomId));
             (CreateRoomCommand as ActionCommand)?.RaiseCanExecuteChanged();
@@ -1197,6 +1291,7 @@ namespace MultiUserEdit.Commons
             (CopyInviteLinkCommand as ActionCommand)?.RaiseCanExecuteChanged();
             (JoinFromClipboardCommand as ActionCommand)?.RaiseCanExecuteChanged();
             (DisconnectCommand as ActionCommand)?.RaiseCanExecuteChanged();
+            (OverwriteRoomCommand as ActionCommand)?.RaiseCanExecuteChanged();
             (DeleteKeptRoomCommand as ActionCommand)?.RaiseCanExecuteChanged();
             (SyncNowCommand as ActionCommand)?.RaiseCanExecuteChanged();
             System.Windows.Input.CommandManager.InvalidateRequerySuggested();
@@ -1256,7 +1351,7 @@ namespace MultiUserEdit.Commons
         private async Task DeleteKeptRoomAsync()
         {
             if (!IsKeptRoomOwner) return;
-            if (MessageDialog.Show(Texts.DeleteKeptRoomConfirm, Texts.DeleteKeptRoom, MessageBoxButton.OKCancel) != MessageBoxResult.OK) return;
+            if (MessageBoxHelper.Show(Texts.DeleteKeptRoomConfirm, Texts.DeleteKeptRoom, MessageBoxButton.OKCancel) != MessageBoxResult.OK) return;
 
             var roomId = RoomId;
             await SendCloseRoomAsync();
@@ -1272,7 +1367,7 @@ namespace MultiUserEdit.Commons
             var (relayReachable, relayProblem) = await RelayAvailabilityChecker.CheckAsync();
             if (!relayReachable && kind == RoomKind.Kept)
             {
-                MessageDialog.Show(RelayConnectionFailedMessage(relayProblem), Texts.RelayUnavailableTitle, MessageBoxButton.OK);
+                MessageBoxHelper.Show(RelayConnectionFailedMessage(relayProblem), Texts.RelayUnavailableTitle, MessageBoxButton.OK);
                 return;
             }
 
@@ -1290,6 +1385,7 @@ namespace MultiUserEdit.Commons
             localUserRole = UserRole.Host;
             IsHost = true;
             CurrentUserPermission = UserPermission.CreateFromLevel(PermissionLevel.Full);
+            AdoptSceneTabOrder();
             await ConnectNetworkAsync(RoomId);
         }
 
@@ -1338,7 +1434,7 @@ namespace MultiUserEdit.Commons
 
         private static void PromptUpdate(string reason)
         {
-            var result = MessageDialog.Show(
+            var result = MessageBoxHelper.Show(
                 string.Format(Texts.OpenUpdatePageQuestion, reason),
                 Texts.UpdateRequiredTitle,
                 MessageBoxButton.YesNo);
@@ -1355,6 +1451,11 @@ namespace MultiUserEdit.Commons
         private int connectGeneration;
         private static readonly TimeSpan FileChannelWaitLimit = TimeSpan.FromSeconds(10);
 
+        private static void CopyText(string text)
+        {
+            if (!ClipboardHelper.TrySetText(text)) MessageBoxHelper.Show(Texts.CopyFailed, Texts.PluginName, MessageBoxButton.OK);
+        }
+
         private async Task ConnectNetworkAsync(string targetRoomId)
         {
             var myGeneration = Interlocked.Increment(ref connectGeneration);
@@ -1362,12 +1463,15 @@ namespace MultiUserEdit.Commons
 
             isJoining = true;
             WatchMainView();
+            sceneTabs.Watch(Scenes, MainView);
             RefreshCommandStates();
             hostLeftHandled = false;
             keptRoomJoined = false;
             pendingKeptStart = null;
             snapshotUploadPending = false;
+            overwriteRequest?.TrySetResult(false);
             lastAppliedSeq = 0;
+            compareOnSync = true;
             try
             {
                 if (localUserRole == UserRole.Guest)
@@ -1408,7 +1512,7 @@ namespace MultiUserEdit.Commons
                     LastActivity = DateTime.Now,
                     JoinedAt = DateTime.Now,
                     Status = UserStatus.Active,
-                    ThemeColor = ParticipantColorGenerator.Generate(LocalUserId)
+                    ThemeColor = GenerateThemeColor(LocalUserId)
                 });
 
                 if (localUserRole == UserRole.Guest)
@@ -1417,14 +1521,7 @@ namespace MultiUserEdit.Commons
                     if (!IsCurrent()) return;
                 }
 
-                var presenceEvt = new PresenceEvent(LocalUserId, UserName, localUserRole, false, LocalProfileId, UserDescription, UpdateChecker.Instance.CurrentVersion, sessionClient.HasFileChannel)
-                {
-                    DateTime = DateTime.UtcNow,
-                    ExecutorId = LocalUserId,
-                    CanDirect = CanDirectNow,
-                    CanCatchUp = true
-                };
-                await sessionClient.SendAsync(null, presenceEvt);
+                await sessionClient.SendAsync(null, CreatePresence(isReply: false));
 
                 if (!IsCurrent()) return;
 
@@ -1434,10 +1531,12 @@ namespace MultiUserEdit.Commons
                     RefreshSyncState();
                     var syncRequest = new SyncRequestEvent
                     {
+                        ReadsBrotli = true,
                         DateTime = DateTime.UtcNow,
                         ExecutorId = LocalUserId
                     };
                     await sessionClient.SendAsync(null, syncRequest);
+                    if (!IsKeptRoom) _ = LeaveIfHostIsAbsentAsync(myGeneration);
                 }
             }
             catch (Exception ex)
@@ -1459,7 +1558,7 @@ namespace MultiUserEdit.Commons
                     var detail = relayFailureDetail ?? RelayAvailabilityChecker.Describe(ex);
                     relayFailureDetail = null;
 
-                    Application.Current?.Dispatcher.InvokeAsync(() => MessageDialog.Show(
+                    Application.Current?.Dispatcher.InvokeAsync(() => MessageBoxHelper.Show(
                         RelayConnectionFailedMessage(detail),
                         Texts.ConnectionError,
                         MessageBoxButton.OK));
@@ -1478,32 +1577,68 @@ namespace MultiUserEdit.Commons
         public async Task StopNetworkAsync()
         {
             SaveKeptMedia();
+            _ = RememberLeftStateAsync();
+            await SendLeaveAsync();
+            ResetNetworkState();
+        }
+
+        private async Task SendLeaveAsync()
+        {
             try
             {
                 if (IsConnected)
                 {
+                    var closesRoom = IsHost && !IsKeptRoom;
                     await sessionClient.SendAsync(null, new UserLeftEvent(LocalUserId, IsHost)
                     {
                         DateTime = DateTime.UtcNow,
                         ExecutorId = LocalUserId
                     });
 
-                    if (IsHost && !IsKeptRoom) await SendCloseRoomAsync();
+                    if (closesRoom) await SendCloseRoomAsync();
                 }
                 await sessionClient.StopAsync();
             }
             catch
             {
             }
-            finally
+        }
+
+        private void LeaveImmediately()
+        {
+            SaveKeptMedia();
+            _ = SendLeaveAsync();
+            ResetNetworkState();
+        }
+
+        private static readonly TimeSpan HostAnswerLimit = TimeSpan.FromSeconds(20);
+
+        private async Task LeaveIfHostIsAbsentAsync(int generation)
+        {
+            await Task.Delay(HostAnswerLimit);
+
+            Application.Current?.Dispatcher.InvokeAsync(() =>
             {
-                ResetNetworkState();
-            }
+                if (Volatile.Read(ref connectGeneration) != generation) return;
+                if (IsKeptRoom || !IsConnected || !awaitingInitialSync || syncScenesTransfer.IsHolding) return;
+                if (Participants.Any(p => p.Role == UserRole.Host && p.Status != UserStatus.Disconnected)) return;
+
+                LeaveImmediately();
+                MessageBoxHelper.Show(Texts.HostAbsentOnJoin, Texts.HostAbsentOnJoinTitle, MessageBoxButton.OK);
+            });
+        }
+
+        private void LeaveForAnotherProject()
+        {
+            LeaveImmediately();
+            Application.Current?.Dispatcher.InvokeAsync(() =>
+                MessageBoxHelper.Show(Texts.LeftForAnotherProject, Texts.LeftForAnotherProjectTitle, MessageBoxButton.OK));
         }
 
         private void ResetNetworkState()
         {
             Interlocked.Increment(ref connectGeneration);
+            lock (reconnectLock) IsReconnecting = false;
 
             void ClearState()
             {
@@ -1512,6 +1647,11 @@ namespace MultiUserEdit.Commons
                 isJoining = false;
                 watchedHostId = Guid.Empty;
                 awaitingInitialSync = false;
+                isServerSyncConfirmed = false;
+                compareOnSync = false;
+                pendingComparison = null;
+                mergeDialog?.Abandon();
+                CancelSnapshotDownload();
                 pendingKeptStart = null;
                 pendingManualSyncSource = null;
                 IsSyncing = false;
@@ -1525,10 +1665,10 @@ namespace MultiUserEdit.Commons
                 peerFileChannels.Clear();
                 webParticipants.Clear();
                 catchUpPeers.Clear();
+                brotliPeers.Clear();
                 syncScenesTransfer.Clear();
                 permissionOverrides.Clear();
                 VerifiedHostId = Guid.Empty;
-                MoveOrdering.Clear();
                 departedAt.Clear();
                 lock (wantedFiles)
                 {
@@ -1542,8 +1682,11 @@ namespace MultiUserEdit.Commons
                 lockedItemsReceivedAt.Clear();
                 LockedItems.Clear();
                 OperatingItems.Clear();
+                pointerTracks.Clear();
                 fileTransferManager.CancelAll();
                 characterShareManager.Reset();
+                waitingItems.Clear();
+                removedScenes.Clear();
                 RefreshCommandStates();
             }
 
@@ -1570,6 +1713,12 @@ namespace MultiUserEdit.Commons
 
                 var executorId = editEvent.ExecutorId;
                 dispatcher.InvokeAsync(() => UpdateParticipantActivity(executorId, false));
+                return;
+            }
+
+            if (editEvent is PointerMovedEvent pointerMoved)
+            {
+                ReceivePointer(pointerMoved);
                 return;
             }
 
@@ -1634,7 +1783,7 @@ namespace MultiUserEdit.Commons
 
             if (editEvent.ExecutorId == LocalUserId) return;
 
-            if (SyncScenesTransfer.IsProjectEdit(editEvent) && HoldForCatchUp(editEvent)) return;
+            if (SyncScenesTransfer.IsProjectEdit(editEvent) && (!IsConnected && !isJoining || HoldForCatchUp(editEvent))) return;
 
             if (dispatcher.CheckAccess())
             {
@@ -1696,23 +1845,36 @@ namespace MultiUserEdit.Commons
         private void ApplyEvent(EditEvent editEvent, bool suppressRedraw = false)
         {
             var isReplay = editEvent is ReplayedEvent;
+            var wasAccepted = editEvent is ReplayedEvent { IsFromServer: true };
             if (editEvent is ReplayedEvent replayed) editEvent = replayed.Inner;
 
             if (!isReplay) UpdateParticipantActivity(editEvent.ExecutorId, SyncScenesTransfer.IsUserActivity(editEvent));
 
-            if (!IsAllowedFrom(editEvent))
+            if (!wasAccepted && !IsAllowedFrom(editEvent))
             {
                 return;
             }
 
+            if (editEvent is ItemUpdatedEvent or ItemMovedEvent)
+            {
+                lock (sessionClient.Clock.Gate) AcceptAndDispatch(editEvent, isReplay, suppressRedraw);
+                return;
+            }
+
+            AcceptAndDispatch(editEvent, isReplay, suppressRedraw);
+        }
+
+        private void AcceptAndDispatch(EditEvent editEvent, bool isReplay, bool suppressRedraw)
+        {
             if (SyncScenesTransfer.IsProjectEdit(editEvent))
             {
                 if (sessionClient.Clock.Accept(editEvent) is not { } accepted) return;
                 editEvent = accepted;
             }
 
-            if (!isApplyingSyncScenes && syncScenesTransfer.ShouldRelease) ReleaseHeldEvents();
-            if (syncScenesTransfer.Hold(editEvent)) return;
+            var waitsForSnapshot = IsKeptRoom && (awaitingInitialSync || isApplyingSyncScenes || snapshotDownloading);
+            if (!waitsForSnapshot && !isApplyingSyncScenes && syncScenesTransfer.ShouldRelease) ReleaseHeldEvents();
+            if (syncScenesTransfer.Hold(editEvent, waitsForSnapshot)) return;
 
             DispatchEvent(editEvent, suppressRedraw);
             if (!isReplay) NoteRemoteOperation(editEvent);
@@ -1803,7 +1965,7 @@ namespace MultiUserEdit.Commons
             if (reason == "full")
             {
                 Application.Current?.Dispatcher.InvokeAsync(() =>
-                    MessageDialog.Show(Texts.RoomFull, Texts.RoomFullTitle, MessageBoxButton.OK));
+                    MessageBoxHelper.Show(Texts.RoomFull, Texts.RoomFullTitle, MessageBoxButton.OK));
                 return;
             }
 
@@ -1822,7 +1984,7 @@ namespace MultiUserEdit.Commons
 
             Application.Current?.Dispatcher.InvokeAsync(() =>
             {
-                MessageDialog.Show(message, Texts.ConnectionError, MessageBoxButton.OK);
+                MessageBoxHelper.Show(message, Texts.ConnectionError, MessageBoxButton.OK);
             });
         }
 
@@ -1871,7 +2033,7 @@ namespace MultiUserEdit.Commons
             {
                 Application.Current?.Dispatcher.InvokeAsync(async () =>
                 {
-                    MessageDialog.Show(Texts.KickedMessage, Texts.KickedTitle, MessageBoxButton.OK);
+                    MessageBoxHelper.Show(Texts.KickedMessage, Texts.KickedTitle, MessageBoxButton.OK);
                     await StopNetworkAsync();
                 });
             }
@@ -1905,7 +2067,6 @@ namespace MultiUserEdit.Commons
                     locallyLockedItems.Remove(evt.ItemId);
                     LockedItems[evt.ItemId] = evt.UserId;
                     lockedItemsReceivedAt[evt.ItemId] = DateTime.UtcNow;
-                    ForceDeselectItem(evt.ItemId);
                     var stateSource = PermissionOf(evt.UserId).CanEditProperties ? evt.UserId : CurrentHostId;
                     if (stateSource != Guid.Empty && stateSource != LocalUserId) RequestItemState(evt.ItemId, stateSource);
                 }
@@ -1928,44 +2089,12 @@ namespace MultiUserEdit.Commons
 
         internal void HandleCharacterShared(CharacterSharedEvent evt) => characterShareManager.HandleShared(evt);
 
-        internal static bool IsCharacterDecided(string characterName) => CharacterShareManager.IsDecided(characterName);
+        internal bool IsCharacterDecided(string characterName) => characterShareManager.DecideFromProject(characterName);
 
         internal void RequestCharacter(string characterName, Guid ownerId, Action resume)
         {
             characterShareManager.WhenDecided(characterName, resume);
             characterShareManager.RequestIfNeeded(characterName, ownerId);
-        }
-
-        private void ForceDeselectItem(Guid itemId)
-        {
-            if (Scenes == null) return;
-
-            var previous = isApplyingRemoteEvent;
-            isApplyingRemoteEvent = true;
-            try
-            {
-                foreach (var timeline in Scenes.Timelines)
-                {
-                    var item = timeline.SelectedItems.FirstOrDefault(i => ItemIdManager.GetOrCreateId(i) == itemId);
-                    if (item == null) continue;
-
-                    try
-                    {
-                        var selectedItems = timeline.SelectedItems;
-                        var toRemove = selectedItems.Where(i => ItemIdManager.GetOrCreateId(i) == itemId).ToList();
-                        foreach (var rm in toRemove)
-                            selectedItems.Remove(rm);
-                    }
-                    catch
-                    {
-                    }
-                    break;
-                }
-            }
-            finally
-            {
-                isApplyingRemoteEvent = previous;
-            }
         }
 
         private void OnTimelineCurrentFrameChanged(Timeline timeline)

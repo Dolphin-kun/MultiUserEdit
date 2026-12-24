@@ -11,7 +11,7 @@ namespace MultiUserEdit.Commons
 {
     public class AdornerManager(Func<Window?> findMainView)
     {
-        private readonly Dictionary<Grid, (AdornerLayer Layer, TimelineCollaborationAdorner Adorner)> attached = [];
+        private readonly Dictionary<Grid, (AdornerLayer Layer, TimelineCollaborationAdorner Adorner, TimelinePointerAdorner PointerAdorner)> attached = [];
         private DispatcherTimer? monitorTimer;
         private CollaborationSession? currentSession;
 
@@ -54,7 +54,13 @@ namespace MultiUserEdit.Commons
             if (!attached.Remove(grid, out var entry)) return;
 
             entry.Adorner.Detach();
-            try { entry.Layer.Remove(entry.Adorner); } catch { }
+            entry.PointerAdorner.Detach();
+            try
+            {
+                entry.Layer.Remove(entry.Adorner);
+                entry.Layer.Remove(entry.PointerAdorner);
+            }
+            catch { }
         }
 
         private void StartMonitor()
@@ -94,8 +100,10 @@ namespace MultiUserEdit.Commons
 
                 Detach(grid);
                 var adorner = new TimelineCollaborationAdorner(grid, session);
+                var pointerAdorner = new TimelinePointerAdorner(grid, session);
                 layer.Add(adorner);
-                attached[grid] = (layer, adorner);
+                layer.Add(pointerAdorner);
+                attached[grid] = (layer, adorner, pointerAdorner);
             }
 
             foreach (var grid in attached.Keys.Where(grid => !present.Contains(grid)).ToList()) Detach(grid);

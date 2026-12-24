@@ -1,11 +1,11 @@
 using System.ComponentModel;
-using YukkuriMovieMaker.Project.Items;
+using YukkuriMovieMaker.UndoRedo;
 
 namespace MultiUserEdit.Commons.Models
 {
-    public sealed class ItemSubscription(IItem item, PropertyChangedEventHandler handler)
+    public sealed class ItemSubscription(PropertyChangedEventHandler propertyChangedHandler, EventHandler<UndoRedoEventArgs> commandCreatedHandler)
     {
-        public IItem Item { get; } = item;
-        public PropertyChangedEventHandler Handler { get; } = handler;
+        public PropertyChangedEventHandler PropertyChangedHandler { get; } = propertyChangedHandler;
+        public EventHandler<UndoRedoEventArgs> CommandCreatedHandler { get; } = commandCreatedHandler;
     }
 }

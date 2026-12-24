@@ -53,15 +53,33 @@
                         <ymm:ToggleSlider x:Name="ConfirmLargeReceiveCheck" Grid.Column="1" VerticalAlignment="Center" Value="{Binding Source={x:Static settings:MultiUserEditSettings.Default}, Path=ConfirmLargeFileReceive}" />
                     </Grid>
 
-                    <StackPanel Orientation="Horizontal" Margin="18,2,0,0"
-                                IsEnabled="{Binding Value, ElementName=ConfirmLargeReceiveCheck}">
-                        <TextBlock Text="{x:Static loc:Texts.ConfirmSize}" FontSize="11" Opacity="0.75" VerticalAlignment="Center" />
-                        <TextBox Text="{Binding Source={x:Static settings:MultiUserEditSettings.Default}, Path=LargeFileConfirmMegaBytes, UpdateSourceTrigger=PropertyChanged}"
+                    <Grid Margin="18,4,0,4" IsEnabled="{Binding Value, ElementName=ConfirmLargeReceiveCheck}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{x:Static loc:Texts.ConfirmSize}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0" FontSize="12" />
+                        <TextBox Grid.Column="1" Text="{Binding Source={x:Static settings:MultiUserEditSettings.Default}, Path=LargeFileConfirmMegaBytes, UpdateSourceTrigger=PropertyChanged}"
                                  PreviewMouseWheel="OnInputPreviewMouseWheel"
-                                 Width="56" Height="24" Margin="8,0,4,0" Padding="4,2" FontSize="11"
+                                 Width="56" Height="24" Margin="0,0,4,0" Padding="4,2" FontSize="11"
                                  VerticalContentAlignment="Center" TextAlignment="Right" MaxLength="6" />
-                        <TextBlock Text="{x:Static loc:Texts.MBOrMore}" FontSize="11" Opacity="0.75" VerticalAlignment="Center" />
-                    </StackPanel>
+                        <TextBlock Grid.Column="2" Text="{x:Static loc:Texts.MBOrMore}" FontSize="11" Opacity="0.75" VerticalAlignment="Center" />
+                    </Grid>
+
+                    <Grid Margin="0,4" ToolTip="{x:Static loc:Texts.ReceiveLimitTip}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{x:Static loc:Texts.ReceiveLimitLabel}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0" FontSize="12" />
+                        <TextBox Grid.Column="1" Text="{Binding Source={x:Static settings:MultiUserEditSettings.Default}, Path=ReceiveLimitGigaBytes, UpdateSourceTrigger=PropertyChanged}"
+                                 PreviewMouseWheel="OnInputPreviewMouseWheel"
+                                 Width="56" Height="24" Margin="0,0,4,0" Padding="4,2" FontSize="11"
+                                 VerticalContentAlignment="Center" TextAlignment="Right" MaxLength="3" />
+                        <TextBlock Grid.Column="2" Text="{x:Static loc:Texts.GBOrMore}" FontSize="11" Opacity="0.75" VerticalAlignment="Center" />
+                    </Grid>
                 </StackPanel>
             </GroupBox>
 
@@ -87,6 +105,20 @@
                         </Grid.ColumnDefinitions>
                         <TextBlock Text="{x:Static loc:Texts.UseDirectTransfer}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0" FontSize="12" />
                         <ymm:ToggleSlider Grid.Column="1" VerticalAlignment="Center" Value="{Binding Source={x:Static settings:MultiUserEditSettings.Default}, Path=UseDirectTransfer}" />
+                    </Grid>
+
+                    <Grid Margin="0,4" ToolTip="{x:Static loc:Texts.RelayLimitTip}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{x:Static loc:Texts.RelayLimitLabel}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0" FontSize="12" />
+                        <TextBox Grid.Column="1" Text="{Binding Source={x:Static settings:MultiUserEditSettings.Default}, Path=RelayLimitGigaBytes, UpdateSourceTrigger=PropertyChanged}"
+                                 PreviewMouseWheel="OnInputPreviewMouseWheel"
+                                 Width="56" Height="24" Margin="0,0,4,0" Padding="4,2" FontSize="11"
+                                 VerticalContentAlignment="Center" TextAlignment="Right" MaxLength="3" />
+                        <TextBlock Grid.Column="2" Text="{x:Static loc:Texts.GBOrMore}" FontSize="11" Opacity="0.75" VerticalAlignment="Center" />
                     </Grid>
 
                     <TextBlock Text="{x:Static loc:Texts.ShareableExtensions}" FontSize="11" Opacity="0.75" Margin="0,8,0,0" />

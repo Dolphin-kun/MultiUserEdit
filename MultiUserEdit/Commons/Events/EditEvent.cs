@@ -54,6 +54,8 @@ namespace MultiUserEdit.Commons.Events
     [JsonDerivedType(typeof(ScriptListEvent), 61)]
     [JsonDerivedType(typeof(CatchUpRequestEvent), 62)]
     [JsonDerivedType(typeof(CatchUpEvent), 63)]
+    [JsonDerivedType(typeof(SceneMovedEvent), 64)]
+    [JsonDerivedType(typeof(PointerMovedEvent), 65)]
     public abstract record EditEvent
     {
         public DateTime DateTime { get; init; }

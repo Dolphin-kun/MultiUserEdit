@@ -79,7 +79,9 @@ namespace MultiUserEdit.Commons
             lastAppliedRemoteFrame = frame;
             lastAppliedRemoteFrameAt = DateTime.UtcNow;
 
-            if (!isPlaying && Scenes?.Timelines.ElementAtOrDefault(timelineIndex) is { } timeline)
+            if (Scenes?.Timelines.ElementAtOrDefault(timelineIndex) is not { } timeline) return;
+
+            if (!isPlaying)
             {
                 var previous = isApplyingRemoteEvent;
                 isApplyingRemoteEvent = true;
@@ -92,6 +94,12 @@ namespace MultiUserEdit.Commons
                 {
                     isApplyingRemoteEvent = previous;
                 }
+            }
+
+            if (!ReferenceEquals(timeline, FirstOrDefaultTimeline))
+            {
+                sceneTabs.Show(timeline);
+                return;
             }
 
             if (previewSeekAction != null)

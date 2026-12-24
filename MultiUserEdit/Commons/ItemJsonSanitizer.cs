@@ -6,7 +6,7 @@ namespace MultiUserEdit.Commons
 {
     internal static class ItemJsonSanitizer
     {
-        private const string TypeProperty = "$type";
+        internal const string TypeProperty = "$type";
 
         private static readonly ConcurrentDictionary<string, Type?> typeCache = new(StringComparer.Ordinal);
 
@@ -16,21 +16,9 @@ namespace MultiUserEdit.Commons
         {
             try
             {
-                if (JToken.Parse(itemJson) is not JContainer root) return itemJson;
-
-                var removed = root.DescendantsAndSelf()
-                    .OfType<JProperty>()
-                    .Where(IsUnknownEnumValue)
-                    .ToList();
-
-                if (removed.Count == 0) return itemJson;
-
-                foreach (var property in removed)
-                {
-                    property.Remove();
-                }
-
-                return root.ToString(Newtonsoft.Json.Formatting.None);
+                return JToken.Parse(itemJson) is JContainer root && RemoveUnknownEnumValues(root)
+                    ? root.ToString(Newtonsoft.Json.Formatting.None)
+                    : itemJson;
             }
             catch
             {
@@ -38,18 +26,28 @@ namespace MultiUserEdit.Commons
             }
         }
 
+        public static bool RemoveUnknownEnumValues(JContainer root)
+        {
+            var removed = root.DescendantsAndSelf()
+                .OfType<JProperty>()
+                .Where(IsUnknownEnumValue)
+                .ToList();
+
+            foreach (var property in removed) property.Remove();
+
+            return removed.Count > 0;
+        }
+
         private static bool IsUnknownEnumValue(JProperty property)
         {
             if (property.Value.Type != JTokenType.Integer) return false;
             if (property.Parent is not JObject owner) return false;
 
-            var enumType = ResolveEnumType(owner, property.Name);
-            if (enumType == null) return false;
+            if ((string?)owner[TypeProperty] is not { Length: > 0 } typeName) return false;
 
             try
             {
-                var value = Convert.ChangeType((long)property.Value, Enum.GetUnderlyingType(enumType));
-                return !Enum.IsDefined(enumType, value);
+                return IsUnknownEnumValue(typeName, property.Name, (long)property.Value);
             }
             catch
             {
@@ -57,10 +55,23 @@ namespace MultiUserEdit.Commons
             }
         }
 
-        private static Type? ResolveEnumType(JObject owner, string propertyName)
+        public static bool IsUnknownEnumValue(string typeName, string propertyName, long number)
         {
-            if ((string?)owner[TypeProperty] is not { Length: > 0 } typeName) return null;
+            var enumType = ResolveEnumType(typeName, propertyName);
+            if (enumType == null) return false;
 
+            try
+            {
+                return !Enum.IsDefined(enumType, Convert.ChangeType(number, Enum.GetUnderlyingType(enumType)));
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        private static Type? ResolveEnumType(string typeName, string propertyName)
+        {
             var ownerType = typeCache.GetOrAdd(typeName, static name =>
             {
                 try { return Type.GetType(name, throwOnError: false); }

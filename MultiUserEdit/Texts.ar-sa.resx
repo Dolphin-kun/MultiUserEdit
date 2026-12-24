@@ -67,7 +67,6 @@
 <data name="DefaultUserName" xml:space="preserve"><value>مستخدم</value></data>
 <data name="Collaborator" xml:space="preserve"><value>المتعاون</value></data>
 <data name="OtherParticipant" xml:space="preserve"><value>مشارك آخر</value></data>
-<data name="ThisUser" xml:space="preserve"><value>هذا المستخدم</value></data>
 <data name="Me" xml:space="preserve"><value>أنا</value></data>
 <data name="Honorific" xml:space="preserve"><value>{0}</value></data>
 <data name="ListSeparator" xml:space="preserve"><value>، </value></data>
@@ -79,9 +78,6 @@
 <data name="Off" xml:space="preserve"><value>إيقاف</value></data>
 <data name="OK" xml:space="preserve"><value>موافق</value></data>
 <data name="Apply" xml:space="preserve"><value>تطبيق</value></data>
-<data name="Cancel" xml:space="preserve"><value>إلغاء</value></data>
-<data name="Yes" xml:space="preserve"><value>نعم</value></data>
-<data name="No" xml:space="preserve"><value>لا</value></data>
 <data name="Close" xml:space="preserve"><value>إغلاق</value></data>
 <data name="Add" xml:space="preserve"><value>إضافة</value></data>
 <data name="Delete" xml:space="preserve"><value>حذف</value></data>
@@ -89,6 +85,7 @@
 <data name="Refresh" xml:space="preserve"><value>تحديث</value></data>
 <data name="StatusOnline" xml:space="preserve"><value>متصل</value></data>
 <data name="StatusAway" xml:space="preserve"><value>بعيد</value></data>
+<data name="StatusMerging" xml:space="preserve"><value>يدمج مشروعًا</value></data>
 <data name="StatusDisconnected" xml:space="preserve"><value>منقطع</value></data>
 <data name="StatusOffline" xml:space="preserve"><value>غير متصل</value></data>
 <data name="UserAway" xml:space="preserve"><value>{0} (بعيد)</value></data>
@@ -114,22 +111,43 @@
 <data name="KeptRoomLabel" xml:space="preserve"><value>غرفة دائمة</value></data>
 <data name="KeptRoomTip" xml:space="preserve"><value>غرفة تستمر دون المضيف وتُحذف بعد 30 يومًا من آخر استخدام (حتى 3 لكل شخص)</value></data>
 <data name="DeleteKeptRoom" xml:space="preserve"><value>حذف الغرفة الدائمة</value></data>
-<data name="DeleteKeptRoomConfirm" xml:space="preserve"><value>سيتم حذف هذه الغرفة الدائمة. سيُحذف محتواها المحفوظ على الخادم وسيغادرها جميع الموجودين فيها. هل تريد المتابعة؟</value></data>
+<data name="DeleteKeptRoomConfirm" xml:space="preserve"><value>سيتم حذف هذه الغرفة الدائمة.
+سيُحذف محتواها المحفوظ على الخادم وسيغادرها جميع الموجودين فيها.
+
+هل تريد المتابعة؟</value></data>
 <data name="UntitledProject" xml:space="preserve"><value>مشروع بلا عنوان</value></data>
 <data name="KeptRoomHistoryTip" xml:space="preserve"><value>اختر غرفة دائمة انضممت إليها من قبل</value></data>
 <data name="NoKeptRoomHistory" xml:space="preserve"><value>لم تنضم إلى أي غرفة دائمة بعد</value></data>
 <data name="KeptRoomMenuTip" xml:space="preserve"><value>يعيد الغرفة الدائمة إلى حالة سابقة أو يحذفها</value></data>
+<data name="OverwriteRoom" xml:space="preserve"><value>استبدال محتوى الغرفة بحالتي</value></data>
+<data name="OverwriteRoomTip" xml:space="preserve"><value>يجعل الغرفة مطابقة لحالتك عندما يرى الآخرون شيئًا مختلفًا</value></data>
+<data name="OverwriteRoomConfirm" xml:space="preserve"><value>سيُستبدل محتوى الغرفة بحالة خطك الزمني.
+سيحصل كل من في الغرفة على حالتك.
+ستُفقد تعديلات الآخرين التي لا تراها.
+
+هل تريد المتابعة؟</value></data>
+<data name="RoomOverwritten" xml:space="preserve"><value>أصبحت الغرفة مطابقة لحالتك.</value></data>
+<data name="OverwriteRoomFailed" xml:space="preserve"><value>تعذّر استبدال محتوى الغرفة.
+انتظر قليلاً ثم حاول مرة أخرى.</value></data>
+<data name="RoomOverwrittenByHost" xml:space="preserve"><value>جعل المضيف الغرفة مطابقة لحالته.</value></data>
 <data name="RestoreKeptRoom" xml:space="preserve"><value>الرجوع إلى حالة سابقة</value></data>
-<data name="RestoreKeptRoomConfirm" xml:space="preserve"><value>سيعود المشروع إلى حالته في {0} لجميع من في الغرفة. تُحفظ الحالة الحالية في السجل، لذا يمكنك التراجع لاحقًا. هل تريد المتابعة؟</value></data>
+<data name="RestoreKeptRoomConfirm" xml:space="preserve"><value>سيعود المشروع إلى حالته في {0} لجميع من في الغرفة.
+تُحفظ الحالة الحالية في السجل، لذا يمكنك التراجع لاحقًا.
+
+هل تريد المتابعة؟</value></data>
 <data name="NoKeptRoomSnapshots" xml:space="preserve"><value>لا توجد حالة سابقة بعد</value></data>
 <data name="KeptRoomRestored" xml:space="preserve"><value>أعاد المالك المشروع إلى حالته في {0}.</value></data>
-<data name="RestoreFailed" xml:space="preserve"><value>تعذّر الرجوع إلى الحالة السابقة. انتظر قليلاً ثم حاول مرة أخرى.</value></data>
-<data name="RoomKeptLimit" xml:space="preserve"><value>يمكنك امتلاك 3 غرف دائمة كحد أقصى. ادخل إلى غرفة لم تعد تستخدمها واضغط "حذف الغرفة الدائمة" قبل إنشاء غرفة جديدة. تُحذف الغرف الدائمة تلقائيًا بعد 30 يومًا من آخر استخدام.</value></data>
+<data name="RestoreFailed" xml:space="preserve"><value>تعذّر الرجوع إلى الحالة السابقة.
+انتظر قليلاً ثم حاول مرة أخرى.</value></data>
+<data name="RoomKeptLimit" xml:space="preserve"><value>يمكنك امتلاك 3 غرف دائمة كحد أقصى.
+ادخل إلى غرفة لم تعد تستخدمها واضغط "حذف الغرفة الدائمة" قبل إنشاء غرفة جديدة.
+تُحذف الغرف الدائمة تلقائيًا بعد 30 يومًا من آخر استخدام.</value></data>
 <data name="CreateRoom" xml:space="preserve"><value>إنشاء غرفة</value></data>
 <data name="JoinExistingRoom" xml:space="preserve"><value>الانضمام إلى غرفة موجودة</value></data>
 <data name="JoinFromClipboard" xml:space="preserve"><value>الانضمام عبر الرابط في الحافظة</value></data>
 <data name="Join" xml:space="preserve"><value>انضمام</value></data>
 <data name="SyncDataTip" xml:space="preserve"><value>يعيد مطابقة مخططك الزمني مع المضيف</value></data>
+<data name="ReconnectingNotice" xml:space="preserve"><value>جارٍ إعادة الاتصال… لن تصل تعديلاتك إلى الآخرين حتى يعود الاتصال</value></data>
 <data name="SyncingNotice" xml:space="preserve"><value>جارٍ المزامنة…</value></data>
 <data name="UnloadableItemLabel" xml:space="preserve"><value>عنصر تعذّر تحميله</value></data>
 <data name="Disconnect" xml:space="preserve"><value>مغادرة</value></data>
@@ -157,6 +175,7 @@
 <data name="ColumnSender" xml:space="preserve"><value>المُرسِل</value></data>
 <data name="ColumnFileName" xml:space="preserve"><value>اسم الملف</value></data>
 <data name="ColumnSize" xml:space="preserve"><value>الحجم</value></data>
+<data name="ColumnRecipients" xml:space="preserve"><value>استلمه</value></data>
 <data name="ColumnAction" xml:space="preserve"><value>إجراء</value></data>
 <data name="DeleteFile" xml:space="preserve"><value>حذف الملف</value></data>
 <data name="OperationRules" xml:space="preserve"><value>قواعد التحرير</value></data>
@@ -192,10 +211,6 @@
 <data name="CannotEditOthersProfile" xml:space="preserve"><value>لا يمكنك تعديل الملفات الشخصية للمشاركين الآخرين.</value></data>
 <data name="Permission" xml:space="preserve"><value>الصلاحيات</value></data>
 <data name="PermissionPreset" xml:space="preserve"><value>إعداد الصلاحيات المسبق</value></data>
-<data name="FullEditDetail" xml:space="preserve"><value>تحرير كامل (كل العمليات مسموحة)</value></data>
-<data name="StandardEditDetail" xml:space="preserve"><value>تحرير قياسي (حذف المشاهد وما شابه مقيّد)</value></data>
-<data name="ReadOnlyDetail" xml:space="preserve"><value>عرض فقط (بدون تحرير)</value></data>
-<data name="LiveMirrorDetail" xml:space="preserve"><value>النسخ المباشر (مزامنة كاملة مع عرض المضيف وتشغيله)</value></data>
 <data name="CustomizeRules" xml:space="preserve"><value>تخصيص القواعد</value></data>
 <data name="AllowAddItems" xml:space="preserve"><value>السماح بإضافة العناصر</value></data>
 <data name="AllowDeleteItems" xml:space="preserve"><value>السماح بحذف العناصر</value></data>
@@ -205,7 +220,6 @@
 <data name="AllowAddScenes" xml:space="preserve"><value>السماح بإضافة المشاهد (المخططات الزمنية)</value></data>
 <data name="AllowDeleteScenes" xml:space="preserve"><value>السماح بحذف المشاهد (المخططات الزمنية)</value></data>
 <data name="AllowSendFiles" xml:space="preserve"><value>السماح بإرسال ملفات المواد</value></data>
-<data name="AutoFollowHost" xml:space="preserve"><value>متابعة موضع المضيف وعرضه تلقائيًا</value></data>
 <data name="Kick" xml:space="preserve"><value>طرد</value></data>
 <data name="SyncFromThisUser" xml:space="preserve"><value>المزامنة مع حالة هذا الشخص</value></data>
 <data name="KickConfirmProfile" xml:space="preserve"><value>هل تريد إخراج «{0}» من الغرفة؟</value></data>
@@ -220,6 +234,8 @@
 <data name="Timeline" xml:space="preserve"><value>المخطط الزمني</value></data>
 <data name="ShowOperatorName" xml:space="preserve"><value>إظهار الأسماء على العناصر قيد التحرير</value></data>
 <data name="ShowOperatorNameHint" xml:space="preserve"><value>عند الإيقاف تُعرض العناصر التي يحررها مشاركون آخرون بلون الإطار فقط</value></data>
+<data name="SharePointer" xml:space="preserve"><value>مشاركة المؤشرات على المخطط الزمني</value></data>
+<data name="SharePointerHint" xml:space="preserve"><value>عند الإيقاف لا يُرسل مؤشرك ولا تظهر مؤشرات المشاركين الآخرين</value></data>
 <data name="FileSharingCache" xml:space="preserve"><value>مشاركة الملفات وذاكرة التخزين المؤقت</value></data>
 <data name="ReceivedFileStorage" xml:space="preserve"><value>طريقة حفظ الملفات المستلمة</value></data>
 <data name="TemporaryStorage" xml:space="preserve"><value>حفظ مؤقت أثناء الجلسة (يُحذف عند الخروج)</value></data>
@@ -230,25 +246,22 @@
 <data name="ConfirmLargeReceiveTip" xml:space="preserve"><value>عند إرسال ملف كبير إليك، يسأل أولًا عما إذا كنت تريد استلامه</value></data>
 <data name="ConfirmSize" xml:space="preserve"><value>السؤال ابتداءً من</value></data>
 <data name="MBOrMore" xml:space="preserve"><value>ميغابايت أو أكثر</value></data>
+<data name="GBOrMore" xml:space="preserve"><value>غيغابايت أو أكثر</value></data>
+<data name="ReceiveLimitLabel" xml:space="preserve"><value>السؤال دائمًا قبل الاستلام ابتداءً من</value></data>
+<data name="ReceiveLimitTip" xml:space="preserve"><value>يسأل قبل استلام الملفات بهذا الحجم أو أكبر حتى عند إيقاف الخيار أعلاه</value></data>
+<data name="RelayLimitLabel" xml:space="preserve"><value>السؤال قبل الإرسال عبر خادم الترحيل ابتداءً من</value></data>
+<data name="RelayLimitTip" xml:space="preserve"><value>يسأل عمّا إذا كان يمكن إرسال الملفات بهذا الحجم أو أكبر عبر خادم الترحيل عند تعذر الإرسال المباشر</value></data>
 <data name="SendLimits" xml:space="preserve"><value>الإرسال</value></data>
 <data name="ConfirmBeforeSend" xml:space="preserve"><value>السؤال قبل إرسال ملفات المواد</value></data>
 <data name="ConfirmBeforeSendTip" xml:space="preserve"><value>يعرض تأكيدًا قبل إرسال ملفات الفيديو والصور والصوت وغيرها تلقائيًا إلى المستخدمين الآخرين</value></data>
 <data name="UseDirectTransfer" xml:space="preserve"><value>إرسال الملفات الكبيرة مباشرة بين المشاركين (WebRTC)</value></data>
 <data name="UseDirectTransferTip" xml:space="preserve"><value>يرسل الملفات بحجم 4 ميغابايت أو أكثر مباشرةً دون خادم الترحيل (يُشارك عنوان IP الخاص بك مع المشارك الآخر)</value></data>
-<data name="DirectTransferAskTitle" xml:space="preserve"><value>طريقة إرسال الملفات</value></data>
-<data name="DirectTransferAskMessage" xml:space="preserve"><value>هل تريد إرسال الملفات الكبيرة (4 ميغابايت أو أكثر) مباشرةً بين المشاركين؟
+<data name="LargeFileRelayConfirm" xml:space="preserve"><value>الملف «{0}» ({1}) كبير، لكن لا يمكن استخدام الإرسال المباشر.
 
-نعم (موصى به): الإرسال المباشر (WebRTC)
-تصل الملفات أسرع ويقل الحمل على خادم الترحيل. لأن الملفات تُرسل مباشرةً، يمكن للمشارك الآخر رؤية عنوان IP الخاص بك.
-إذا تعذّر الاتصال المباشر، يُستخدم خادم الترحيل تلقائيًا (باستثناء الملفات التي حجمها 1 غيغابايت أو أكثر).
+يمكن إرساله أيضًا عبر خادم الترحيل.
+سيستغرق ذلك وقتًا، وقد تتباطأ الاتصالات الأخرى في أثنائه.
 
-لا: استخدام خادم الترحيل دائمًا
-لا تتم مشاركة عنوان IP الخاص بك، لكن الملفات الكبيرة تستغرق وقتًا أطول. لن يمكنك إرسال أو استقبال الملفات التي حجمها 1 غيغابايت أو أكثر.
-
-يمكنك تغيير ذلك لاحقًا من الإعدادات &gt; الملفات.</value></data>
-<data name="LargeFileNoDirectPeer" xml:space="preserve"><value>تُرسل الملفات التي حجمها 1 غيغابايت أو أكثر بالإرسال المباشر فقط. تعذّر إرسال المورد التالي إلى المشاركين الذين لا يمكنهم استخدام الإرسال المباشر (ربما أوقفوه أو يستخدمون إصدارًا أقدم).</value></data>
-<data name="LargeFileDirectDisabled" xml:space="preserve"><value>لا يمكن إرسال الملفات التي حجمها 1 غيغابايت أو أكثر إلا بالإرسال المباشر. لإرسال المورد التالي، شغّل الإرسال المباشر من الإعدادات &gt; الملفات ثم ادخل الغرفة مرة أخرى.</value></data>
-<data name="LargeFileDirectFailed" xml:space="preserve"><value>تمت محاولة الإرسال المباشر لأن حجم الملف 1 غيغابايت أو أكثر، لكن تعذّر الإرسال لأنه لم يمكن الاتصال أو انقطع الاتصال.</value></data>
+هل تريد إرساله عبر خادم الترحيل؟</value></data>
 <data name="ShareableExtensions" xml:space="preserve"><value>الامتدادات القابلة للمشاركة</value></data>
 <data name="SelectAll" xml:space="preserve"><value>تحديد الكل</value></data>
 <data name="DeselectAll" xml:space="preserve"><value>إلغاء تحديد الكل</value></data>
@@ -286,30 +299,38 @@
 <data name="FilesIdle" xml:space="preserve"><value>لا توجد عمليات نقل</value></data>
 <data name="MoreItems" xml:space="preserve"><value>(و{0} أخرى)</value></data>
 <data name="CancelReceiveConfirm" xml:space="preserve"><value>سيتم إيقاف استلام «{0}».
+
 هل أنت متأكد؟</value></data>
 <data name="CancelReceiveTitle" xml:space="preserve"><value>إيقاف الاستلام</value></data>
 <data name="ClearAllConfirm" xml:space="preserve"><value>سيتم حذف جميع ملفات المواد المستلمة.
+
 هل أنت متأكد؟</value></data>
 <data name="ClearAllTitle" xml:space="preserve"><value>تأكيد مسح الكل</value></data>
 <data name="CannotChangeItemTitle" xml:space="preserve"><value>لا يمكن تغيير العنصر</value></data>
-<data name="CannotChangeItemMessage" xml:space="preserve"><value>لا تسمح إعدادات المضيف بنقل العناصر أو تحريرها في هذه الغرفة.
+<data name="CannotChangeItemMessage" xml:space="preserve"><value>لا تسمح إعدادات المضيف بهذا التغيير.
 سيُعاد التغيير إلى حالة المضيف.</value></data>
 <data name="SyncAllConfirm" xml:space="preserve"><value>سيتم استبدال المخطط الزمني لجميع المشاركين بمخططك.
+
 هل تريد المتابعة؟</value></data>
 <data name="DeepLinkRegistered" xml:space="preserve"><value>تم تسجيل رابط الويب العميق (ymm4-multi-user-edit://) في Windows.</value></data>
 <data name="RegisterDone" xml:space="preserve"><value>اكتمل التسجيل</value></data>
 <data name="DeepLinkUnregistered" xml:space="preserve"><value>تم إلغاء تسجيل رابط الويب العميق (ymm4-multi-user-edit://).</value></data>
 <data name="UnregisterDone" xml:space="preserve"><value>تم إلغاء التسجيل</value></data>
-<data name="KickConfirm" xml:space="preserve"><value>هل تريد طرد {0} من الغرفة؟</value></data>
-<data name="KickConfirmTitle" xml:space="preserve"><value>تأكيد الطرد</value></data>
 <data name="SceneUnavailableTitle" xml:space="preserve"><value>تعذّر تجهيز مشهد</value></data>
 <data name="SceneUnavailableLead" xml:space="preserve"><value>تعذّر تجهيز المشهد التالي على هذا الجهاز.</value></data>
 <data name="SceneUnavailableNote" xml:space="preserve"><value>لن يُعرض محتواه.</value></data>
 <data name="SyncFromConfirm" xml:space="preserve"><value>سيتم حذف جميع العناصر في مخططك الزمني الحالي ومزامنته مع حالة {0}.
+
 هل تريد المتابعة؟</value></data>
 <data name="PeerSyncedData" xml:space="preserve"><value>قام {0} بمزامنة البيانات.</value></data>
-<data name="InitialSyncConfirm" xml:space="preserve"><value>للانضمام إلى الغرفة، سيتم حذف جميع العناصر في مخططك الزمني الحالي ومزامنته مع حالة المضيف.
-هل تريد الحذف وبدء المزامنة؟</value></data>
+<data name="InitialSyncConfirm" xml:space="preserve"><value>عند الانضمام إلى الغرفة تتم مزامنتك مع حالة المضيف.
+ستُحذف كل العناصر في خطك الزمني الحالي.
+
+هل تريد بدء المزامنة؟</value></data>
+<data name="KeptRoomSyncConfirm" xml:space="preserve"><value>سيُعاد تحميل أحدث محتوى محفوظ في الغرفة.
+سيُستبدل خطك الزمني الحالي بهذا المحتوى.
+
+هل تريد بدء المزامنة؟</value></data>
 <data name="InitialSyncTitle" xml:space="preserve"><value>تأكيد المزامنة الأولية</value></data>
 <data name="SceneDefaultName" xml:space="preserve"><value>المشهد {0}</value></data>
 <data name="MediaNotReceivedTitle" xml:space="preserve"><value>تعذّر استلام ملفات الفيديو أو الصوت</value></data>
@@ -347,6 +368,13 @@
 يُرجى إنشاء غرفة جديدة.</value></data>
 <data name="RoomNotFound" xml:space="preserve"><value>الغرفة غير موجودة. تحقق من معرّف الغرفة.</value></data>
 <data name="KickedMessage" xml:space="preserve"><value>طردك المضيف من الغرفة وتم قطع الاتصال.</value></data>
+<data name="HostAbsentOnJoinTitle" xml:space="preserve"><value>تعذّر الانضمام إلى الغرفة</value></data>
+<data name="HostAbsentOnJoin" xml:space="preserve"><value>انقطع اتصال المضيف، لذا تعذّر استلام محتوى الغرفة.
+
+يُرجى الانضمام مرة أخرى بعد عودة المضيف.</value></data>
+<data name="LeftForAnotherProjectTitle" xml:space="preserve"><value>تمت مغادرة الغرفة</value></data>
+<data name="LeftForAnotherProject" xml:space="preserve"><value>تمت مغادرة الغرفة لأنه تم فتح مشروع آخر.
+لم يتغير محتوى الغرفة.</value></data>
 <data name="KickedTitle" xml:space="preserve"><value>إشعار الطرد</value></data>
 <data name="HostNoResponse" xml:space="preserve"><value>مرّت نحو {1:0} دقيقة منذ انقطاع الاتصال بـ {0} ولا توجد استجابة.
 ربما توقف YMM4 عن العمل أو انقطع الاتصال.
@@ -360,7 +388,7 @@
 
 هل تريد الاحتفاظ بالمخطط الزمني الذي أنشأتموه معًا في هذا المشروع؟
 نعم: الاحتفاظ به ومواصلة التحرير.
-لا: حذف كل العناصر التي أُضيفت أثناء التحرير التعاوني.</value></data>
+لا: حذف كل العناصر في المخطط الزمني. لا يمكن التراجع عن ذلك.</value></data>
 <data name="RoomEndedTitle" xml:space="preserve"><value>انتهت الغرفة</value></data>
 <data name="SendBlockedAll" xml:space="preserve"><value>لا تسمح إعدادات المضيف بإرسال ملفات المواد في هذه الغرفة.</value></data>
 <data name="SendBlockedVideo" xml:space="preserve"><value>لا تسمح إعدادات المضيف بإرسال ملفات الفيديو في هذه الغرفة.</value></data>
@@ -374,6 +402,9 @@
 <data name="CannotAddItemTitle" xml:space="preserve"><value>لا يمكن إضافة العنصر</value></data>
 <data name="AddNotAllowed" xml:space="preserve"><value>لا تسمح إعدادات المضيف بإضافة العناصر في هذه الغرفة.
 تمت إزالة العناصر المضافة.</value></data>
+<data name="CannotChangeSceneTitle" xml:space="preserve"><value>لا يمكن تغيير المشاهد</value></data>
+<data name="SceneChangeNotAllowed" xml:space="preserve"><value>تقيّد إعدادات المضيف إضافة المشاهد أو إعادة ترتيبها أو حذفها في هذه الغرفة.
+تمت استعادة المشاهد.</value></data>
 <data name="CustomVoiceAsk" xml:space="preserve"><value>تستخدم الشخصية «{0}» صوتًا مخصصًا.
 لا تتم مشاركة ملفات الصوت، لذا اختر مجلد الصوت الموجود على جهازك.
 
@@ -420,14 +451,19 @@
 <data name="CorruptedTitle" xml:space="preserve"><value>لم يصل ملف بشكل صحيح</value></data>
 <data name="CorruptedLead" xml:space="preserve"><value>تم تجاهل الملف التالي لأن محتواه لم يطابق ما لدى المُرسِل.</value></data>
 <data name="NetHttpStatus" xml:space="preserve"><value>أعاد الخادم HTTP {0}.</value></data>
-<data name="NetTls" xml:space="preserve"><value>تعذّر التحقق من الاتصال المشفّر. قد يكون السبب فحص حركة المرور من برنامج الحماية أو وكيل.</value></data>
+<data name="NetTls" xml:space="preserve"><value>تعذّر التحقق من الاتصال المشفّر.
+قد يكون السبب فحص حركة المرور من برنامج الحماية أو وكيل.</value></data>
 <data name="NetWebSocket" xml:space="preserve"><value>تعذّر إنشاء الاتصال ({0}).</value></data>
 <data name="NetTimeout" xml:space="preserve"><value>لم يستجب الخادم (انتهت المهلة).</value></data>
-<data name="NetDns" xml:space="preserve"><value>تعذّر تحليل اسم الخادم (DNS). قد يحل التغيير إلى DNS آخر (مثل 1.1.1.1) المشكلة.</value></data>
-<data name="NetNoResponse" xml:space="preserve"><value>تعذّر الاتصال بالخادم (لا استجابة). قد يكون برنامج الحماية أو الموجّه يحظر المنفذ 443.</value></data>
+<data name="NetDns" xml:space="preserve"><value>تعذّر تحليل اسم الخادم (DNS).
+قد يحل التغيير إلى DNS آخر (مثل 1.1.1.1) المشكلة.</value></data>
+<data name="NetNoResponse" xml:space="preserve"><value>تعذّر الاتصال بالخادم (لا استجابة).
+قد يكون برنامج الحماية أو الموجّه يحظر المنفذ 443.</value></data>
 <data name="NetRefused" xml:space="preserve"><value>رفض الخادم الاتصال.</value></data>
-<data name="NetUnreachable" xml:space="preserve"><value>لا يوجد مسار إلى الخادم. ربما لا يدعم اتصالك IPv4.</value></data>
-<data name="NetBlocked" xml:space="preserve"><value>تم حظر الاتصال. تحقق من إعدادات برنامج الحماية.</value></data>
+<data name="NetUnreachable" xml:space="preserve"><value>لا يوجد مسار إلى الخادم.
+ربما لا يدعم اتصالك IPv4.</value></data>
+<data name="NetBlocked" xml:space="preserve"><value>تم حظر الاتصال.
+تحقق من إعدادات برنامج الحماية.</value></data>
 <data name="NetFailed" xml:space="preserve"><value>فشل الاتصال ({0}).</value></data>
 <data name="MissingHereTitle" xml:space="preserve"><value>إضافات أو خطوط مفقودة</value></data>
 <data name="MissingThereTitle" xml:space="preserve"><value>يوجد ما ينقص لدى الطرف الآخر</value></data>
@@ -462,15 +498,76 @@
 <data name="Scripts" xml:space="preserve"><value>النصوص</value></data>
 <data name="ScriptAddToTimeline" xml:space="preserve"><value>إضافة إلى المخطط الزمني</value></data>
 <data name="ScriptDelete" xml:space="preserve"><value>حذف</value></data>
-<data name="ScriptCharacterMissing" xml:space="preserve"><value>الشخصية "{0}" غير موجودة في YMM4 على هذا الجهاز. تحقق من إعدادات الشخصيات.</value></data>
-<data name="ScriptGenerateFailed" xml:space="preserve"><value>تعذّرت إضافة العنصر الصوتي. ربما يكون YMM4 مشغولاً بمهمة أخرى. انتظر قليلاً ثم حاول مرة أخرى.</value></data>
-<data name="RoomIdentityRejected" xml:space="preserve"><value>تعذّر الانضمام لأن اتصالاً آخر للمستخدم نفسه موجود بالفعل في الغرفة. انتظر قليلاً ثم حاول مرة أخرى.</value></data>
-<data name="RoomRateLimited" xml:space="preserve"><value>تم إنشاء عدد كبير جدًا من الغرف في وقت قصير. انتظر قليلاً ثم حاول مرة أخرى.</value></data>
-<data name="RoomJoinRateLimited" xml:space="preserve"><value>محاولات انضمام كثيرة جدًا في وقت قصير. انتظر قليلاً ثم حاول مرة أخرى.</value></data>
+<data name="ScriptCharacterMissing" xml:space="preserve"><value>الشخصية "{0}" غير موجودة في YMM4 على هذا الجهاز.
+تحقق من إعدادات الشخصيات.</value></data>
+<data name="ScriptGenerateFailed" xml:space="preserve"><value>تعذّرت إضافة العنصر الصوتي.
+ربما يكون YMM4 مشغولاً بمهمة أخرى.
+انتظر قليلاً ثم حاول مرة أخرى.</value></data>
+<data name="RoomIdentityRejected" xml:space="preserve"><value>تعذّر الانضمام لأن اتصالاً آخر للمستخدم نفسه موجود بالفعل في الغرفة.
+انتظر قليلاً ثم حاول مرة أخرى.</value></data>
+<data name="RoomRateLimited" xml:space="preserve"><value>تم إنشاء عدد كبير جدًا من الغرف في وقت قصير.
+انتظر قليلاً ثم حاول مرة أخرى.</value></data>
+<data name="RoomJoinRateLimited" xml:space="preserve"><value>محاولات انضمام كثيرة جدًا في وقت قصير.
+انتظر قليلاً ثم حاول مرة أخرى.</value></data>
 <data name="KeptRoomTooLargeQuestion" xml:space="preserve"><value>لا يمكن تحميل هذه الغرفة الدائمة لأن سجل التعديلات المحفوظ أصبح كبيرًا جدًا.
-هل تريد المتابعة من آخر حالة محفوظة؟ ستُفقد التعديلات التي تمت بعدها.
+هل تريد المتابعة من آخر حالة محفوظة؟
+ستُفقد التعديلات التي تمت بعدها.
 
 اختر "لا" لمغادرة الغرفة.</value></data>
-<data name="KeptRoomDiscardFailed" xml:space="preserve"><value>تعذّر إرجاع الغرفة الدائمة إلى آخر حالة محفوظة. انتظر قليلاً ثم حاول مرة أخرى.</value></data>
-<data name="RoomTooLarge" xml:space="preserve"><value>لا يمكنك الانضمام إلى هذه الغرفة الدائمة لأن سجل التعديلات المحفوظ أصبح كبيرًا جدًا. انتظر حتى ينضم منشئ الغرفة ويستعيدها.</value></data>
+<data name="KeptRoomDiscardFailed" xml:space="preserve"><value>تعذّر إرجاع الغرفة الدائمة إلى آخر حالة محفوظة.
+انتظر قليلاً ثم حاول مرة أخرى.</value></data>
+<data name="RoomTooLarge" xml:space="preserve"><value>لا يمكنك الانضمام إلى هذه الغرفة الدائمة لأن سجل التعديلات المحفوظ أصبح كبيرًا جدًا.
+انتظر حتى ينضم منشئ الغرفة ويستعيدها.</value></data>
+<data name="SnapshotDownloadFailed" xml:space="preserve"><value>تمت مغادرة الغرفة لتعذّر استلام محتواها.
+انتظر قليلاً ثم انضم مرة أخرى.</value></data>
+<data name="CopyFailed" xml:space="preserve"><value>تعذّر النسخ لأن تطبيقًا آخر يستخدم الحافظة.
+حاول مرة أخرى.</value></data>
+<data name="RecipientReceived" xml:space="preserve"><value>تم</value></data>
+<data name="RecipientWaiting" xml:space="preserve"><value>لم يستلم</value></data>
+<data name="ToggleRecipients" xml:space="preserve"><value>إظهار أو إخفاء من استلم الملف</value></data>
+<data name="LinkProject" xml:space="preserve"><value>ربط</value></data>
+<data name="LinkProjectTip" xml:space="preserve"><value>يحفظ محتوى الغرفة في ملف مشروع ويستخدم الملف نفسه عند الانضمام لاحقًا</value></data>
+<data name="LinkedProjectLabel" xml:space="preserve"><value>المشروع</value></data>
+<data name="NoLinkedProject" xml:space="preserve"><value>غير مرتبط</value></data>
+<data name="LinkProjectConfirm" xml:space="preserve"><value>سيتم استبدال محتوى "{0}" بالمحتوى الحالي للغرفة وربطه.
+
+هل تريد المتابعة؟</value></data>
+<data name="LinkAfterSync" xml:space="preserve"><value>يرجى المحاولة مرة أخرى بعد انتهاء المزامنة.</value></data>
+<data name="LinkProjectFailed" xml:space="preserve"><value>تعذر الربط لأنه لم يمكن حفظ ملف المشروع.
+يرجى التحقق من موقع الحفظ.</value></data>
+<data name="ProjectFileFilter" xml:space="preserve"><value>مشروع YMM4 (*.ymmp)|*.ymmp</value></data>
+<data name="LinkedSyncConfirm" xml:space="preserve"><value>سيتم تحميل الغرفة واستبدال المخطط الزمني الحالي.
+إذا وُجدت اختلافات فيمكنك مقارنتها بعد ذلك والاحتفاظ بتغييراتك.
+
+هل تريد المتابعة؟</value></data>
+<data name="JoinMergeConfirm" xml:space="preserve"><value>هل تريد دمج عناصر المخطط الزمني الحالي في الغرفة؟
+
+إذا لم تدمجها، فستُحذف كل عناصرك الحالية.
+وسيُستبدل المخطط الزمني بمحتوى الغرفة.
+
+إذا ألغيت، فلن تنضم إلى الغرفة.</value></data>
+<data name="MergeNothing" xml:space="preserve"><value>لا توجد اختلافات يمكن دمجها.</value></data>
+<data name="MergeTitle" xml:space="preserve"><value>دمج المشروع</value></data>
+<data name="MergeSummary" xml:space="preserve"><value>لي {0}، الغرفة {1} (تعارضات {2})</value></data>
+<data name="MergeMine" xml:space="preserve"><value>لي</value></data>
+<data name="MergeRoom" xml:space="preserve"><value>الغرفة</value></data>
+<data name="MergeAllMine" xml:space="preserve"><value>يستخدم كل ما لدي</value></data>
+<data name="MergeAllRoom" xml:space="preserve"><value>يستخدم كل ما في الغرفة</value></data>
+<data name="MergeItem" xml:space="preserve"><value>العنصر</value></data>
+<data name="MergeNone" xml:space="preserve"><value>لا شيء</value></data>
+<data name="MergeOn" xml:space="preserve"><value>تشغيل</value></data>
+<data name="MergeOff" xml:space="preserve"><value>إيقاف</value></data>
+<data name="MergeCount" xml:space="preserve"><value>{0} عناصر</value></data>
+<data name="MergeDetails" xml:space="preserve"><value>إعدادات تفصيلية</value></data>
+<data name="MergeContentDiffers" xml:space="preserve"><value>المحتوى مختلف</value></data>
+<data name="MergeNotAllowed" xml:space="preserve"><value>ليس لديك إذن لذلك في هذه الغرفة</value></data>
+<data name="MergeCloseConfirm" xml:space="preserve"><value>هل تريد الإغلاق دون نقل تغييراتك إلى الغرفة؟</value></data>
+<data name="MergeSkipped" xml:space="preserve"><value>تعذر تطبيق {0} من التغييرات لأن شخصًا ما يحرر العنصر أو لأنه حُذف بالفعل.</value></data>
+<data name="MergeAfterSync" xml:space="preserve"><value>ما زالت المزامنة مع الغرفة جارية.
+طبّق مرة أخرى بعد انتهائها.</value></data>
+<data name="MergeRoomChanged" xml:space="preserve"><value>تغيرت الغرفة أثناء المراجعة.
+يرجى التحقق من {0} من العناصر مرة أخرى.</value></data>
+<data name="MergeFailed" xml:space="preserve"><value>تعذر تطبيق التغييرات على الغرفة.</value></data>
+<data name="MergePrevious" xml:space="preserve"><value>ينتقل إلى الاختلاف السابق</value></data>
+<data name="MergeNext" xml:space="preserve"><value>ينتقل إلى الاختلاف التالي</value></data>
 </root>

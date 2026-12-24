@@ -67,7 +67,6 @@
 <data name="DefaultUserName" xml:space="preserve"><value>Pengguna</value></data>
 <data name="Collaborator" xml:space="preserve"><value>Kolaborator</value></data>
 <data name="OtherParticipant" xml:space="preserve"><value>Peserta lain</value></data>
-<data name="ThisUser" xml:space="preserve"><value>Pengguna ini</value></data>
 <data name="Me" xml:space="preserve"><value>Saya</value></data>
 <data name="Honorific" xml:space="preserve"><value>{0}</value></data>
 <data name="ListSeparator" xml:space="preserve"><value>, </value></data>
@@ -79,9 +78,6 @@
 <data name="Off" xml:space="preserve"><value>Nonaktif</value></data>
 <data name="OK" xml:space="preserve"><value>OK</value></data>
 <data name="Apply" xml:space="preserve"><value>Terapkan</value></data>
-<data name="Cancel" xml:space="preserve"><value>Batal</value></data>
-<data name="Yes" xml:space="preserve"><value>Ya</value></data>
-<data name="No" xml:space="preserve"><value>Tidak</value></data>
 <data name="Close" xml:space="preserve"><value>Tutup</value></data>
 <data name="Add" xml:space="preserve"><value>Tambah</value></data>
 <data name="Delete" xml:space="preserve"><value>Hapus</value></data>
@@ -89,6 +85,7 @@
 <data name="Refresh" xml:space="preserve"><value>Muat ulang</value></data>
 <data name="StatusOnline" xml:space="preserve"><value>Daring</value></data>
 <data name="StatusAway" xml:space="preserve"><value>Sedang pergi</value></data>
+<data name="StatusMerging" xml:space="preserve"><value>Menggabungkan proyek</value></data>
 <data name="StatusDisconnected" xml:space="preserve"><value>Terputus</value></data>
 <data name="StatusOffline" xml:space="preserve"><value>Luring</value></data>
 <data name="UserAway" xml:space="preserve"><value>{0} (Sedang pergi)</value></data>
@@ -114,22 +111,43 @@
 <data name="KeptRoomLabel" xml:space="preserve"><value>Ruang permanen</value></data>
 <data name="KeptRoomTip" xml:space="preserve"><value>Ruang yang tetap berjalan tanpa host dan dihapus 30 hari setelah terakhir digunakan (maksimal 3 per orang)</value></data>
 <data name="DeleteKeptRoom" xml:space="preserve"><value>Hapus ruang permanen</value></data>
-<data name="DeleteKeptRoomConfirm" xml:space="preserve"><value>Ruang permanen ini akan dihapus. Isinya yang tersimpan di server akan hilang dan semua orang di dalamnya akan keluar. Lanjutkan?</value></data>
+<data name="DeleteKeptRoomConfirm" xml:space="preserve"><value>Ruang permanen ini akan dihapus.
+Isinya yang tersimpan di server akan hilang dan semua orang di dalamnya akan keluar.
+
+Lanjutkan?</value></data>
 <data name="UntitledProject" xml:space="preserve"><value>Proyek tanpa judul</value></data>
 <data name="KeptRoomHistoryTip" xml:space="preserve"><value>Pilih ruang permanen yang pernah diikuti</value></data>
 <data name="NoKeptRoomHistory" xml:space="preserve"><value>Belum pernah bergabung ke ruang permanen</value></data>
 <data name="KeptRoomMenuTip" xml:space="preserve"><value>Mengembalikan ruang permanen ke keadaan sebelumnya atau menghapusnya</value></data>
+<data name="OverwriteRoom" xml:space="preserve"><value>Timpa ruang dengan keadaan saya</value></data>
+<data name="OverwriteRoomTip" xml:space="preserve"><value>Menyamakan ruang dengan keadaan Anda saat orang lain melihat hal yang berbeda</value></data>
+<data name="OverwriteRoomConfirm" xml:space="preserve"><value>Isi ruang akan ditimpa dengan timeline Anda.
+Semua orang di ruang akan mendapatkan keadaan Anda.
+Editan orang lain yang tidak Anda lihat akan hilang.
+
+Lanjutkan?</value></data>
+<data name="RoomOverwritten" xml:space="preserve"><value>Ruang kini sama dengan keadaan Anda.</value></data>
+<data name="OverwriteRoomFailed" xml:space="preserve"><value>Tidak dapat menimpa ruang.
+Tunggu sebentar lalu coba lagi.</value></data>
+<data name="RoomOverwrittenByHost" xml:space="preserve"><value>Host menyamakan ruang dengan keadaannya.</value></data>
 <data name="RestoreKeptRoom" xml:space="preserve"><value>Kembalikan ke kondisi sebelumnya</value></data>
-<data name="RestoreKeptRoomConfirm" xml:space="preserve"><value>Proyek akan kembali ke kondisi pada {0} untuk semua orang di ruang. Kondisi saat ini disimpan di riwayat sehingga bisa dibatalkan nanti. Lanjutkan?</value></data>
+<data name="RestoreKeptRoomConfirm" xml:space="preserve"><value>Proyek akan kembali ke kondisi pada {0} untuk semua orang di ruang.
+Kondisi saat ini disimpan di riwayat sehingga bisa dibatalkan nanti.
+
+Lanjutkan?</value></data>
 <data name="NoKeptRoomSnapshots" xml:space="preserve"><value>Belum ada kondisi sebelumnya</value></data>
 <data name="KeptRoomRestored" xml:space="preserve"><value>Pemilik mengembalikan proyek ke kondisi pada {0}.</value></data>
-<data name="RestoreFailed" xml:space="preserve"><value>Tidak dapat mengembalikan kondisi sebelumnya. Tunggu sebentar lalu coba lagi.</value></data>
-<data name="RoomKeptLimit" xml:space="preserve"><value>Anda dapat memiliki hingga 3 ruang permanen. Masuk ke ruang yang tidak lagi dipakai dan tekan "Hapus ruang permanen" sebelum membuat yang baru. Ruang permanen dihapus otomatis 30 hari setelah terakhir digunakan.</value></data>
+<data name="RestoreFailed" xml:space="preserve"><value>Tidak dapat mengembalikan kondisi sebelumnya.
+Tunggu sebentar lalu coba lagi.</value></data>
+<data name="RoomKeptLimit" xml:space="preserve"><value>Anda dapat memiliki hingga 3 ruang permanen.
+Masuk ke ruang yang tidak lagi dipakai dan tekan "Hapus ruang permanen" sebelum membuat yang baru.
+Ruang permanen dihapus otomatis 30 hari setelah terakhir digunakan.</value></data>
 <data name="CreateRoom" xml:space="preserve"><value>Buat ruang</value></data>
 <data name="JoinExistingRoom" xml:space="preserve"><value>Gabung ke ruang yang ada</value></data>
 <data name="JoinFromClipboard" xml:space="preserve"><value>Gabung dari tautan di papan klip</value></data>
 <data name="Join" xml:space="preserve"><value>Gabung</value></data>
 <data name="SyncDataTip" xml:space="preserve"><value>Menyamakan kembali isi timeline dengan milik host</value></data>
+<data name="ReconnectingNotice" xml:space="preserve"><value>Menghubungkan kembali… Orang lain tidak akan menerima editan Anda sampai koneksi pulih</value></data>
 <data name="SyncingNotice" xml:space="preserve"><value>Menyinkronkan…</value></data>
 <data name="UnloadableItemLabel" xml:space="preserve"><value>Item tidak dapat dimuat</value></data>
 <data name="Disconnect" xml:space="preserve"><value>Keluar</value></data>
@@ -157,6 +175,7 @@
 <data name="ColumnSender" xml:space="preserve"><value>Pengirim</value></data>
 <data name="ColumnFileName" xml:space="preserve"><value>Nama file</value></data>
 <data name="ColumnSize" xml:space="preserve"><value>Ukuran</value></data>
+<data name="ColumnRecipients" xml:space="preserve"><value>Diterima oleh</value></data>
 <data name="ColumnAction" xml:space="preserve"><value>Aksi</value></data>
 <data name="DeleteFile" xml:space="preserve"><value>Hapus file</value></data>
 <data name="OperationRules" xml:space="preserve"><value>Aturan pengeditan</value></data>
@@ -192,10 +211,6 @@
 <data name="CannotEditOthersProfile" xml:space="preserve"><value>Anda tidak dapat mengedit profil peserta lain.</value></data>
 <data name="Permission" xml:space="preserve"><value>Izin</value></data>
 <data name="PermissionPreset" xml:space="preserve"><value>Preset izin</value></data>
-<data name="FullEditDetail" xml:space="preserve"><value>Edit penuh (semua diizinkan)</value></data>
-<data name="StandardEditDetail" xml:space="preserve"><value>Edit standar (hapus adegan dan sejenisnya dibatasi)</value></data>
-<data name="ReadOnlyDetail" xml:space="preserve"><value>Hanya lihat (tidak bisa mengedit)</value></data>
-<data name="LiveMirrorDetail" xml:space="preserve"><value>Pencerminan langsung (sinkron penuh dengan layar dan pemutaran host)</value></data>
 <data name="CustomizeRules" xml:space="preserve"><value>Sesuaikan aturan</value></data>
 <data name="AllowAddItems" xml:space="preserve"><value>Izinkan menambah item</value></data>
 <data name="AllowDeleteItems" xml:space="preserve"><value>Izinkan menghapus item</value></data>
@@ -205,7 +220,6 @@
 <data name="AllowAddScenes" xml:space="preserve"><value>Izinkan menambah adegan (timeline)</value></data>
 <data name="AllowDeleteScenes" xml:space="preserve"><value>Izinkan menghapus adegan (timeline)</value></data>
 <data name="AllowSendFiles" xml:space="preserve"><value>Izinkan mengirim file materi</value></data>
-<data name="AutoFollowHost" xml:space="preserve"><value>Otomatis mengikuti posisi dan tampilan host</value></data>
 <data name="Kick" xml:space="preserve"><value>Keluarkan</value></data>
 <data name="SyncFromThisUser" xml:space="preserve"><value>Sinkronkan ke kondisi orang ini</value></data>
 <data name="KickConfirmProfile" xml:space="preserve"><value>Keluarkan "{0}" dari ruang?</value></data>
@@ -220,6 +234,8 @@
 <data name="Timeline" xml:space="preserve"><value>Timeline</value></data>
 <data name="ShowOperatorName" xml:space="preserve"><value>Tampilkan nama pada item yang sedang diedit</value></data>
 <data name="ShowOperatorNameHint" xml:space="preserve"><value>Jika dinonaktifkan, item yang sedang diedit peserta lain hanya ditandai dengan warna bingkai</value></data>
+<data name="SharePointer" xml:space="preserve"><value>Bagikan penunjuk di linimasa</value></data>
+<data name="SharePointerHint" xml:space="preserve"><value>Jika dinonaktifkan, penunjuk Anda tidak dikirim dan penunjuk peserta lain tidak ditampilkan</value></data>
 <data name="FileSharingCache" xml:space="preserve"><value>Berbagi file dan cache</value></data>
 <data name="ReceivedFileStorage" xml:space="preserve"><value>Cara menyimpan file yang diterima</value></data>
 <data name="TemporaryStorage" xml:space="preserve"><value>Simpan sementara selama sesi (dihapus saat keluar)</value></data>
@@ -230,25 +246,22 @@
 <data name="ConfirmLargeReceiveTip" xml:space="preserve"><value>Saat file besar dikirim, tanyakan dulu apakah akan diterima</value></data>
 <data name="ConfirmSize" xml:space="preserve"><value>Tanyakan mulai</value></data>
 <data name="MBOrMore" xml:space="preserve"><value>MB atau lebih</value></data>
+<data name="GBOrMore" xml:space="preserve"><value>GB atau lebih</value></data>
+<data name="ReceiveLimitLabel" xml:space="preserve"><value>Selalu tanyakan sebelum menerima mulai</value></data>
+<data name="ReceiveLimitTip" xml:space="preserve"><value>Menanyakan sebelum menerima file berukuran ini atau lebih meskipun opsi di atas nonaktif</value></data>
+<data name="RelayLimitLabel" xml:space="preserve"><value>Tanyakan sebelum mengirim lewat server relay mulai</value></data>
+<data name="RelayLimitTip" xml:space="preserve"><value>Menanyakan apakah file berukuran ini atau lebih boleh dikirim lewat server relay saat pengiriman langsung tidak tersedia</value></data>
 <data name="SendLimits" xml:space="preserve"><value>Pengiriman</value></data>
 <data name="ConfirmBeforeSend" xml:space="preserve"><value>Tanyakan sebelum mengirim file materi</value></data>
 <data name="ConfirmBeforeSendTip" xml:space="preserve"><value>Menampilkan konfirmasi sebelum video, gambar, audio, dan file lain dikirim otomatis ke pengguna lain</value></data>
 <data name="UseDirectTransfer" xml:space="preserve"><value>Kirim file besar langsung antarpeserta (WebRTC)</value></data>
 <data name="UseDirectTransferTip" xml:space="preserve"><value>Mengirim file 4 MB atau lebih secara langsung tanpa server relay (alamat IP Anda dibagikan ke peserta lain)</value></data>
-<data name="DirectTransferAskTitle" xml:space="preserve"><value>Cara mengirim file</value></data>
-<data name="DirectTransferAskMessage" xml:space="preserve"><value>Kirim file besar (4 MB atau lebih) langsung antarpeserta?
+<data name="LargeFileRelayConfirm" xml:space="preserve"><value>"{0}" ({1}) adalah file besar, tetapi pengiriman langsung tidak dapat digunakan.
 
-Ya (disarankan): Pengiriman langsung (WebRTC)
-File sampai lebih cepat dan beban server relay berkurang. Karena dikirim langsung, peserta lain dapat melihat alamat IP Anda.
-Jika koneksi langsung tidak memungkinkan, server relay digunakan secara otomatis (kecuali file berukuran 1 GB atau lebih).
+File ini tetap dapat dikirim melalui server relay.
+Pengiriman memerlukan waktu dan komunikasi lain mungkin melambat selama itu.
 
-Tidak: Selalu gunakan server relay
-Alamat IP Anda tidak dibagikan, tetapi file besar membutuhkan waktu lebih lama. File berukuran 1 GB atau lebih tidak dapat dikirim atau diterima.
-
-Anda dapat mengubahnya nanti di Pengaturan &gt; File.</value></data>
-<data name="LargeFileNoDirectPeer" xml:space="preserve"><value>File berukuran 1 GB atau lebih hanya dikirim melalui pengiriman langsung. Aset berikut tidak dapat dikirim ke peserta yang tidak dapat menggunakan pengiriman langsung (mungkin mereka menonaktifkannya atau memakai versi lama).</value></data>
-<data name="LargeFileDirectDisabled" xml:space="preserve"><value>File berukuran 1 GB atau lebih hanya dapat dikirim melalui pengiriman langsung. Untuk mengirim aset berikut, aktifkan pengiriman langsung di Pengaturan &gt; File lalu masuk ke ruang lagi.</value></data>
-<data name="LargeFileDirectFailed" xml:space="preserve"><value>Pengiriman langsung dicoba karena ukuran file 1 GB atau lebih, tetapi file tidak dapat dikirim karena koneksi gagal dibuat atau terputus.</value></data>
+Kirim melalui server relay?</value></data>
 <data name="ShareableExtensions" xml:space="preserve"><value>Ekstensi yang dapat dibagikan</value></data>
 <data name="SelectAll" xml:space="preserve"><value>Pilih semua</value></data>
 <data name="DeselectAll" xml:space="preserve"><value>Batalkan semua</value></data>
@@ -286,30 +299,38 @@ Anda dapat mengubahnya nanti di Pengaturan &gt; File.</value></data>
 <data name="FilesIdle" xml:space="preserve"><value>Tidak ada transfer</value></data>
 <data name="MoreItems" xml:space="preserve"><value>(dan {0} lainnya)</value></data>
 <data name="CancelReceiveConfirm" xml:space="preserve"><value>Penerimaan "{0}" akan dihentikan.
+
 Lanjutkan?</value></data>
 <data name="CancelReceiveTitle" xml:space="preserve"><value>Hentikan penerimaan</value></data>
 <data name="ClearAllConfirm" xml:space="preserve"><value>Semua file materi yang diterima akan dihapus.
+
 Lanjutkan?</value></data>
 <data name="ClearAllTitle" xml:space="preserve"><value>Konfirmasi hapus semua</value></data>
 <data name="CannotChangeItemTitle" xml:space="preserve"><value>Item tidak dapat diubah</value></data>
-<data name="CannotChangeItemMessage" xml:space="preserve"><value>Pengaturan host tidak mengizinkan memindah atau mengedit item di ruang ini.
+<data name="CannotChangeItemMessage" xml:space="preserve"><value>Pengaturan host tidak mengizinkan perubahan ini.
 Perubahan akan dikembalikan ke kondisi host.</value></data>
 <data name="SyncAllConfirm" xml:space="preserve"><value>Timeline semua peserta akan ditimpa dengan milik Anda.
+
 Lanjutkan?</value></data>
 <data name="DeepLinkRegistered" xml:space="preserve"><value>Tautan dalam web (ymm4-multi-user-edit://) telah didaftarkan ke Windows.</value></data>
 <data name="RegisterDone" xml:space="preserve"><value>Pendaftaran selesai</value></data>
 <data name="DeepLinkUnregistered" xml:space="preserve"><value>Pendaftaran tautan dalam web (ymm4-multi-user-edit://) telah dibatalkan.</value></data>
 <data name="UnregisterDone" xml:space="preserve"><value>Pembatalan selesai</value></data>
-<data name="KickConfirm" xml:space="preserve"><value>Keluarkan {0} dari ruang?</value></data>
-<data name="KickConfirmTitle" xml:space="preserve"><value>Konfirmasi keluarkan</value></data>
 <data name="SceneUnavailableTitle" xml:space="preserve"><value>Adegan tidak dapat disiapkan</value></data>
 <data name="SceneUnavailableLead" xml:space="preserve"><value>Adegan berikut tidak dapat disiapkan di PC ini.</value></data>
 <data name="SceneUnavailableNote" xml:space="preserve"><value>Isinya tidak akan ditampilkan.</value></data>
 <data name="SyncFromConfirm" xml:space="preserve"><value>Semua item di timeline saat ini akan dihapus dan disinkronkan ke kondisi {0}.
+
 Lanjutkan?</value></data>
 <data name="PeerSyncedData" xml:space="preserve"><value>{0} menjalankan sinkronisasi data.</value></data>
-<data name="InitialSyncConfirm" xml:space="preserve"><value>Untuk bergabung ke ruang, semua item di timeline saat ini akan dihapus dan disinkronkan ke kondisi host.
-Hapus dan mulai sinkronisasi?</value></data>
+<data name="InitialSyncConfirm" xml:space="preserve"><value>Bergabung ke ruang akan menyinkronkan Anda dengan keadaan host.
+Semua item di timeline Anda saat ini akan dihapus.
+
+Mulai sinkronisasi?</value></data>
+<data name="KeptRoomSyncConfirm" xml:space="preserve"><value>Konten terbaru yang tersimpan di ruang akan dimuat ulang.
+Timeline Anda saat ini akan diganti dengan konten tersebut.
+
+Mulai sinkronisasi?</value></data>
 <data name="InitialSyncTitle" xml:space="preserve"><value>Konfirmasi sinkronisasi awal</value></data>
 <data name="SceneDefaultName" xml:space="preserve"><value>Adegan {0}</value></data>
 <data name="MediaNotReceivedTitle" xml:space="preserve"><value>File video/audio tidak dapat diterima</value></data>
@@ -347,6 +368,13 @@ Minta host untuk membuat ruang baru.</value></data>
 Silakan buat ruang baru.</value></data>
 <data name="RoomNotFound" xml:space="preserve"><value>Ruang tidak ada. Periksa ID ruang.</value></data>
 <data name="KickedMessage" xml:space="preserve"><value>Anda dikeluarkan dari ruang oleh host dan koneksi diputus.</value></data>
+<data name="HostAbsentOnJoinTitle" xml:space="preserve"><value>Tidak dapat bergabung ke ruang</value></data>
+<data name="HostAbsentOnJoin" xml:space="preserve"><value>Host terputus, sehingga konten ruang tidak dapat diterima.
+
+Silakan bergabung lagi setelah host kembali.</value></data>
+<data name="LeftForAnotherProjectTitle" xml:space="preserve"><value>Anda keluar dari ruang</value></data>
+<data name="LeftForAnotherProject" xml:space="preserve"><value>Anda keluar dari ruang karena proyek lain dibuka.
+Isi ruang tidak berubah.</value></data>
 <data name="KickedTitle" xml:space="preserve"><value>Dikeluarkan</value></data>
 <data name="HostNoResponse" xml:space="preserve"><value>Sudah sekitar {1:0} menit sejak koneksi ke {0} terputus dan tidak ada respons.
 YMM4 mungkin tertutup paksa, atau koneksi sedang terputus.
@@ -360,7 +388,7 @@ Tetap menunggu? (Pilih Tidak untuk memutus koneksi)</value></data>
 
 Simpan timeline yang dibuat bersama di proyek ini?
 Ya: simpan dan lanjutkan mengedit.
-Tidak: hapus semua item yang ditambahkan selama pengeditan bersama.</value></data>
+Tidak: hapus semua item di timeline. Tindakan ini tidak dapat dibatalkan.</value></data>
 <data name="RoomEndedTitle" xml:space="preserve"><value>Ruang telah berakhir</value></data>
 <data name="SendBlockedAll" xml:space="preserve"><value>Pengaturan host tidak mengizinkan pengiriman file materi di ruang ini.</value></data>
 <data name="SendBlockedVideo" xml:space="preserve"><value>Pengaturan host tidak mengizinkan pengiriman file video di ruang ini.</value></data>
@@ -374,6 +402,9 @@ Item yang dihapus telah dikembalikan.</value></data>
 <data name="CannotAddItemTitle" xml:space="preserve"><value>Item tidak dapat ditambahkan</value></data>
 <data name="AddNotAllowed" xml:space="preserve"><value>Pengaturan host tidak mengizinkan penambahan item di ruang ini.
 Item yang ditambahkan telah dibatalkan.</value></data>
+<data name="CannotChangeSceneTitle" xml:space="preserve"><value>Adegan tidak dapat diubah</value></data>
+<data name="SceneChangeNotAllowed" xml:space="preserve"><value>Pengaturan host membatasi penambahan, pengurutan ulang, atau penghapusan adegan di ruang ini.
+Adegan telah dikembalikan.</value></data>
 <data name="CustomVoiceAsk" xml:space="preserve"><value>Karakter "{0}" menggunakan suara kustom.
 File suara tidak dibagikan, jadi pilih folder suara di PC Anda.
 
@@ -420,14 +451,19 @@ Jika memilih Tidak, file ini tidak akan diterima.</value></data>
 <data name="CorruptedTitle" xml:space="preserve"><value>File tidak sampai dengan benar</value></data>
 <data name="CorruptedLead" xml:space="preserve"><value>File berikut dibuang karena isinya tidak sama dengan milik pengirim.</value></data>
 <data name="NetHttpStatus" xml:space="preserve"><value>Server mengembalikan HTTP {0}.</value></data>
-<data name="NetTls" xml:space="preserve"><value>Koneksi terenkripsi tidak dapat diverifikasi. Penyebabnya mungkin pemeriksaan lalu lintas oleh perangkat lunak keamanan atau proxy.</value></data>
+<data name="NetTls" xml:space="preserve"><value>Koneksi terenkripsi tidak dapat diverifikasi.
+Penyebabnya mungkin pemeriksaan lalu lintas oleh perangkat lunak keamanan atau proxy.</value></data>
 <data name="NetWebSocket" xml:space="preserve"><value>Koneksi tidak dapat dibuat ({0}).</value></data>
 <data name="NetTimeout" xml:space="preserve"><value>Server tidak merespons (waktu habis).</value></data>
-<data name="NetDns" xml:space="preserve"><value>Nama server tidak dapat diselesaikan (DNS). Mengganti ke DNS lain (mis. 1.1.1.1) mungkin dapat memperbaikinya.</value></data>
-<data name="NetNoResponse" xml:space="preserve"><value>Tidak dapat terhubung ke server (tidak ada respons). Perangkat lunak keamanan atau router mungkin memblokir port 443.</value></data>
+<data name="NetDns" xml:space="preserve"><value>Nama server tidak dapat diselesaikan (DNS).
+Mengganti ke DNS lain (mis. 1.1.1.1) mungkin dapat memperbaikinya.</value></data>
+<data name="NetNoResponse" xml:space="preserve"><value>Tidak dapat terhubung ke server (tidak ada respons).
+Perangkat lunak keamanan atau router mungkin memblokir port 443.</value></data>
 <data name="NetRefused" xml:space="preserve"><value>Server menolak koneksi.</value></data>
-<data name="NetUnreachable" xml:space="preserve"><value>Tidak ada rute ke server. Koneksi Anda mungkin tidak mendukung IPv4.</value></data>
-<data name="NetBlocked" xml:space="preserve"><value>Koneksi diblokir. Periksa pengaturan perangkat lunak keamanan Anda.</value></data>
+<data name="NetUnreachable" xml:space="preserve"><value>Tidak ada rute ke server.
+Koneksi Anda mungkin tidak mendukung IPv4.</value></data>
+<data name="NetBlocked" xml:space="preserve"><value>Koneksi diblokir.
+Periksa pengaturan perangkat lunak keamanan Anda.</value></data>
 <data name="NetFailed" xml:space="preserve"><value>Komunikasi gagal ({0}).</value></data>
 <data name="MissingHereTitle" xml:space="preserve"><value>Plugin atau font tidak ditemukan</value></data>
 <data name="MissingThereTitle" xml:space="preserve"><value>Ada yang tidak tersedia di pihak lain</value></data>
@@ -462,15 +498,76 @@ Pastikan Anda berdua memakai versi MultiUserEdit yang sama.</value></data>
 <data name="Scripts" xml:space="preserve"><value>Naskah</value></data>
 <data name="ScriptAddToTimeline" xml:space="preserve"><value>Tambahkan ke timeline</value></data>
 <data name="ScriptDelete" xml:space="preserve"><value>Hapus</value></data>
-<data name="ScriptCharacterMissing" xml:space="preserve"><value>Karakter "{0}" tidak ada di YMM4 pada PC ini. Periksa pengaturan karakter.</value></data>
-<data name="ScriptGenerateFailed" xml:space="preserve"><value>Tidak dapat menambahkan item suara. YMM4 mungkin sedang sibuk. Tunggu sebentar lalu coba lagi.</value></data>
-<data name="RoomIdentityRejected" xml:space="preserve"><value>Tidak dapat bergabung karena koneksi lain dari pengguna yang sama sudah ada di ruang. Tunggu sebentar lalu coba lagi.</value></data>
-<data name="RoomRateLimited" xml:space="preserve"><value>Terlalu banyak ruang dibuat dalam waktu singkat. Tunggu sebentar lalu coba lagi.</value></data>
-<data name="RoomJoinRateLimited" xml:space="preserve"><value>Terlalu banyak percobaan bergabung dalam waktu singkat. Tunggu sebentar lalu coba lagi.</value></data>
+<data name="ScriptCharacterMissing" xml:space="preserve"><value>Karakter "{0}" tidak ada di YMM4 pada PC ini.
+Periksa pengaturan karakter.</value></data>
+<data name="ScriptGenerateFailed" xml:space="preserve"><value>Tidak dapat menambahkan item suara.
+YMM4 mungkin sedang sibuk.
+Tunggu sebentar lalu coba lagi.</value></data>
+<data name="RoomIdentityRejected" xml:space="preserve"><value>Tidak dapat bergabung karena koneksi lain dari pengguna yang sama sudah ada di ruang.
+Tunggu sebentar lalu coba lagi.</value></data>
+<data name="RoomRateLimited" xml:space="preserve"><value>Terlalu banyak ruang dibuat dalam waktu singkat.
+Tunggu sebentar lalu coba lagi.</value></data>
+<data name="RoomJoinRateLimited" xml:space="preserve"><value>Terlalu banyak percobaan bergabung dalam waktu singkat.
+Tunggu sebentar lalu coba lagi.</value></data>
 <data name="KeptRoomTooLargeQuestion" xml:space="preserve"><value>Ruang permanen ini tidak dapat dimuat karena riwayat suntingan yang tersimpan sudah terlalu besar.
-Lanjutkan dari kondisi terakhir yang tersimpan? Suntingan setelahnya akan hilang.
+Lanjutkan dari kondisi terakhir yang tersimpan?
+Suntingan setelahnya akan hilang.
 
 Pilih "Tidak" untuk keluar dari ruang.</value></data>
-<data name="KeptRoomDiscardFailed" xml:space="preserve"><value>Tidak dapat mengembalikan ruang permanen ke kondisi terakhir yang tersimpan. Tunggu sebentar lalu coba lagi.</value></data>
-<data name="RoomTooLarge" xml:space="preserve"><value>Anda tidak dapat bergabung ke ruang permanen ini karena riwayat suntingan yang tersimpan sudah terlalu besar. Tunggu sampai pembuat ruang bergabung dan memulihkannya.</value></data>
+<data name="KeptRoomDiscardFailed" xml:space="preserve"><value>Tidak dapat mengembalikan ruang permanen ke kondisi terakhir yang tersimpan.
+Tunggu sebentar lalu coba lagi.</value></data>
+<data name="RoomTooLarge" xml:space="preserve"><value>Anda tidak dapat bergabung ke ruang permanen ini karena riwayat suntingan yang tersimpan sudah terlalu besar.
+Tunggu sampai pembuat ruang bergabung dan memulihkannya.</value></data>
+<data name="SnapshotDownloadFailed" xml:space="preserve"><value>Keluar dari ruang karena isinya tidak dapat diterima.
+Tunggu sebentar lalu bergabung lagi.</value></data>
+<data name="CopyFailed" xml:space="preserve"><value>Tidak dapat menyalin karena aplikasi lain sedang memakai papan klip.
+Coba lagi.</value></data>
+<data name="RecipientReceived" xml:space="preserve"><value>Diterima</value></data>
+<data name="RecipientWaiting" xml:space="preserve"><value>Belum</value></data>
+<data name="ToggleRecipients" xml:space="preserve"><value>Tampilkan atau sembunyikan siapa yang sudah menerima file</value></data>
+<data name="LinkProject" xml:space="preserve"><value>Tautkan</value></data>
+<data name="LinkProjectTip" xml:space="preserve"><value>Menyimpan isi ruang ke file proyek dan memakai file yang sama saat bergabung lagi</value></data>
+<data name="LinkedProjectLabel" xml:space="preserve"><value>Proyek</value></data>
+<data name="NoLinkedProject" xml:space="preserve"><value>Belum ditautkan</value></data>
+<data name="LinkProjectConfirm" xml:space="preserve"><value>"{0}" akan ditimpa dengan isi ruang saat ini lalu ditautkan.
+
+Lanjutkan?</value></data>
+<data name="LinkAfterSync" xml:space="preserve"><value>Silakan coba lagi setelah sinkronisasi selesai.</value></data>
+<data name="LinkProjectFailed" xml:space="preserve"><value>Tidak dapat menautkan karena file proyek tidak bisa disimpan.
+Periksa lokasi penyimpanan.</value></data>
+<data name="ProjectFileFilter" xml:space="preserve"><value>Proyek YMM4 (*.ymmp)|*.ymmp</value></data>
+<data name="LinkedSyncConfirm" xml:space="preserve"><value>Isi ruang akan dimuat dan menggantikan linimasa saat ini.
+Jika ada perbedaan, Anda bisa membandingkannya setelah itu dan mempertahankan perubahan Anda.
+
+Lanjutkan?</value></data>
+<data name="JoinMergeConfirm" xml:space="preserve"><value>Gabungkan item di timeline Anda saat ini ke ruang?
+
+Jika tidak digabungkan, semua item Anda saat ini akan dihapus.
+Timeline akan diganti dengan isi ruang.
+
+Jika dibatalkan, Anda tidak akan masuk ke ruang.</value></data>
+<data name="MergeNothing" xml:space="preserve"><value>Tidak ada perbedaan yang dapat digabungkan.</value></data>
+<data name="MergeTitle" xml:space="preserve"><value>Penggabungan proyek</value></data>
+<data name="MergeSummary" xml:space="preserve"><value>Milik saya {0}, ruang {1} (konflik {2})</value></data>
+<data name="MergeMine" xml:space="preserve"><value>Milik saya</value></data>
+<data name="MergeRoom" xml:space="preserve"><value>Ruang</value></data>
+<data name="MergeAllMine" xml:space="preserve"><value>Memakai semua milik saya</value></data>
+<data name="MergeAllRoom" xml:space="preserve"><value>Memakai semua dari ruang</value></data>
+<data name="MergeItem" xml:space="preserve"><value>Item</value></data>
+<data name="MergeNone" xml:space="preserve"><value>Tidak ada</value></data>
+<data name="MergeOn" xml:space="preserve"><value>Aktif</value></data>
+<data name="MergeOff" xml:space="preserve"><value>Nonaktif</value></data>
+<data name="MergeCount" xml:space="preserve"><value>{0} item</value></data>
+<data name="MergeDetails" xml:space="preserve"><value>Pengaturan rinci</value></data>
+<data name="MergeContentDiffers" xml:space="preserve"><value>Isi berbeda</value></data>
+<data name="MergeNotAllowed" xml:space="preserve"><value>Anda tidak punya izin untuk ini di ruang ini</value></data>
+<data name="MergeCloseConfirm" xml:space="preserve"><value>Tutup tanpa membawa perubahan Anda ke ruang?</value></data>
+<data name="MergeSkipped" xml:space="preserve"><value>{0} perubahan tidak dapat diterapkan karena item sedang diedit orang lain atau sudah dihapus.</value></data>
+<data name="MergeAfterSync" xml:space="preserve"><value>Masih menyinkronkan dengan ruang.
+Terapkan lagi setelah selesai.</value></data>
+<data name="MergeRoomChanged" xml:space="preserve"><value>Ruang berubah saat Anda meninjau.
+Periksa lagi {0} item.</value></data>
+<data name="MergeFailed" xml:space="preserve"><value>Perubahan tidak dapat diterapkan ke ruang.</value></data>
+<data name="MergePrevious" xml:space="preserve"><value>Pindah ke perbedaan sebelumnya</value></data>
+<data name="MergeNext" xml:space="preserve"><value>Pindah ke perbedaan berikutnya</value></data>
 </root>

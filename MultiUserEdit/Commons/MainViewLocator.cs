@@ -9,6 +9,7 @@ namespace MultiUserEdit.Commons
     internal static class MainViewLocator
     {
         private const string ProjectFilePath = "ProjectFilePath";
+        private const string ProjectSavedState = "IsProjectFileSaved";
         private const string MainModelType = "YukkuriMovieMaker.Project.MainModel, YukkuriMovieMaker";
         private static readonly FieldInfo? ModelField = typeof(MainView).Assembly.GetType("YukkuriMovieMaker.ViewModels.MainViewModel")?.GetField("model", BindingFlags.Instance | BindingFlags.NonPublic);
 
@@ -20,6 +21,9 @@ namespace MultiUserEdit.Commons
 
         [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "ChangeProjectPath")]
         private static extern void ChangeProjectFilePath([UnsafeAccessorType(MainModelType)] object model, string path);
+
+        [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "SaveProject")]
+        private static extern void SaveProjectFile([UnsafeAccessorType(MainModelType)] object model, string file);
 
         public static Window? Find(Scenes? scenes) => FindWithModel(scenes).Window;
 
@@ -48,6 +52,8 @@ namespace MultiUserEdit.Commons
 
         public static bool IsProjectFilePath(string? propertyName) => propertyName == ProjectFilePath;
 
+        public static bool IsProjectSavedState(string? propertyName) => propertyName == ProjectSavedState;
+
         public static string? GetProjectPath(object? model)
         {
             try
@@ -70,6 +76,21 @@ namespace MultiUserEdit.Commons
             catch (Exception ex)
             {
                 PluginLog.Error("could not switch the project file path", ex);
+            }
+        }
+
+        public static bool SaveProject(object? model, string path)
+        {
+            try
+            {
+                if (!IsMainModel(model)) return false;
+                SaveProjectFile(model!, path);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                PluginLog.Error("could not save the project file", ex);
+                return false;
             }
         }
     }

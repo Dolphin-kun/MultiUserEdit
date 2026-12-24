@@ -4,13 +4,29 @@ namespace MultiUserEdit.Commons
 {
     internal static class ParticipantColorGenerator
     {
-        public static Color Generate(Guid userId)
+        private const double GoldenRatio = 0.618033988749895;
+        private const double DistinctHueDistance = 0.12;
+        private const int HueCandidates = 12;
+
+        public static Color Generate(Guid userId, IEnumerable<Color> usedColors)
         {
-            var bytes = userId.ToByteArray();
-            int seed = BitConverter.ToInt32(bytes, 0);
-            double goldenRatio = 0.618033988749895;
-            double hue = (Math.Abs(seed) * goldenRatio) % 1.0;
+            var hue = BitConverter.ToUInt32(userId.ToByteArray(), 0) * GoldenRatio % 1.0;
+            var usedHues = usedColors.Select(GetHue).ToList();
+            double Distance(double candidate) => usedHues.Select(used => HueDistance(candidate, used)).DefaultIfEmpty(1).Min();
+
+            if (Distance(hue) < DistinctHueDistance)
+            {
+                hue = Enumerable.Range(0, HueCandidates).Select(i => (hue + i * GoldenRatio) % 1.0).MaxBy(Distance);
+            }
             return HslToRgb(hue, 0.85, 0.55);
+        }
+
+        private static double GetHue(Color color) => System.Drawing.Color.FromArgb(color.R, color.G, color.B).GetHue() / 360;
+
+        private static double HueDistance(double a, double b)
+        {
+            var distance = Math.Abs(a - b);
+            return Math.Min(distance, 1 - distance);
         }
 
         private static Color HslToRgb(double h, double s, double l)

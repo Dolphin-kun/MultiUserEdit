@@ -67,7 +67,6 @@
 <data name="DefaultUserName" xml:space="preserve"><value>用户</value></data>
 <data name="Collaborator" xml:space="preserve"><value>协作者</value></data>
 <data name="OtherParticipant" xml:space="preserve"><value>其他参与者</value></data>
-<data name="ThisUser" xml:space="preserve"><value>该用户</value></data>
 <data name="Me" xml:space="preserve"><value>我</value></data>
 <data name="Honorific" xml:space="preserve"><value>{0}</value></data>
 <data name="ListSeparator" xml:space="preserve"><value>、</value></data>
@@ -79,9 +78,6 @@
 <data name="Off" xml:space="preserve"><value>关</value></data>
 <data name="OK" xml:space="preserve"><value>确定</value></data>
 <data name="Apply" xml:space="preserve"><value>应用</value></data>
-<data name="Cancel" xml:space="preserve"><value>取消</value></data>
-<data name="Yes" xml:space="preserve"><value>是</value></data>
-<data name="No" xml:space="preserve"><value>否</value></data>
 <data name="Close" xml:space="preserve"><value>关闭</value></data>
 <data name="Add" xml:space="preserve"><value>添加</value></data>
 <data name="Delete" xml:space="preserve"><value>删除</value></data>
@@ -89,6 +85,7 @@
 <data name="Refresh" xml:space="preserve"><value>刷新</value></data>
 <data name="StatusOnline" xml:space="preserve"><value>在线</value></data>
 <data name="StatusAway" xml:space="preserve"><value>离开</value></data>
+<data name="StatusMerging" xml:space="preserve"><value>正在合并项目</value></data>
 <data name="StatusDisconnected" xml:space="preserve"><value>已断开</value></data>
 <data name="StatusOffline" xml:space="preserve"><value>离线</value></data>
 <data name="UserAway" xml:space="preserve"><value>{0}（离开）</value></data>
@@ -114,22 +111,43 @@
 <data name="KeptRoomLabel" xml:space="preserve"><value>常驻房间</value></data>
 <data name="KeptRoomTip" xml:space="preserve"><value>即使房主不在也能继续的房间，最后一次使用 30 天后删除（每人最多 3 个）</value></data>
 <data name="DeleteKeptRoom" xml:space="preserve"><value>删除常驻房间</value></data>
-<data name="DeleteKeptRoomConfirm" xml:space="preserve"><value>将删除此常驻房间。保存在服务器上的内容将被清除，房间内的人也会退出。确定吗？</value></data>
+<data name="DeleteKeptRoomConfirm" xml:space="preserve"><value>将删除此常驻房间。
+保存在服务器上的内容将被清除，房间内的人也会退出。
+
+确定吗？</value></data>
 <data name="UntitledProject" xml:space="preserve"><value>未命名项目</value></data>
 <data name="KeptRoomHistoryTip" xml:space="preserve"><value>从加入过的常驻房间中选择并加入</value></data>
 <data name="NoKeptRoomHistory" xml:space="preserve"><value>还没有加入过常驻房间</value></data>
 <data name="KeptRoomMenuTip" xml:space="preserve"><value>将常驻房间恢复到之前的状态或删除</value></data>
+<data name="OverwriteRoom" xml:space="preserve"><value>用我的状态覆盖房间</value></data>
+<data name="OverwriteRoomTip" xml:space="preserve"><value>当与其他人看到的内容不一致时，使房间与您的状态一致</value></data>
+<data name="OverwriteRoomConfirm" xml:space="preserve"><value>将用您的时间轴状态覆盖房间的内容。
+房间内所有人的内容也会被替换。
+您的画面上没有的他人编辑将会丢失。
+
+确定要执行吗？</value></data>
+<data name="RoomOverwritten" xml:space="preserve"><value>已用您的状态覆盖房间的内容。</value></data>
+<data name="OverwriteRoomFailed" xml:space="preserve"><value>无法覆盖房间的内容。
+请稍后再试。</value></data>
+<data name="RoomOverwrittenByHost" xml:space="preserve"><value>房主已将房间的内容与其状态保持一致。</value></data>
 <data name="RestoreKeptRoom" xml:space="preserve"><value>恢复到之前的状态</value></data>
-<data name="RestoreKeptRoomConfirm" xml:space="preserve"><value>项目将恢复到 {0} 时的状态，房间内所有人的内容都会被替换。当前状态也会保留在历史中，之后可以撤销。确定吗？</value></data>
+<data name="RestoreKeptRoomConfirm" xml:space="preserve"><value>项目将恢复到 {0} 时的状态，房间内所有人的内容都会被替换。
+当前状态也会保留在历史中，之后可以撤销。
+
+确定吗？</value></data>
 <data name="NoKeptRoomSnapshots" xml:space="preserve"><value>还没有可以恢复的状态</value></data>
 <data name="KeptRoomRestored" xml:space="preserve"><value>房主已将项目恢复到 {0} 时的状态。</value></data>
-<data name="RestoreFailed" xml:space="preserve"><value>无法恢复到之前的状态。请稍后再试。</value></data>
-<data name="RoomKeptLimit" xml:space="preserve"><value>每人最多可拥有 3 个常驻房间。请进入不再使用的常驻房间并点击“删除常驻房间”后再创建。最后一次使用 30 天后的常驻房间会自动删除。</value></data>
+<data name="RestoreFailed" xml:space="preserve"><value>无法恢复到之前的状态。
+请稍后再试。</value></data>
+<data name="RoomKeptLimit" xml:space="preserve"><value>每人最多可拥有 3 个常驻房间。
+请进入不再使用的常驻房间并点击“删除常驻房间”后再创建。
+最后一次使用 30 天后的常驻房间会自动删除。</value></data>
 <data name="CreateRoom" xml:space="preserve"><value>创建房间</value></data>
 <data name="JoinExistingRoom" xml:space="preserve"><value>加入现有房间</value></data>
 <data name="JoinFromClipboard" xml:space="preserve"><value>通过剪贴板中的链接加入</value></data>
 <data name="Join" xml:space="preserve"><value>加入</value></data>
 <data name="SyncDataTip" xml:space="preserve"><value>将时间轴内容重新与房主保持一致</value></data>
+<data name="ReconnectingNotice" xml:space="preserve"><value>正在重新连接…连接恢复前，其他人不会收到你的编辑</value></data>
 <data name="SyncingNotice" xml:space="preserve"><value>同步中…</value></data>
 <data name="UnloadableItemLabel" xml:space="preserve"><value>无法读取的项目</value></data>
 <data name="Disconnect" xml:space="preserve"><value>退出</value></data>
@@ -157,6 +175,7 @@
 <data name="ColumnSender" xml:space="preserve"><value>发送者</value></data>
 <data name="ColumnFileName" xml:space="preserve"><value>文件名</value></data>
 <data name="ColumnSize" xml:space="preserve"><value>大小</value></data>
+<data name="ColumnRecipients" xml:space="preserve"><value>已接收的人</value></data>
 <data name="ColumnAction" xml:space="preserve"><value>操作</value></data>
 <data name="DeleteFile" xml:space="preserve"><value>删除文件</value></data>
 <data name="OperationRules" xml:space="preserve"><value>操作规则</value></data>
@@ -192,10 +211,6 @@
 <data name="CannotEditOthersProfile" xml:space="preserve"><value>无法编辑其他参与者的个人资料。</value></data>
 <data name="Permission" xml:space="preserve"><value>权限</value></data>
 <data name="PermissionPreset" xml:space="preserve"><value>权限预设</value></data>
-<data name="FullEditDetail" xml:space="preserve"><value>完全编辑（允许所有操作）</value></data>
-<data name="StandardEditDetail" xml:space="preserve"><value>标准编辑（限制删除场景等操作）</value></data>
-<data name="ReadOnlyDetail" xml:space="preserve"><value>仅查看（不可编辑）</value></data>
-<data name="LiveMirrorDetail" xml:space="preserve"><value>实时镜像（与房主画面和播放完全同步）</value></data>
 <data name="CustomizeRules" xml:space="preserve"><value>自定义详细规则</value></data>
 <data name="AllowAddItems" xml:space="preserve"><value>允许添加项目</value></data>
 <data name="AllowDeleteItems" xml:space="preserve"><value>允许删除项目</value></data>
@@ -205,7 +220,6 @@
 <data name="AllowAddScenes" xml:space="preserve"><value>允许添加场景（时间轴）</value></data>
 <data name="AllowDeleteScenes" xml:space="preserve"><value>允许删除场景（时间轴）</value></data>
 <data name="AllowSendFiles" xml:space="preserve"><value>允许发送素材文件</value></data>
-<data name="AutoFollowHost" xml:space="preserve"><value>自动跟随房主的定位位置和画面</value></data>
 <data name="Kick" xml:space="preserve"><value>踢出</value></data>
 <data name="SyncFromThisUser" xml:space="preserve"><value>同步为此人的状态</value></data>
 <data name="KickConfirmProfile" xml:space="preserve"><value>要将“{0}”移出房间吗？</value></data>
@@ -220,6 +234,8 @@
 <data name="Timeline" xml:space="preserve"><value>时间轴</value></data>
 <data name="ShowOperatorName" xml:space="preserve"><value>在正在操作的项目上显示名称</value></data>
 <data name="ShowOperatorNameHint" xml:space="preserve"><value>关闭后其他参与者正在操作的项目仅以边框颜色表示</value></data>
+<data name="SharePointer" xml:space="preserve"><value>共享时间轴上的光标</value></data>
+<data name="SharePointerHint" xml:space="preserve"><value>关闭后不会发送自己的光标，也不会显示其他参与者的光标</value></data>
 <data name="FileSharingCache" xml:space="preserve"><value>文件共享・缓存</value></data>
 <data name="ReceivedFileStorage" xml:space="preserve"><value>接收文件的保存方式</value></data>
 <data name="TemporaryStorage" xml:space="preserve"><value>会话期间临时保存（退出时自动清除）</value></data>
@@ -230,25 +246,22 @@
 <data name="ConfirmLargeReceiveTip" xml:space="preserve"><value>收到大文件时，先确认是否接收</value></data>
 <data name="ConfirmSize" xml:space="preserve"><value>确认的大小</value></data>
 <data name="MBOrMore" xml:space="preserve"><value>MB 以上</value></data>
+<data name="GBOrMore" xml:space="preserve"><value>GB 以上</value></data>
+<data name="ReceiveLimitLabel" xml:space="preserve"><value>接收前始终确认的大小</value></data>
+<data name="ReceiveLimitTip" xml:space="preserve"><value>即使上方的确认已关闭，接收达到此大小的文件前也会确认</value></data>
+<data name="RelayLimitLabel" xml:space="preserve"><value>经由中继服务器发送前确认的大小</value></data>
+<data name="RelayLimitTip" xml:space="preserve"><value>无法直接发送时，确认是否经由中继服务器发送达到此大小的文件</value></data>
 <data name="SendLimits" xml:space="preserve"><value>发送限制</value></data>
 <data name="ConfirmBeforeSend" xml:space="preserve"><value>发送素材文件前显示确认消息</value></data>
 <data name="ConfirmBeforeSendTip" xml:space="preserve"><value>在视频・图片・音频等文件自动发送给其他用户前显示确认对话框</value></data>
 <data name="UseDirectTransfer" xml:space="preserve"><value>大文件在参与者之间直接发送（WebRTC）</value></data>
 <data name="UseDirectTransferTip" xml:space="preserve"><value>4MB 以上的文件不经过中继服务器直接发送（对方会得知你的 IP 地址）</value></data>
-<data name="DirectTransferAskTitle" xml:space="preserve"><value>文件发送方式</value></data>
-<data name="DirectTransferAskMessage" xml:space="preserve"><value>是否在参与者之间直接发送大文件（4MB以上）？
+<data name="LargeFileRelayConfirm" xml:space="preserve"><value>“{0}”（{1}）是大文件，但无法使用直接发送。
 
-是（推荐）：直接发送（WebRTC）
-发送更快，也能减轻中继服务器的负担。由于是直接发送，对方会得知你的IP地址。
-无法直接连接时会自动改用中继服务器（1GB以上的文件除外）。
+也可以经由中继服务器发送。
+这需要较长时间，期间其他通信也可能变慢。
 
-否：全部经由中继服务器
-对方不会得知你的IP地址，但大文件需要更长时间。将无法收发1GB以上的文件。
-
-之后可以在“设置”→“文件”中更改。</value></data>
-<data name="LargeFileNoDirectPeer" xml:space="preserve"><value>1GB以上的文件仅通过直接发送传送。以下素材未能发送给无法使用直接发送的参与者（对方可能关闭了直接发送，或正在使用旧版本）。</value></data>
-<data name="LargeFileDirectDisabled" xml:space="preserve"><value>1GB以上的文件只能通过直接发送传送。要发送以下素材，请在“设置”→“文件”中开启直接发送，然后重新进入房间。</value></data>
-<data name="LargeFileDirectFailed" xml:space="preserve"><value>由于文件为1GB以上，已尝试直接发送，但因无法与对方连接或连接中断，未能发送。</value></data>
+要经由中继服务器发送吗？</value></data>
 <data name="ShareableExtensions" xml:space="preserve"><value>可共享的扩展名</value></data>
 <data name="SelectAll" xml:space="preserve"><value>全选</value></data>
 <data name="DeselectAll" xml:space="preserve"><value>全部取消</value></data>
@@ -286,30 +299,38 @@
 <data name="FilesIdle" xml:space="preserve"><value>没有正在收发的文件</value></data>
 <data name="MoreItems" xml:space="preserve"><value>（另有 {0} 个）</value></data>
 <data name="CancelReceiveConfirm" xml:space="preserve"><value>将停止接收“{0}”。
+
 确定吗？</value></data>
 <data name="CancelReceiveTitle" xml:space="preserve"><value>停止接收</value></data>
 <data name="ClearAllConfirm" xml:space="preserve"><value>将删除所有已接收的素材文件。
+
 确定吗？</value></data>
 <data name="ClearAllTitle" xml:space="preserve"><value>确认全部清除</value></data>
 <data name="CannotChangeItemTitle" xml:space="preserve"><value>无法更改项目</value></data>
-<data name="CannotChangeItemMessage" xml:space="preserve"><value>根据房主的设置，此房间内不能移动或编辑项目。
+<data name="CannotChangeItemMessage" xml:space="preserve"><value>房主的设置不允许此更改。
 更改将恢复为房主的状态。</value></data>
 <data name="SyncAllConfirm" xml:space="preserve"><value>将用你的时间轴覆盖所有参与者的时间轴。
+
 确定要执行吗？</value></data>
 <data name="DeepLinkRegistered" xml:space="preserve"><value>已将 Web 深度链接（ymm4-multi-user-edit://）注册到 Windows。</value></data>
 <data name="RegisterDone" xml:space="preserve"><value>注册完成</value></data>
 <data name="DeepLinkUnregistered" xml:space="preserve"><value>已解除 Web 深度链接（ymm4-multi-user-edit://）的注册。</value></data>
 <data name="UnregisterDone" xml:space="preserve"><value>解除完成</value></data>
-<data name="KickConfirm" xml:space="preserve"><value>确定要将 {0} 踢出房间吗？</value></data>
-<data name="KickConfirmTitle" xml:space="preserve"><value>确认踢出</value></data>
 <data name="SceneUnavailableTitle" xml:space="preserve"><value>无法准备场景</value></data>
 <data name="SceneUnavailableLead" xml:space="preserve"><value>无法在此环境中准备以下场景。</value></data>
 <data name="SceneUnavailableNote" xml:space="preserve"><value>该场景的内容将不会显示。</value></data>
 <data name="SyncFromConfirm" xml:space="preserve"><value>将删除当前时间轴上的所有项目，并与 {0} 的状态同步。
+
 确定吗？</value></data>
 <data name="PeerSyncedData" xml:space="preserve"><value>{0} 执行了数据同步。</value></data>
-<data name="InitialSyncConfirm" xml:space="preserve"><value>为加入房间，将删除当前时间轴上的所有项目并与房主的状态同步。
-确定删除并开始同步吗？</value></data>
+<data name="InitialSyncConfirm" xml:space="preserve"><value>加入房间后，将与房主的状态同步。
+当前时间轴上的所有项目都会被删除。
+
+要开始同步吗？</value></data>
+<data name="KeptRoomSyncConfirm" xml:space="preserve"><value>将重新接收房间中保存的最新内容。
+当前时间轴会被替换为该内容。
+
+要开始同步吗？</value></data>
 <data name="InitialSyncTitle" xml:space="preserve"><value>确认初始同步</value></data>
 <data name="SceneDefaultName" xml:space="preserve"><value>场景{0}</value></data>
 <data name="MediaNotReceivedTitle" xml:space="preserve"><value>未能接收视频・音频文件</value></data>
@@ -347,6 +368,13 @@
 请创建新房间。</value></data>
 <data name="RoomNotFound" xml:space="preserve"><value>房间不存在。请检查房间 ID。</value></data>
 <data name="KickedMessage" xml:space="preserve"><value>你已被房主踢出房间，连接已断开。</value></data>
+<data name="HostAbsentOnJoinTitle" xml:space="preserve"><value>未能加入房间</value></data>
+<data name="HostAbsentOnJoin" xml:space="preserve"><value>房主的连接已断开，因此无法接收房间内容。
+
+请在房主恢复连接后再次加入。</value></data>
+<data name="LeftForAnotherProjectTitle" xml:space="preserve"><value>已退出房间</value></data>
+<data name="LeftForAnotherProject" xml:space="preserve"><value>由于打开了其他项目，已退出房间。
+房间的内容没有变化。</value></data>
 <data name="KickedTitle" xml:space="preserve"><value>踢出通知</value></data>
 <data name="HostNoResponse" xml:space="preserve"><value>与 {0} 的连接中断已约 {1:0} 分钟，仍无响应。
 YMM4 可能已崩溃，或通信已中断。
@@ -360,7 +388,7 @@ YMM4 可能已崩溃，或通信已中断。
 
 要将协同编辑制作的时间轴保留在此项目中吗？
 “是”：保留并继续编辑。
-“否”：删除协同编辑中添加的所有项目。</value></data>
+“否”：删除时间轴上的所有项目，且无法撤销。</value></data>
 <data name="RoomEndedTitle" xml:space="preserve"><value>房间已结束</value></data>
 <data name="SendBlockedAll" xml:space="preserve"><value>根据房主的设置，此房间内不能发送素材文件。</value></data>
 <data name="SendBlockedVideo" xml:space="preserve"><value>根据房主的设置，此房间内不能发送视频文件。</value></data>
@@ -374,6 +402,9 @@ YMM4 可能已崩溃，或通信已中断。
 <data name="CannotAddItemTitle" xml:space="preserve"><value>无法添加项目</value></data>
 <data name="AddNotAllowed" xml:space="preserve"><value>根据房主的设置，此房间内不能添加项目。
 已添加的项目已撤销。</value></data>
+<data name="CannotChangeSceneTitle" xml:space="preserve"><value>无法更改场景</value></data>
+<data name="SceneChangeNotAllowed" xml:space="preserve"><value>根据房主的设置，此房间内限制添加、重新排序或删除场景。
+场景已恢复。</value></data>
 <data name="CustomVoiceAsk" xml:space="preserve"><value>角色“{0}”使用了自定义语音。
 语音文件不会共享，请指定你电脑上的语音文件夹。
 
@@ -420,14 +451,19 @@ YMM4 可能已崩溃，或通信已中断。
 <data name="CorruptedTitle" xml:space="preserve"><value>文件未能正确送达</value></data>
 <data name="CorruptedLead" xml:space="preserve"><value>以下文件的内容与发送者的不一致，因此已丢弃。</value></data>
 <data name="NetHttpStatus" xml:space="preserve"><value>服务器返回了 HTTP {0}。</value></data>
-<data name="NetTls" xml:space="preserve"><value>加密通信验证失败。可能是安全软件的通信检查或代理导致的。</value></data>
+<data name="NetTls" xml:space="preserve"><value>加密通信验证失败。
+可能是安全软件的通信检查或代理导致的。</value></data>
 <data name="NetWebSocket" xml:space="preserve"><value>无法建立连接（{0}）。</value></data>
 <data name="NetTimeout" xml:space="preserve"><value>服务器没有响应（超时）。</value></data>
-<data name="NetDns" xml:space="preserve"><value>无法解析服务器名称（DNS）。更换为其他 DNS（例如 1.1.1.1）可能会解决。</value></data>
-<data name="NetNoResponse" xml:space="preserve"><value>无法连接到服务器（无响应）。安全软件或路由器可能阻止了 443 端口的通信。</value></data>
+<data name="NetDns" xml:space="preserve"><value>无法解析服务器名称（DNS）。
+更换为其他 DNS（例如 1.1.1.1）可能会解决。</value></data>
+<data name="NetNoResponse" xml:space="preserve"><value>无法连接到服务器（无响应）。
+安全软件或路由器可能阻止了 443 端口的通信。</value></data>
 <data name="NetRefused" xml:space="preserve"><value>服务器拒绝了连接。</value></data>
-<data name="NetUnreachable" xml:space="preserve"><value>没有到达服务器的路由。你的网络可能无法使用 IPv4 连接。</value></data>
-<data name="NetBlocked" xml:space="preserve"><value>通信被拦截。请检查安全软件的设置。</value></data>
+<data name="NetUnreachable" xml:space="preserve"><value>没有到达服务器的路由。
+你的网络可能无法使用 IPv4 连接。</value></data>
+<data name="NetBlocked" xml:space="preserve"><value>通信被拦截。
+请检查安全软件的设置。</value></data>
 <data name="NetFailed" xml:space="preserve"><value>通信失败（{0}）。</value></data>
 <data name="MissingHereTitle" xml:space="preserve"><value>找不到插件・字体</value></data>
 <data name="MissingThereTitle" xml:space="preserve"><value>对方环境中缺少某些内容</value></data>
@@ -462,15 +498,78 @@ YMM4 可能已崩溃，或通信已中断。
 <data name="Scripts" xml:space="preserve"><value>台本</value></data>
 <data name="ScriptAddToTimeline" xml:space="preserve"><value>添加到时间线</value></data>
 <data name="ScriptDelete" xml:space="preserve"><value>删除</value></data>
-<data name="ScriptCharacterMissing" xml:space="preserve"><value>这台电脑的 YMM4 中没有角色“{0}”。请检查角色设置。</value></data>
-<data name="ScriptGenerateFailed" xml:space="preserve"><value>无法添加语音项目。YMM4 可能正在处理其他操作。请稍后再试。</value></data>
-<data name="RoomIdentityRejected" xml:space="preserve"><value>由于同一用户的其他连接已在房间中，无法加入。请稍后再试。</value></data>
-<data name="RoomRateLimited" xml:space="preserve"><value>短时间内创建的房间过多，无法创建。请稍后再试。</value></data>
-<data name="RoomJoinRateLimited" xml:space="preserve"><value>短时间内尝试加入的次数过多，无法加入。请稍后再试。</value></data>
+<data name="ScriptCharacterMissing" xml:space="preserve"><value>这台电脑的 YMM4 中没有角色“{0}”。
+请检查角色设置。</value></data>
+<data name="ScriptGenerateFailed" xml:space="preserve"><value>无法添加语音项目。
+YMM4 可能正在处理其他操作。
+请稍后再试。</value></data>
+<data name="RoomIdentityRejected" xml:space="preserve"><value>由于同一用户的其他连接已在房间中，无法加入。
+请稍后再试。</value></data>
+<data name="RoomRateLimited" xml:space="preserve"><value>短时间内创建的房间过多，无法创建。
+请稍后再试。</value></data>
+<data name="RoomJoinRateLimited" xml:space="preserve"><value>短时间内尝试加入的次数过多，无法加入。
+请稍后再试。</value></data>
 <data name="KeptRoomTooLargeQuestion" xml:space="preserve"><value>此常驻房间保存的编辑记录过大，无法读取。
-要恢复到最后保存的状态并继续吗？之后的编辑将会丢失。
+要恢复到最后保存的状态并继续吗？
+之后的编辑将会丢失。
 
 选择“否”将离开房间。</value></data>
-<data name="KeptRoomDiscardFailed" xml:space="preserve"><value>无法将常驻房间恢复到最后保存的状态。请稍后再试。</value></data>
-<data name="RoomTooLarge" xml:space="preserve"><value>此常驻房间保存的编辑记录过大，无法加入。请等待房间创建者加入并恢复。</value></data>
+<data name="KeptRoomDiscardFailed" xml:space="preserve"><value>无法将常驻房间恢复到最后保存的状态。
+请稍后再试。</value></data>
+<data name="RoomTooLarge" xml:space="preserve"><value>此常驻房间保存的编辑记录过大，无法加入。
+请等待房间创建者加入并恢复。</value></data>
+<data name="SnapshotDownloadFailed" xml:space="preserve"><value>由于无法接收房间内容，已退出房间。
+请稍后再重新加入。</value></data>
+<data name="CopyFailed" xml:space="preserve"><value>由于其他应用正在使用剪贴板，无法复制。
+请重试。</value></data>
+<data name="RecipientReceived" xml:space="preserve"><value>已接收</value></data>
+<data name="RecipientWaiting" xml:space="preserve"><value>未接收</value></data>
+<data name="ToggleRecipients" xml:space="preserve"><value>显示或隐藏已接收的成员</value></data>
+<data name="LinkProject" xml:space="preserve"><value>关联</value></data>
+<data name="LinkProjectTip" xml:space="preserve"><value>将房间内容保存到项目文件，下次加入时继续使用该文件</value></data>
+<data name="LinkedProjectLabel" xml:space="preserve"><value>项目</value></data>
+<data name="NoLinkedProject" xml:space="preserve"><value>未关联</value></data>
+<data name="LinkProjectConfirm" xml:space="preserve"><value>将用房间的当前内容覆盖“{0}”并进行关联。
+
+是否继续？</value></data>
+<data name="LinkAfterSync" xml:space="preserve"><value>请在同步完成后重试。</value></data>
+<data name="LinkProjectFailed" xml:space="preserve"><value>无法保存项目文件，因此未能关联。
+请检查保存位置。</value></data>
+<data name="ProjectFileFilter" xml:space="preserve"><value>YMM4项目 (*.ymmp)|*.ymmp</value></data>
+<data name="LinkedSyncConfirm" xml:space="preserve"><value>将加载房间内容并替换当前时间轴。
+如有差异，加载后可以进行比较并保留自己的更改。
+
+是否继续？</value></data>
+<data name="JoinMergeConfirm" xml:space="preserve"><value>要将当前时间轴上的项目合并到房间中吗？
+
+如果不合并，当前的所有项目都会被删除。
+时间轴将替换为房间的内容。
+
+如果取消，则不会加入房间。</value></data>
+<data name="MergeNothing" xml:space="preserve"><value>没有可以合并的差异。</value></data>
+<data name="MergeTitle" xml:space="preserve"><value>项目合并</value></data>
+<data name="MergeSummary" xml:space="preserve"><value>我的 {0} 项・房间 {1} 项（冲突 {2} 项）</value></data>
+<data name="MergeMine" xml:space="preserve"><value>我的</value></data>
+<data name="MergeRoom" xml:space="preserve"><value>房间</value></data>
+<data name="MergeAllMine" xml:space="preserve"><value>全部使用我的</value></data>
+<data name="MergeAllRoom" xml:space="preserve"><value>全部使用房间的</value></data>
+<data name="MergeItem" xml:space="preserve"><value>项目</value></data>
+<data name="MergeNone" xml:space="preserve"><value>无</value></data>
+<data name="MergeOn" xml:space="preserve"><value>开</value></data>
+<data name="MergeOff" xml:space="preserve"><value>关</value></data>
+<data name="MergeCount" xml:space="preserve"><value>{0}个</value></data>
+<data name="MergeDetails" xml:space="preserve"><value>详细设置</value></data>
+<data name="MergeContentDiffers" xml:space="preserve"><value>内容不同</value></data>
+<data name="MergeNotAllowed" xml:space="preserve"><value>您在此房间没有权限，无法选择</value></data>
+<data name="MergeCloseConfirm" xml:space="preserve"><value>将不把自己的更改带入房间并关闭。
+
+是否继续？</value></data>
+<data name="MergeSkipped" xml:space="preserve"><value>有 {0} 项因他人正在编辑或已被删除而无法应用。</value></data>
+<data name="MergeAfterSync" xml:space="preserve"><value>正在与房间同步。
+请在完成后重新应用。</value></data>
+<data name="MergeRoomChanged" xml:space="preserve"><value>确认期间房间内容已更改。
+请重新确认 {0} 项。</value></data>
+<data name="MergeFailed" xml:space="preserve"><value>无法将更改应用到房间。</value></data>
+<data name="MergePrevious" xml:space="preserve"><value>转到上一处差异</value></data>
+<data name="MergeNext" xml:space="preserve"><value>转到下一处差异</value></data>
 </root>

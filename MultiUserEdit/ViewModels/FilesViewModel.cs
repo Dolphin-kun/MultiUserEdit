@@ -1,5 +1,4 @@
 ﻿using MultiUserEdit.Commons;
-using MultiUserEdit.Views;
 using MultiUserEdit.Commons.Models;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
@@ -18,6 +17,8 @@ namespace MultiUserEdit.ViewModels
 
         private static readonly ObservableCollection<TransferItemInfo> NoTransfers = [];
         private ObservableCollection<TransferItemInfo>? subscribedTransfers;
+        private ObservableCollection<Participant>? subscribedParticipants;
+        private int refreshQueued;
         private readonly DisposeCollector disposer = new();
 
         public ObservableCollection<TransferItemInfo> ActiveTransfers => subscribedTransfers ?? NoTransfers;
@@ -59,6 +60,8 @@ namespace MultiUserEdit.ViewModels
                 owner?.FileTransferCompleted -= OnFileReceived;
                 subscribedTransfers?.CollectionChanged -= OnActiveTransfersChanged;
                 subscribedTransfers = null;
+                subscribedParticipants?.CollectionChanged -= OnParticipantsChanged;
+                subscribedParticipants = null;
             });
 
             RefreshCommand = new ActionCommand((_) => true, ExecuteRefresh);
@@ -84,6 +87,14 @@ namespace MultiUserEdit.ViewModels
 
         private void ResubscribeTransfers()
         {
+            var participants = owner?.CurrentSession?.Participants;
+            if (!ReferenceEquals(participants, subscribedParticipants))
+            {
+                subscribedParticipants?.CollectionChanged -= OnParticipantsChanged;
+                participants?.CollectionChanged += OnParticipantsChanged;
+                subscribedParticipants = participants;
+            }
+
             var current = owner?.CurrentSession?.ActiveTransfers;
             if (ReferenceEquals(current, subscribedTransfers)) return;
 
@@ -96,8 +107,16 @@ namespace MultiUserEdit.ViewModels
 
         private void OnFilesChanged()
         {
-            System.Windows.Application.Current?.Dispatcher.InvokeAsync(() => ExecuteRefresh(null));
+            if (Interlocked.Exchange(ref refreshQueued, 1) == 1) return;
+
+            System.Windows.Application.Current?.Dispatcher.InvokeAsync(() =>
+            {
+                Volatile.Write(ref refreshQueued, 0);
+                ExecuteRefresh(null);
+            }, System.Windows.Threading.DispatcherPriority.Background);
         }
+
+        private void OnParticipantsChanged(object? sender, NotifyCollectionChangedEventArgs e) => OnFilesChanged();
 
         private void OnActiveTransfersChanged(object? sender, NotifyCollectionChangedEventArgs e)
         {
@@ -107,6 +126,7 @@ namespace MultiUserEdit.ViewModels
 
         public void ExecuteRefresh(object? param)
         {
+            var expanded = Files.Where(file => file.ShowsRecipients).Select(file => file.FilePath).ToHashSet(StringComparer.OrdinalIgnoreCase);
             Files.Clear();
             try
             {
@@ -119,7 +139,9 @@ namespace MultiUserEdit.ViewModels
                         SizeBytes = sent.SizeBytes,
                         LastModified = sent.SentAt,
                         IsSent = true,
-                        WasTransferred = sent.WasTransferred
+                        WasTransferred = sent.WasTransferred,
+                        Recipients = owner?.CurrentSession?.GetFileRecipients(sent.FullPath) ?? [],
+                        ShowsRecipients = expanded.Contains(sent.FullPath)
                     });
                 }
 
@@ -151,7 +173,7 @@ namespace MultiUserEdit.ViewModels
         {
             if (param is not TransferItemInfo transfer || !transfer.CanCancel) return;
 
-            var confirmed = MessageDialog.Show(
+            var confirmed = MessageBoxHelper.Show(
                 string.Format(Texts.CancelReceiveConfirm, transfer.DisplayName),
                 Texts.CancelReceiveTitle,
                 System.Windows.MessageBoxButton.OKCancel) == System.Windows.MessageBoxResult.OK;
@@ -179,7 +201,7 @@ namespace MultiUserEdit.ViewModels
 
         private void ExecuteCleanFolder(object? param)
         {
-            var confirmed = MessageDialog.Show(
+            var confirmed = MessageBoxHelper.Show(
                 Texts.ClearAllConfirm,
                 Texts.ClearAllTitle,
                 System.Windows.MessageBoxButton.OKCancel) == System.Windows.MessageBoxResult.OK;

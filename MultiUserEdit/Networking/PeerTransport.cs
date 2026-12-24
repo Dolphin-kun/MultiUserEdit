@@ -25,7 +25,7 @@ namespace MultiUserEdit.Networking
         private static readonly TimeSpan ChannelTimeout = TimeSpan.FromSeconds(8);
         private static readonly TimeSpan StallTimeout = TimeSpan.FromSeconds(30);
         private static readonly TimeSpan IdleLinkLifetime = TimeSpan.FromMinutes(2);
-        private static readonly TimeSpan HoldLimit = TimeSpan.FromSeconds(60);
+        private static readonly TimeSpan AckPollInterval = TimeSpan.FromMilliseconds(20);
         private const int MaxBuffered = 4 * 1024 * 1024;
         private const int MaxWindowChunks = 256;
         private const int MaxMessageSize = 1024 * 1024;
@@ -45,7 +45,6 @@ namespace MultiUserEdit.Networking
         private readonly ConcurrentDictionary<Guid, Link> outgoing = new();
         private readonly ConcurrentDictionary<Guid, Link> incoming = new();
         private readonly ConcurrentDictionary<Guid, List<RtcSignalEvent>> earlySignals = new();
-        private readonly ConcurrentDictionary<Guid, Deferred> deferred = new();
         private readonly Timer sweeper;
         private readonly DisposeCollector disposer = new();
 
@@ -53,7 +52,7 @@ namespace MultiUserEdit.Networking
         public Action<Guid, Guid, int, byte[]>? ReceiveChunk { get; set; }
         public Action<Guid, Guid, int>? ReceiveAck { get; set; }
         public Func<Guid, Guid, bool>? IsCancelled { get; set; }
-        public Func<Guid, bool?>? AllowIncoming { get; set; }
+        public Func<bool>? AllowIncoming { get; set; }
 
         public PeerTransport(Func<Guid, RtcSignalEvent, Task> sendSignal)
         {
@@ -85,12 +84,6 @@ namespace MultiUserEdit.Networking
                     return;
                 }
 
-                if (deferred.TryGetValue(signal.SessionId, out var waiting))
-                {
-                    lock (waiting.Signals) if (waiting.Signals.Count < 64) waiting.Signals.Add(signal);
-                    return;
-                }
-
                 if (signal.Kind != "offer")
                 {
                     var queue = earlySignals.GetOrAdd(signal.SessionId, _ => []);
@@ -98,21 +91,10 @@ namespace MultiUserEdit.Networking
                     return;
                 }
 
-                switch (AllowIncoming == null ? true : AllowIncoming(from))
+                if (AllowIncoming?.Invoke() == false)
                 {
-                    case false:
-                        Reject(from, signal.SessionId);
-                        return;
-                    case null:
-                        var entry = new Deferred(from, DateTime.UtcNow);
-                        entry.Signals.Add(signal);
-                        if (earlySignals.TryRemove(signal.SessionId, out var before))
-                        {
-                            lock (before) entry.Signals.AddRange(before);
-                        }
-                        deferred[signal.SessionId] = entry;
-                        _ = sendSignal(from, new RtcSignalEvent(signal.SessionId, "hold", string.Empty, null) { DateTime = DateTime.UtcNow });
-                        return;
+                    _ = sendSignal(from, new RtcSignalEvent(signal.SessionId, "reject", string.Empty, null) { DateTime = DateTime.UtcNow });
+                    return;
                 }
 
                 var link = new Link(this, from, signal.SessionId, isOfferer: false);
@@ -128,28 +110,8 @@ namespace MultiUserEdit.Networking
             }
         }
 
-        public void ResolveDeferred(bool allow)
-        {
-            foreach (var pair in deferred.ToList())
-            {
-                if (!deferred.TryRemove(pair)) continue;
-                if (!allow)
-                {
-                    Reject(pair.Value.From, pair.Key);
-                    continue;
-                }
-                List<RtcSignalEvent> signals;
-                lock (pair.Value.Signals) signals = [.. pair.Value.Signals];
-                foreach (var signal in signals) HandleSignal(pair.Value.From, signal);
-            }
-        }
-
-        private void Reject(Guid from, Guid sessionId) =>
-            _ = sendSignal(from, new RtcSignalEvent(sessionId, "reject", string.Empty, null) { DateTime = DateTime.UtcNow });
-
         public void Forget(Guid peer)
         {
-            foreach (var pair in deferred.Where(p => p.Value.From == peer).ToList()) deferred.TryRemove(pair);
             if (outgoing.TryRemove(peer, out var link)) link.Dispose();
             foreach (var pair in incoming.Where(p => p.Value.Remote == peer).ToList())
             {
@@ -196,8 +158,10 @@ namespace MultiUserEdit.Networking
                 {
                     var stalledSince = DateTime.UtcNow;
                     var lastAck = transfer.LastAck;
-                    while (index - transfer.LastAck > transfer.Pacer.Window || channel.BufferedAmount > MaxBuffered)
+                    while (true)
                     {
+                        var nextAck = transfer.Pacer.NextAck;
+                        if (index - transfer.LastAck <= transfer.Pacer.Window && channel.BufferedAmount <= MaxBuffered) break;
                         if (transfer.Declined) return (PeerSendResult.Cancelled, index);
                         if (transfer.Closed || link.IsBroken) return (PeerSendResult.Interrupted, transfer.LastAck + 1);
                         if (IsCancelled?.Invoke(start.TransferId, remote) == true) return (PeerSendResult.Cancelled, index);
@@ -210,7 +174,7 @@ namespace MultiUserEdit.Networking
                         {
                             return (PeerSendResult.Interrupted, transfer.LastAck + 1);
                         }
-                        await Task.Delay(5);
+                        await Task.WhenAny(nextAck, Task.Delay(AckPollInterval));
                     }
                     if (transfer.Declined) return (PeerSendResult.Cancelled, index);
                     if (transfer.Closed || link.IsBroken) return (PeerSendResult.Interrupted, transfer.LastAck + 1);
@@ -226,8 +190,10 @@ namespace MultiUserEdit.Networking
 
                 var waitStarted = DateTime.UtcNow;
                 var seen = transfer.LastAck;
-                while (transfer.LastAck < start.TotalChunks - 1)
+                while (true)
                 {
+                    var nextAck = transfer.Pacer.NextAck;
+                    if (transfer.LastAck >= start.TotalChunks - 1) break;
                     if (transfer.Declined) return (PeerSendResult.Cancelled, start.TotalChunks);
                     if (transfer.Closed || link.IsBroken) return (PeerSendResult.Interrupted, transfer.LastAck + 1);
                     if (IsCancelled?.Invoke(start.TransferId, remote) == true) return (PeerSendResult.Cancelled, start.TotalChunks);
@@ -240,7 +206,7 @@ namespace MultiUserEdit.Networking
                     {
                         return (PeerSendResult.Interrupted, transfer.LastAck + 1);
                     }
-                    await Task.Delay(20);
+                    await Task.WhenAny(nextAck, Task.Delay(AckPollInterval));
                 }
                 return (PeerSendResult.Completed, start.TotalChunks);
             }
@@ -268,15 +234,6 @@ namespace MultiUserEdit.Networking
                 if (incoming.TryRemove(pair)) pair.Value.Dispose();
             }
             earlySignals.Clear();
-            foreach (var pair in deferred.ToList())
-            {
-                if (DateTime.UtcNow - pair.Value.Since > IdleLinkLifetime) deferred.TryRemove(pair);
-            }
-        }
-
-        private sealed record Deferred(Guid From, DateTime Since)
-        {
-            public List<RtcSignalEvent> Signals { get; } = [];
         }
 
         public void Dispose() => disposer.Dispose();
@@ -313,7 +270,6 @@ namespace MultiUserEdit.Networking
             private readonly Lock gate = new();
             private RtcChannel? control;
             private long lastUsed = DateTime.UtcNow.Ticks;
-            private long heldUntil;
             private bool disposed;
 
             public Guid Remote { get; }
@@ -361,9 +317,6 @@ namespace MultiUserEdit.Networking
                     case "candidate":
                         connection.AddRemoteCandidate(signal.Data, signal.Mid);
                         break;
-                    case "hold":
-                        Interlocked.Exchange(ref heldUntil, (DateTime.UtcNow + HoldLimit).Ticks);
-                        break;
                     case "reject":
                         IsBroken = true;
                         connected.TrySetResult();
@@ -373,13 +326,7 @@ namespace MultiUserEdit.Networking
 
             public async Task<bool> WaitConnectedAsync(TimeSpan timeout)
             {
-                var until = (DateTime.UtcNow + timeout).Ticks;
-                while (!connected.Task.IsCompleted && !disposed)
-                {
-                    var left = TimeSpan.FromTicks(Math.Max(until, Interlocked.Read(ref heldUntil)) - DateTime.UtcNow.Ticks);
-                    if (left <= TimeSpan.Zero) break;
-                    await Task.WhenAny(connected.Task, Task.Delay(left < TimeSpan.FromSeconds(1) ? left : TimeSpan.FromSeconds(1)));
-                }
+                await Task.WhenAny(connected.Task, Task.Delay(timeout));
                 return connected.Task.IsCompleted && !IsBroken && !disposed;
             }
 

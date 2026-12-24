@@ -67,7 +67,6 @@
 <data name="DefaultUserName" xml:space="preserve"><value>User</value></data>
 <data name="Collaborator" xml:space="preserve"><value>Collaborator</value></data>
 <data name="OtherParticipant" xml:space="preserve"><value>Another participant</value></data>
-<data name="ThisUser" xml:space="preserve"><value>This user</value></data>
 <data name="Me" xml:space="preserve"><value>Me</value></data>
 <data name="Honorific" xml:space="preserve"><value>{0}</value></data>
 <data name="ListSeparator" xml:space="preserve"><value>, </value></data>
@@ -79,9 +78,6 @@
 <data name="Off" xml:space="preserve"><value>Off</value></data>
 <data name="OK" xml:space="preserve"><value>OK</value></data>
 <data name="Apply" xml:space="preserve"><value>Apply</value></data>
-<data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
-<data name="Yes" xml:space="preserve"><value>Yes</value></data>
-<data name="No" xml:space="preserve"><value>No</value></data>
 <data name="Close" xml:space="preserve"><value>Close</value></data>
 <data name="Add" xml:space="preserve"><value>Add</value></data>
 <data name="Delete" xml:space="preserve"><value>Delete</value></data>
@@ -89,6 +85,7 @@
 <data name="Refresh" xml:space="preserve"><value>Refresh</value></data>
 <data name="StatusOnline" xml:space="preserve"><value>Online</value></data>
 <data name="StatusAway" xml:space="preserve"><value>Away</value></data>
+<data name="StatusMerging" xml:space="preserve"><value>Merging a project</value></data>
 <data name="StatusDisconnected" xml:space="preserve"><value>Disconnected</value></data>
 <data name="StatusOffline" xml:space="preserve"><value>Offline</value></data>
 <data name="UserAway" xml:space="preserve"><value>{0} (Away)</value></data>
@@ -114,22 +111,43 @@
 <data name="KeptRoomLabel" xml:space="preserve"><value>Persistent room</value></data>
 <data name="KeptRoomTip" xml:space="preserve"><value>A room that keeps going without the host and is deleted 30 days after it was last used (up to 3 per person)</value></data>
 <data name="DeleteKeptRoom" xml:space="preserve"><value>Delete persistent room</value></data>
-<data name="DeleteKeptRoomConfirm" xml:space="preserve"><value>This persistent room will be deleted. Its contents saved on the server will be removed and everyone in it will leave. Continue?</value></data>
+<data name="DeleteKeptRoomConfirm" xml:space="preserve"><value>This persistent room will be deleted.
+Its contents saved on the server will be removed and everyone in it will leave.
+
+Continue?</value></data>
 <data name="UntitledProject" xml:space="preserve"><value>Untitled project</value></data>
 <data name="KeptRoomHistoryTip" xml:space="preserve"><value>Pick a persistent room you joined before</value></data>
 <data name="NoKeptRoomHistory" xml:space="preserve"><value>No persistent rooms joined yet</value></data>
 <data name="KeptRoomMenuTip" xml:space="preserve"><value>Restore the persistent room to an earlier state or delete it</value></data>
+<data name="OverwriteRoom" xml:space="preserve"><value>Overwrite the room with my state</value></data>
+<data name="OverwriteRoomTip" xml:space="preserve"><value>Makes the room match your timeline when others see something different</value></data>
+<data name="OverwriteRoomConfirm" xml:space="preserve"><value>The room will be overwritten with your timeline.
+Everyone in the room will get your state.
+Edits by others that you do not see will be lost.
+
+Continue?</value></data>
+<data name="RoomOverwritten" xml:space="preserve"><value>The room now matches your state.</value></data>
+<data name="OverwriteRoomFailed" xml:space="preserve"><value>Could not overwrite the room.
+Please wait a moment and try again.</value></data>
+<data name="RoomOverwrittenByHost" xml:space="preserve"><value>The host made the room match their state.</value></data>
 <data name="RestoreKeptRoom" xml:space="preserve"><value>Restore an earlier state</value></data>
-<data name="RestoreKeptRoomConfirm" xml:space="preserve"><value>The project will go back to how it was at {0}, for everyone in the room. The current state is kept in the history, so you can undo this later. Continue?</value></data>
+<data name="RestoreKeptRoomConfirm" xml:space="preserve"><value>The project will go back to how it was at {0}, for everyone in the room.
+The current state is kept in the history, so you can undo this later.
+
+Continue?</value></data>
 <data name="NoKeptRoomSnapshots" xml:space="preserve"><value>There is no earlier state to go back to yet</value></data>
 <data name="KeptRoomRestored" xml:space="preserve"><value>The owner restored the project to how it was at {0}.</value></data>
-<data name="RestoreFailed" xml:space="preserve"><value>Could not restore the earlier state. Please wait a moment and try again.</value></data>
-<data name="RoomKeptLimit" xml:space="preserve"><value>You can have up to 3 persistent rooms. Join one you no longer use and press "Delete persistent room" before creating a new one. Persistent rooms are deleted automatically 30 days after they were last used.</value></data>
+<data name="RestoreFailed" xml:space="preserve"><value>Could not restore the earlier state.
+Please wait a moment and try again.</value></data>
+<data name="RoomKeptLimit" xml:space="preserve"><value>You can have up to 3 persistent rooms.
+Join one you no longer use and press "Delete persistent room" before creating a new one.
+Persistent rooms are deleted automatically 30 days after they were last used.</value></data>
 <data name="CreateRoom" xml:space="preserve"><value>Create room</value></data>
 <data name="JoinExistingRoom" xml:space="preserve"><value>Join an existing room</value></data>
 <data name="JoinFromClipboard" xml:space="preserve"><value>Join from the link in the clipboard</value></data>
 <data name="Join" xml:space="preserve"><value>Join</value></data>
 <data name="SyncDataTip" xml:space="preserve"><value>Makes your timeline match the host's again</value></data>
+<data name="ReconnectingNotice" xml:space="preserve"><value>Reconnecting… Others will not receive your edits until the connection is back</value></data>
 <data name="SyncingNotice" xml:space="preserve"><value>Syncing…</value></data>
 <data name="UnloadableItemLabel" xml:space="preserve"><value>Unloadable item</value></data>
 <data name="Disconnect" xml:space="preserve"><value>Leave</value></data>
@@ -157,6 +175,7 @@
 <data name="ColumnSender" xml:space="preserve"><value>Sender</value></data>
 <data name="ColumnFileName" xml:space="preserve"><value>File name</value></data>
 <data name="ColumnSize" xml:space="preserve"><value>Size</value></data>
+<data name="ColumnRecipients" xml:space="preserve"><value>Received by</value></data>
 <data name="ColumnAction" xml:space="preserve"><value>Action</value></data>
 <data name="DeleteFile" xml:space="preserve"><value>Delete file</value></data>
 <data name="OperationRules" xml:space="preserve"><value>Editing rules</value></data>
@@ -192,10 +211,6 @@
 <data name="CannotEditOthersProfile" xml:space="preserve"><value>You cannot edit other participants' profiles.</value></data>
 <data name="Permission" xml:space="preserve"><value>Permissions</value></data>
 <data name="PermissionPreset" xml:space="preserve"><value>Permission preset</value></data>
-<data name="FullEditDetail" xml:space="preserve"><value>Full editing (everything allowed)</value></data>
-<data name="StandardEditDetail" xml:space="preserve"><value>Standard editing (scene deletion and similar restricted)</value></data>
-<data name="ReadOnlyDetail" xml:space="preserve"><value>View only (no editing)</value></data>
-<data name="LiveMirrorDetail" xml:space="preserve"><value>Live mirroring (fully synced with the host's view and playback)</value></data>
 <data name="CustomizeRules" xml:space="preserve"><value>Customize rules</value></data>
 <data name="AllowAddItems" xml:space="preserve"><value>Allow adding items</value></data>
 <data name="AllowDeleteItems" xml:space="preserve"><value>Allow deleting items</value></data>
@@ -205,7 +220,6 @@
 <data name="AllowAddScenes" xml:space="preserve"><value>Allow adding scenes (timelines)</value></data>
 <data name="AllowDeleteScenes" xml:space="preserve"><value>Allow deleting scenes (timelines)</value></data>
 <data name="AllowSendFiles" xml:space="preserve"><value>Allow sending asset files</value></data>
-<data name="AutoFollowHost" xml:space="preserve"><value>Automatically follow the host's seek position and view</value></data>
 <data name="Kick" xml:space="preserve"><value>Kick</value></data>
 <data name="SyncFromThisUser" xml:space="preserve"><value>Sync to this person's state</value></data>
 <data name="KickConfirmProfile" xml:space="preserve"><value>Remove "{0}" from the room?</value></data>
@@ -220,6 +234,8 @@
 <data name="Timeline" xml:space="preserve"><value>Timeline</value></data>
 <data name="ShowOperatorName" xml:space="preserve"><value>Show names on items being edited</value></data>
 <data name="ShowOperatorNameHint" xml:space="preserve"><value>When off, items other participants are editing are shown only by their frame color</value></data>
+<data name="SharePointer" xml:space="preserve"><value>Share pointers on the timeline</value></data>
+<data name="SharePointerHint" xml:space="preserve"><value>When off, your pointer is not sent and other participants' pointers are not shown</value></data>
 <data name="FileSharingCache" xml:space="preserve"><value>File sharing and cache</value></data>
 <data name="ReceivedFileStorage" xml:space="preserve"><value>How received files are kept</value></data>
 <data name="TemporaryStorage" xml:space="preserve"><value>Keep only during the session (deleted on exit)</value></data>
@@ -230,25 +246,22 @@
 <data name="ConfirmLargeReceiveTip" xml:space="preserve"><value>When a large file is sent to you, asks first whether to receive it</value></data>
 <data name="ConfirmSize" xml:space="preserve"><value>Ask from</value></data>
 <data name="MBOrMore" xml:space="preserve"><value>MB or more</value></data>
+<data name="GBOrMore" xml:space="preserve"><value>GB or more</value></data>
+<data name="ReceiveLimitLabel" xml:space="preserve"><value>Always ask before receiving files from</value></data>
+<data name="ReceiveLimitTip" xml:space="preserve"><value>Asks before receiving files of this size or larger even when the option above is off</value></data>
+<data name="RelayLimitLabel" xml:space="preserve"><value>Ask before sending through the relay server from</value></data>
+<data name="RelayLimitTip" xml:space="preserve"><value>Asks whether files of this size or larger may go through the relay server when direct sending is not available</value></data>
 <data name="SendLimits" xml:space="preserve"><value>Sending</value></data>
 <data name="ConfirmBeforeSend" xml:space="preserve"><value>Ask before sending asset files</value></data>
 <data name="ConfirmBeforeSendTip" xml:space="preserve"><value>Shows a confirmation before videos, images, audio and other files are sent to other users automatically</value></data>
 <data name="UseDirectTransfer" xml:space="preserve"><value>Send large files directly between participants (WebRTC)</value></data>
 <data name="UseDirectTransferTip" xml:space="preserve"><value>Sends files of 4 MB or more directly instead of through the relay server (your IP address is shared with the other participant)</value></data>
-<data name="DirectTransferAskTitle" xml:space="preserve"><value>How to send files</value></data>
-<data name="DirectTransferAskMessage" xml:space="preserve"><value>Send large files (4 MB or more) directly between participants?
+<data name="LargeFileRelayConfirm" xml:space="preserve"><value>"{0}" ({1}) is a large file, but direct sending cannot be used.
 
-Yes (recommended): Direct sending (WebRTC)
-Files arrive faster and the relay server is less loaded. Because files are sent directly, the other participant can see your IP address.
-If a direct connection is not possible, the relay server is used automatically (except for files of 1 GB or more).
+It can still be sent through the relay server.
+This takes time and may slow down other communication meanwhile.
 
-No: Always use the relay server
-Your IP address is not shared, but large files take longer. Files of 1 GB or more can no longer be sent or received.
-
-You can change this later in Settings &gt; Files.</value></data>
-<data name="LargeFileNoDirectPeer" xml:space="preserve"><value>Files of 1 GB or more are sent only by direct sending. The following asset could not be sent to participants who cannot use direct sending (they may have turned it off or be using an older version).</value></data>
-<data name="LargeFileDirectDisabled" xml:space="preserve"><value>Files of 1 GB or more can only be sent by direct sending. To send the following asset, turn on direct sending in Settings &gt; Files and join the room again.</value></data>
-<data name="LargeFileDirectFailed" xml:space="preserve"><value>Direct sending was tried because the file is 1 GB or more, but it could not be sent because the connection could not be made or was lost.</value></data>
+Send it through the relay server?</value></data>
 <data name="ShareableExtensions" xml:space="preserve"><value>Shareable extensions</value></data>
 <data name="SelectAll" xml:space="preserve"><value>Select all</value></data>
 <data name="DeselectAll" xml:space="preserve"><value>Deselect all</value></data>
@@ -286,30 +299,38 @@ You can change this later in Settings &gt; Files.</value></data>
 <data name="FilesIdle" xml:space="preserve"><value>Nothing is being transferred</value></data>
 <data name="MoreItems" xml:space="preserve"><value>(and {0} more)</value></data>
 <data name="CancelReceiveConfirm" xml:space="preserve"><value>Stop receiving "{0}".
+
 Are you sure?</value></data>
 <data name="CancelReceiveTitle" xml:space="preserve"><value>Stop receiving</value></data>
 <data name="ClearAllConfirm" xml:space="preserve"><value>All received asset files will be deleted.
+
 Are you sure?</value></data>
 <data name="ClearAllTitle" xml:space="preserve"><value>Clear all</value></data>
 <data name="CannotChangeItemTitle" xml:space="preserve"><value>Cannot change the item</value></data>
-<data name="CannotChangeItemMessage" xml:space="preserve"><value>The host's settings do not allow moving or editing items in this room.
+<data name="CannotChangeItemMessage" xml:space="preserve"><value>The host's settings do not allow this change.
 Your change will be reverted to the host's state.</value></data>
 <data name="SyncAllConfirm" xml:space="preserve"><value>Every participant's timeline will be overwritten with yours.
+
 Continue?</value></data>
 <data name="DeepLinkRegistered" xml:space="preserve"><value>The web deep link (ymm4-multi-user-edit://) was registered with Windows.</value></data>
 <data name="RegisterDone" xml:space="preserve"><value>Registered</value></data>
 <data name="DeepLinkUnregistered" xml:space="preserve"><value>The web deep link (ymm4-multi-user-edit://) was unregistered.</value></data>
 <data name="UnregisterDone" xml:space="preserve"><value>Unregistered</value></data>
-<data name="KickConfirm" xml:space="preserve"><value>Kick {0} from the room?</value></data>
-<data name="KickConfirmTitle" xml:space="preserve"><value>Kick</value></data>
 <data name="SceneUnavailableTitle" xml:space="preserve"><value>Could not prepare a scene</value></data>
 <data name="SceneUnavailableLead" xml:space="preserve"><value>The following scene could not be prepared on this PC.</value></data>
 <data name="SceneUnavailableNote" xml:space="preserve"><value>Its contents will not be shown.</value></data>
 <data name="SyncFromConfirm" xml:space="preserve"><value>All items on your current timeline will be deleted and synced to {0}'s state.
+
 Continue?</value></data>
 <data name="PeerSyncedData" xml:space="preserve"><value>{0} synced the data.</value></data>
-<data name="InitialSyncConfirm" xml:space="preserve"><value>To join the room, all items on your current timeline will be deleted and synced to the host's state.
-Delete them and start syncing?</value></data>
+<data name="InitialSyncConfirm" xml:space="preserve"><value>Joining the room syncs you to the host's state.
+All items on your current timeline will be deleted.
+
+Start syncing?</value></data>
+<data name="KeptRoomSyncConfirm" xml:space="preserve"><value>The latest content saved in the room will be loaded again.
+Your current timeline will be replaced with it.
+
+Start syncing?</value></data>
 <data name="InitialSyncTitle" xml:space="preserve"><value>Initial sync</value></data>
 <data name="SceneDefaultName" xml:space="preserve"><value>Scene {0}</value></data>
 <data name="MediaNotReceivedTitle" xml:space="preserve"><value>Could not receive video or audio files</value></data>
@@ -347,6 +368,13 @@ Ask the host to create a new room.</value></data>
 Please create a new room.</value></data>
 <data name="RoomNotFound" xml:space="preserve"><value>The room does not exist. Check the room ID.</value></data>
 <data name="KickedMessage" xml:space="preserve"><value>You were kicked from the room by the host and have been disconnected.</value></data>
+<data name="HostAbsentOnJoinTitle" xml:space="preserve"><value>Could not join the room</value></data>
+<data name="HostAbsentOnJoin" xml:space="preserve"><value>The host is disconnected, so the room's content could not be received.
+
+Please join again after the host returns.</value></data>
+<data name="LeftForAnotherProjectTitle" xml:space="preserve"><value>Left the room</value></data>
+<data name="LeftForAnotherProject" xml:space="preserve"><value>You left the room because another project was opened.
+The contents of the room have not changed.</value></data>
 <data name="KickedTitle" xml:space="preserve"><value>Kicked</value></data>
 <data name="HostNoResponse" xml:space="preserve"><value>About {1:0} minutes have passed since the connection to {0} was lost, and there is no response.
 YMM4 may have crashed, or the connection may be down.
@@ -360,7 +388,7 @@ Keep waiting? (Choose No to disconnect)</value></data>
 
 Keep the timeline you made together in this project?
 Yes: keep it and continue editing.
-No: delete every item added during collaborative editing.</value></data>
+No: delete every item on the timeline. This cannot be undone.</value></data>
 <data name="RoomEndedTitle" xml:space="preserve"><value>The room has ended</value></data>
 <data name="SendBlockedAll" xml:space="preserve"><value>The host's settings do not allow sending asset files in this room.</value></data>
 <data name="SendBlockedVideo" xml:space="preserve"><value>The host's settings do not allow sending video files in this room.</value></data>
@@ -374,6 +402,9 @@ The deleted items were restored.</value></data>
 <data name="CannotAddItemTitle" xml:space="preserve"><value>Cannot add the item</value></data>
 <data name="AddNotAllowed" xml:space="preserve"><value>The host's settings do not allow adding items in this room.
 The added items were removed.</value></data>
+<data name="CannotChangeSceneTitle" xml:space="preserve"><value>Cannot change the scenes</value></data>
+<data name="SceneChangeNotAllowed" xml:space="preserve"><value>The host's settings restrict adding, reordering or deleting scenes in this room.
+The scenes were restored.</value></data>
 <data name="CustomVoiceAsk" xml:space="preserve"><value>The character "{0}" uses a custom voice.
 Voice files are not shared, so choose the voice folder on your PC.
 
@@ -420,14 +451,19 @@ If you choose No, this file will not be received.</value></data>
 <data name="CorruptedTitle" xml:space="preserve"><value>A file did not arrive correctly</value></data>
 <data name="CorruptedLead" xml:space="preserve"><value>The following file was discarded because its contents did not match the sender's.</value></data>
 <data name="NetHttpStatus" xml:space="preserve"><value>The server returned HTTP {0}.</value></data>
-<data name="NetTls" xml:space="preserve"><value>Could not verify the encrypted connection. Traffic inspection by security software or a proxy may be the cause.</value></data>
+<data name="NetTls" xml:space="preserve"><value>Could not verify the encrypted connection.
+Traffic inspection by security software or a proxy may be the cause.</value></data>
 <data name="NetWebSocket" xml:space="preserve"><value>Could not establish the connection ({0}).</value></data>
 <data name="NetTimeout" xml:space="preserve"><value>The server did not respond (timeout).</value></data>
-<data name="NetDns" xml:space="preserve"><value>Could not resolve the server name (DNS). Switching to another DNS (e.g. 1.1.1.1) may fix it.</value></data>
-<data name="NetNoResponse" xml:space="preserve"><value>Could not connect to the server (no response). Security software or a router may be blocking port 443.</value></data>
+<data name="NetDns" xml:space="preserve"><value>Could not resolve the server name (DNS).
+Switching to another DNS (e.g. 1.1.1.1) may fix it.</value></data>
+<data name="NetNoResponse" xml:space="preserve"><value>Could not connect to the server (no response).
+Security software or a router may be blocking port 443.</value></data>
 <data name="NetRefused" xml:space="preserve"><value>The server refused the connection.</value></data>
-<data name="NetUnreachable" xml:space="preserve"><value>There is no route to the server. Your connection may not support IPv4.</value></data>
-<data name="NetBlocked" xml:space="preserve"><value>The connection was blocked. Check your security software settings.</value></data>
+<data name="NetUnreachable" xml:space="preserve"><value>There is no route to the server.
+Your connection may not support IPv4.</value></data>
+<data name="NetBlocked" xml:space="preserve"><value>The connection was blocked.
+Check your security software settings.</value></data>
 <data name="NetFailed" xml:space="preserve"><value>Communication failed ({0}).</value></data>
 <data name="MissingHereTitle" xml:space="preserve"><value>Missing plugins or fonts</value></data>
 <data name="MissingThereTitle" xml:space="preserve"><value>Something is missing on the other side</value></data>
@@ -462,15 +498,76 @@ Check that you are both using the same version of MultiUserEdit.</value></data>
 <data name="Scripts" xml:space="preserve"><value>Scripts</value></data>
 <data name="ScriptAddToTimeline" xml:space="preserve"><value>Add to timeline</value></data>
 <data name="ScriptDelete" xml:space="preserve"><value>Delete</value></data>
-<data name="ScriptCharacterMissing" xml:space="preserve"><value>The character "{0}" is not set up in YMM4 on this PC. Check the character settings.</value></data>
-<data name="ScriptGenerateFailed" xml:space="preserve"><value>Could not add the voice item. YMM4 may be busy with another task. Please wait a moment and try again.</value></data>
-<data name="RoomIdentityRejected" xml:space="preserve"><value>Could not join because another connection with the same user is already in the room. Please wait a moment and try again.</value></data>
-<data name="RoomRateLimited" xml:space="preserve"><value>Too many rooms were created in a short time. Please wait a while and try again.</value></data>
-<data name="RoomJoinRateLimited" xml:space="preserve"><value>Too many join attempts in a short time. Please wait a while and try again.</value></data>
+<data name="ScriptCharacterMissing" xml:space="preserve"><value>The character "{0}" is not set up in YMM4 on this PC.
+Check the character settings.</value></data>
+<data name="ScriptGenerateFailed" xml:space="preserve"><value>Could not add the voice item.
+YMM4 may be busy with another task.
+Please wait a moment and try again.</value></data>
+<data name="RoomIdentityRejected" xml:space="preserve"><value>Could not join because another connection with the same user is already in the room.
+Please wait a moment and try again.</value></data>
+<data name="RoomRateLimited" xml:space="preserve"><value>Too many rooms were created in a short time.
+Please wait a while and try again.</value></data>
+<data name="RoomJoinRateLimited" xml:space="preserve"><value>Too many join attempts in a short time.
+Please wait a while and try again.</value></data>
 <data name="KeptRoomTooLargeQuestion" xml:space="preserve"><value>This persistent room cannot be loaded because its saved edit history has grown too large.
-Resume from the last saved state? Edits made after it will be lost.
+Resume from the last saved state?
+Edits made after it will be lost.
 
 Choose "No" to leave the room.</value></data>
-<data name="KeptRoomDiscardFailed" xml:space="preserve"><value>Could not return the persistent room to its last saved state. Please wait a moment and try again.</value></data>
-<data name="RoomTooLarge" xml:space="preserve"><value>You cannot join this persistent room because its saved edit history has grown too large. Wait until the room's creator joins and restores it.</value></data>
+<data name="KeptRoomDiscardFailed" xml:space="preserve"><value>Could not return the persistent room to its last saved state.
+Please wait a moment and try again.</value></data>
+<data name="RoomTooLarge" xml:space="preserve"><value>You cannot join this persistent room because its saved edit history has grown too large.
+Wait until the room's creator joins and restores it.</value></data>
+<data name="SnapshotDownloadFailed" xml:space="preserve"><value>Left the room because its contents could not be received.
+Please wait a while and join again.</value></data>
+<data name="CopyFailed" xml:space="preserve"><value>Could not copy because another app is using the clipboard.
+Please try again.</value></data>
+<data name="RecipientReceived" xml:space="preserve"><value>Received</value></data>
+<data name="RecipientWaiting" xml:space="preserve"><value>Waiting</value></data>
+<data name="ToggleRecipients" xml:space="preserve"><value>Show or hide who has received the file</value></data>
+<data name="LinkProject" xml:space="preserve"><value>Link</value></data>
+<data name="LinkProjectTip" xml:space="preserve"><value>Saves the room to a project file and uses the same file the next time you join</value></data>
+<data name="LinkedProjectLabel" xml:space="preserve"><value>Project</value></data>
+<data name="NoLinkedProject" xml:space="preserve"><value>Not linked</value></data>
+<data name="LinkProjectConfirm" xml:space="preserve"><value>"{0}" will be overwritten with the current contents of the room and linked.
+
+Continue?</value></data>
+<data name="LinkAfterSync" xml:space="preserve"><value>Please try again after syncing finishes.</value></data>
+<data name="LinkProjectFailed" xml:space="preserve"><value>Could not link because the project file could not be saved.
+Please check the save location.</value></data>
+<data name="ProjectFileFilter" xml:space="preserve"><value>YMM4 project (*.ymmp)|*.ymmp</value></data>
+<data name="LinkedSyncConfirm" xml:space="preserve"><value>The room will be loaded and replace the current timeline.
+If there are differences, you can compare them afterward and keep your changes.
+
+Continue?</value></data>
+<data name="JoinMergeConfirm" xml:space="preserve"><value>Merge the items on your current timeline into the room?
+
+If you do not merge, all of your current items will be deleted.
+The timeline will be replaced with the room's contents.
+
+If you cancel, you will not join the room.</value></data>
+<data name="MergeNothing" xml:space="preserve"><value>There were no differences to merge.</value></data>
+<data name="MergeTitle" xml:space="preserve"><value>Project merge</value></data>
+<data name="MergeSummary" xml:space="preserve"><value>Mine {0}, room {1} (conflicts {2})</value></data>
+<data name="MergeMine" xml:space="preserve"><value>Mine</value></data>
+<data name="MergeRoom" xml:space="preserve"><value>Room</value></data>
+<data name="MergeAllMine" xml:space="preserve"><value>Uses all of mine</value></data>
+<data name="MergeAllRoom" xml:space="preserve"><value>Uses everything from the room</value></data>
+<data name="MergeItem" xml:space="preserve"><value>Item</value></data>
+<data name="MergeNone" xml:space="preserve"><value>None</value></data>
+<data name="MergeOn" xml:space="preserve"><value>On</value></data>
+<data name="MergeOff" xml:space="preserve"><value>Off</value></data>
+<data name="MergeCount" xml:space="preserve"><value>{0} items</value></data>
+<data name="MergeDetails" xml:space="preserve"><value>Detailed settings</value></data>
+<data name="MergeContentDiffers" xml:space="preserve"><value>Contents differ</value></data>
+<data name="MergeNotAllowed" xml:space="preserve"><value>You do not have permission for this in this room</value></data>
+<data name="MergeCloseConfirm" xml:space="preserve"><value>Close without bringing your changes into the room?</value></data>
+<data name="MergeSkipped" xml:space="preserve"><value>{0} changes could not be applied because someone is editing the item or it was already deleted.</value></data>
+<data name="MergeAfterSync" xml:space="preserve"><value>Still syncing with the room.
+Apply again when it finishes.</value></data>
+<data name="MergeRoomChanged" xml:space="preserve"><value>The room changed while you were reviewing.
+Please check {0} items again.</value></data>
+<data name="MergeFailed" xml:space="preserve"><value>Could not apply the changes to the room.</value></data>
+<data name="MergePrevious" xml:space="preserve"><value>Goes to the previous difference</value></data>
+<data name="MergeNext" xml:space="preserve"><value>Goes to the next difference</value></data>
 </root>

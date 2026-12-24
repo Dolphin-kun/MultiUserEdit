@@ -142,7 +142,7 @@ namespace MultiUserEdit.Networking
                     if (isHost && !string.IsNullOrEmpty(hostKey)) headers["X-Host-Key"] = hostKey;
                     headers["X-User-Key"] = userKey;
 
-                    await networkProvider.ConnectAsync(url, headers);
+                    await networkProvider.ConnectAsync(url, headers, compress: useRelay);
                     if (Volatile.Read(ref endedAttempt) == attempt) return;
 
                     IsConnected = true;
@@ -210,6 +210,8 @@ namespace MultiUserEdit.Networking
             }
             return networkProvider.SendAsync(targetId, data);
         }
+
+        public Task SendPointerAsync(EditEvent pointer) => InRoom ? networkProvider.SendPointerAsync(pointer) : Task.CompletedTask;
 
         public void InjectServerMessage(string json) => networkProvider.InjectServerMessage(json);
 
@@ -293,7 +295,7 @@ namespace MultiUserEdit.Networking
 
             try
             {
-                await fileProvider.ConnectAsync(url, headers);
+                await fileProvider.ConnectAsync(url, headers, compress: false);
             }
             catch
             {

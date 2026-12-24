@@ -1,0 +1,245 @@
+<Window x:Class="MultiUserEdit.Views.MergeDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:MultiUserEdit"
+        xmlns:controls="clr-namespace:MultiUserEdit.Views.Controls"
+        xmlns:icons="clr-namespace:YukkuriMovieMaker.Resources.Icons;assembly=YukkuriMovieMaker.Plugin"
+        Title="{x:Static loc:Texts.MergeTitle}" Width="1080" Height="640"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Closing="OnClosing">
+
+    <Window.Style>
+        <Style TargetType="{x:Type Window}" BasedOn="{StaticResource {x:Type Window}}" />
+    </Window.Style>
+
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="SharedStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <DataTemplate x:Key="IconTemplate">
+                <Path Data="{Binding}" Width="24" Height="24" Stretch="None"
+                      Fill="{Binding (TextElement.Foreground), RelativeSource={RelativeSource Self}}">
+                    <Path.LayoutTransform><ScaleTransform ScaleX="0.6667" ScaleY="0.6667" /></Path.LayoutTransform>
+                </Path>
+            </DataTemplate>
+            <Style x:Key="IconButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                <Setter Property="Width" Value="26" />
+                <Setter Property="Height" Value="26" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="ContentTemplate" Value="{StaticResource IconTemplate}" />
+            </Style>
+
+            <Style x:Key="SceneTabs" TargetType="TabControl">
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="TabControl">
+                            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" Focusable="False">
+                                <StackPanel Orientation="Horizontal" Margin="2,2,2,0" IsItemsHost="True" />
+                            </ScrollViewer>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style x:Key="SceneTab" TargetType="TabItem">
+                <Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}" />
+                <Setter Property="Background" Value="{DynamicResource TabItem.Static.Background}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource TabItem.Static.Border}" />
+                <Setter Property="UseLayoutRounding" Value="True" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="TabItem">
+                            <Border BorderThickness="1,1,1,0" BorderBrush="{TemplateBinding BorderBrush}" Background="{TemplateBinding Background}">
+                                <Grid x:Name="Wrapper" MinWidth="120" Height="24">
+                                    <ContentPresenter x:Name="SceneName" ContentSource="Header" Margin="7,0" VerticalAlignment="Center" />
+                                </Grid>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsSelected" Value="True">
+                                    <Setter Property="Background" Value="{DynamicResource TabItem.Selected.Background}" />
+                                    <Setter Property="BorderBrush" Value="{DynamicResource TabItem.Selected.Border}" />
+                                    <Setter Property="Panel.ZIndex" Value="1" />
+                                    <Setter Property="Margin" Value="-2,-2,-2,0" />
+                                    <Setter TargetName="Wrapper" Property="Margin" Value="2,0,2,2" />
+                                </Trigger>
+                                <MultiTrigger>
+                                    <MultiTrigger.Conditions>
+                                        <Condition Property="IsMouseOver" Value="True" />
+                                        <Condition Property="IsSelected" Value="False" />
+                                    </MultiTrigger.Conditions>
+                                    <Setter Property="Background" Value="{DynamicResource TabItem.MouseOver.Background}" />
+                                    <Setter Property="BorderBrush" Value="{DynamicResource TabItem.MouseOver.Border}" />
+                                </MultiTrigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <Style x:Key="ChoiceCell" TargetType="Button">
+                <Setter Property="BorderBrush" Value="{DynamicResource {x:Static SystemColors.HotTrackBrushKey}}" />
+                <Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}" />
+                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="ToolTipService.ShowOnDisabled" Value="True" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Grid Background="Transparent" MinHeight="20">
+                                <Rectangle x:Name="Mark" Width="4" HorizontalAlignment="Left" Visibility="Hidden" Fill="{TemplateBinding BorderBrush}" />
+                                <ContentPresenter x:Name="Value" Margin="8,2,6,2" VerticalAlignment="Center" Opacity="0.5" />
+                            </Grid>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Value" Property="Opacity" Value="0.8" />
+                                </Trigger>
+                                <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="True">
+                                    <Setter TargetName="Mark" Property="Visibility" Value="Visible" />
+                                    <Setter TargetName="Value" Property="Opacity" Value="1" />
+                                </DataTrigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style x:Key="MineCell" TargetType="Button" BasedOn="{StaticResource ChoiceCell}">
+                <Setter Property="Tag" Value="{Binding UseMine}" />
+                <Setter Property="IsEnabled" Value="{Binding CanUseMine}" />
+                <Setter Property="ToolTip" Value="{Binding BlockedText}" />
+                <EventSetter Event="Click" Handler="OnUseMineClick" />
+            </Style>
+            <Style x:Key="RoomCell" TargetType="Button" BasedOn="{StaticResource ChoiceCell}">
+                <Setter Property="Tag" Value="{Binding UseRoom}" />
+                <EventSetter Event="Click" Handler="OnUseRoomClick" />
+            </Style>
+            <Style x:Key="Direction" TargetType="ContentControl">
+                <Setter Property="Focusable" Value="False" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="ContentTemplate" Value="{StaticResource IconTemplate}" />
+                <Setter Property="Content" Value="{DynamicResource {x:Static icons:GeometryKeys.ArrowLeft}}" />
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding UseMine}" Value="True">
+                        <Setter Property="Content" Value="{DynamicResource {x:Static icons:GeometryKeys.ArrowRight}}" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <controls:DialogLayout>
+        <controls:DialogLayout.Footer>
+            <TextBlock x:Name="SummaryText" VerticalAlignment="Center" Margin="6,0" Opacity="0.8" />
+        </controls:DialogLayout.Footer>
+        <controls:DialogLayout.Buttons>
+            <Button Content="{x:Static loc:Texts.Apply}" Click="OnApplyClick" />
+        </controls:DialogLayout.Buttons>
+
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="2*" />
+                <RowDefinition Height="5" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <TabControl x:Name="SceneTabs" Style="{StaticResource SceneTabs}" ItemContainerStyle="{StaticResource SceneTab}"
+                        DisplayMemberPath="Name" SelectionChanged="OnSceneChanged" />
+
+            <Grid Grid.Row="1" SizeChanged="OnTimelineSizeChanged">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="2" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <controls:MergeTimeline x:Name="MineTimeline" IsMine="True" Caption="{x:Static loc:Texts.MergeMine}" PreviewMouseWheel="OnTimelineMouseWheel" />
+                <ScrollBar x:Name="LayerScroll" Grid.Column="1" Orientation="Vertical" ValueChanged="OnScrolled" PreviewMouseWheel="OnLayerScrollMouseWheel" />
+                <ScrollBar x:Name="FrameScroll" Grid.Row="1" Orientation="Horizontal" ValueChanged="OnScrolled" PreviewMouseWheel="OnFrameScrollMouseWheel" />
+                <ToolBarTray Grid.Row="2" Grid.ColumnSpan="2" Background="Transparent">
+                    <ToolBar>
+                        <Button Content="{DynamicResource {x:Static icons:GeometryKeys.CheckAll}}" ContentTemplate="{StaticResource IconTemplate}"
+                                ToolTip="{x:Static loc:Texts.MergeAllMine}" Click="OnAllMineClick" Cursor="Hand" ToolBar.OverflowMode="Never" />
+                    </ToolBar>
+                </ToolBarTray>
+
+                <Border Grid.Column="2" Grid.RowSpan="3" Background="{DynamicResource {x:Static SystemColors.ActiveBorderBrushKey}}" />
+
+                <controls:MergeTimeline x:Name="RoomTimeline" Grid.Column="3" Caption="{x:Static loc:Texts.MergeRoom}" PreviewMouseWheel="OnTimelineMouseWheel" />
+                <ScrollBar Grid.Column="4" Orientation="Vertical" PreviewMouseWheel="OnLayerScrollMouseWheel"
+                           Maximum="{Binding Maximum, ElementName=LayerScroll}" ViewportSize="{Binding ViewportSize, ElementName=LayerScroll}"
+                           LargeChange="{Binding LargeChange, ElementName=LayerScroll}" SmallChange="{Binding SmallChange, ElementName=LayerScroll}"
+                           Value="{Binding Value, ElementName=LayerScroll, Mode=TwoWay}" />
+                <ScrollBar Grid.Row="1" Grid.Column="3" Orientation="Horizontal" PreviewMouseWheel="OnFrameScrollMouseWheel"
+                           Maximum="{Binding Maximum, ElementName=FrameScroll}" ViewportSize="{Binding ViewportSize, ElementName=FrameScroll}"
+                           LargeChange="{Binding LargeChange, ElementName=FrameScroll}" SmallChange="{Binding SmallChange, ElementName=FrameScroll}"
+                           Value="{Binding Value, ElementName=FrameScroll, Mode=TwoWay}" />
+                <ToolBarTray Grid.Row="2" Grid.Column="3" Grid.ColumnSpan="2" Background="Transparent">
+                    <ToolBar>
+                        <Button Content="{DynamicResource {x:Static icons:GeometryKeys.CheckAll}}" ContentTemplate="{StaticResource IconTemplate}"
+                                ToolTip="{x:Static loc:Texts.MergeAllRoom}" Click="OnAllRoomClick" Cursor="Hand" ToolBar.OverflowMode="Never" />
+                    </ToolBar>
+                </ToolBarTray>
+            </Grid>
+
+            <GridSplitter Grid.Row="2" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Cursor="SizeNS"
+                          Background="{DynamicResource {x:Static SystemColors.ActiveBorderBrushKey}}" />
+
+            <DockPanel x:Name="DetailPanel" Grid.Row="3">
+                <DockPanel DockPanel.Dock="Top">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <Button Style="{StaticResource IconButton}" Content="{DynamicResource {x:Static icons:GeometryKeys.ChevronLeft}}" ToolTip="{x:Static loc:Texts.MergePrevious}" Click="OnPreviousClick" />
+                        <TextBlock x:Name="IndexText" VerticalAlignment="Center" Margin="6,0" />
+                        <Button Style="{StaticResource IconButton}" Content="{DynamicResource {x:Static icons:GeometryKeys.ChevronRight}}" ToolTip="{x:Static loc:Texts.MergeNext}" Click="OnNextClick" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="6,0" />
+                </DockPanel>
+
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="150" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="26" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Button Grid.Column="1" Style="{StaticResource MineCell}" BorderBrush="Transparent" Content="{x:Static loc:Texts.MergeMine}" />
+                            <Button Grid.Column="3" Style="{StaticResource RoomCell}" BorderBrush="Transparent" Content="{x:Static loc:Texts.MergeRoom}" />
+                        </Grid>
+                        <Separator Margin="0" />
+                        <ItemsControl ItemsSource="{Binding Rows}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="150" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="26" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="{Binding Name}" Margin="6,0" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}" VerticalAlignment="Center" />
+                                        <Button Grid.Column="1" Style="{StaticResource MineCell}">
+                                            <TextBlock Text="{Binding Mine}" TextWrapping="Wrap" />
+                                        </Button>
+                                        <ContentControl Grid.Column="2" Style="{StaticResource Direction}" />
+                                        <Button Grid.Column="3" Style="{StaticResource RoomCell}">
+                                            <TextBlock Text="{Binding Room}" TextWrapping="Wrap" />
+                                        </Button>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ScrollViewer>
+            </DockPanel>
+        </Grid>
+    </controls:DialogLayout>
+</Window>

@@ -1,6 +1,7 @@
 ﻿using MultiUserEdit.Commons.Events;
 using MultiUserEdit.Commons.Models;
 using Newtonsoft.Json;
+using System.Windows;
 using YukkuriMovieMaker.Project;
 using YukkuriMovieMaker.Project.Items;
 
@@ -57,7 +58,7 @@ namespace MultiUserEdit.Commons
                 ItemRemovedEvent => permission.CanDeleteItems,
                 ItemMovedEvent => permission.CanMoveItems,
                 ItemUpdatedEvent => permission.CanEditProperties,
-                SceneAddedEvent => permission.CanAddScenes,
+                SceneAddedEvent or SceneMovedEvent => permission.CanAddScenes,
                 SceneRemovedEvent => permission.CanDeleteScenes,
                 _ => true
             };
@@ -123,6 +124,8 @@ namespace MultiUserEdit.Commons
 
         private void UndoRedoManager_Recorded(object? sender, EventArgs e) => RestoreRejectedChanges();
 
+        private void UndoRedoManager_HistoryChanged(object? sender, EventArgs e) => timelineSyncManager.ForgetMove();
+
         private void RestoreRejectedChanges()
         {
             Guid[] itemIds;
@@ -170,22 +173,6 @@ namespace MultiUserEdit.Commons
 
         public event Action<string, string>? FileTransferCompleted;
         public event Action? SentFilesChanged;
-
-        private void OnUndoRedoCommandCreated(object? sender, EventArgs e)
-        {
-            if (isApplyingRemoteEvent || !IsConnected) return;
-            if (sender is IItem or Timeline or YukkuriMovieMaker.Project.Scenes or VideoInfo) return;
-
-            if (Scenes == null) return;
-
-            for (var index = 0; index < Scenes.Timelines.Count; index++)
-            {
-                foreach (var item in Scenes.Timelines[index].SelectedItems)
-                {
-                    _ = eventSender.SendItemUpdatedThrottledAsync(item, index);
-                }
-            }
-        }
 
         public void LockItemLocally(Guid itemId)
         {
@@ -301,6 +288,9 @@ namespace MultiUserEdit.Commons
                 isApplyingRemoteEvent = previous;
             }
 
+            Application.Current?.Dispatcher.InvokeAsync(
+                () => timeline.SelectedItems = timeline.SelectedItems.RemoveAll(item => !timeline.Items.Contains(item)));
+
             ErrorNotifier.NotifyOnce(
                 Texts.CannotAddItemTitle,
                 Texts.AddNotAllowed);
@@ -320,8 +310,7 @@ namespace MultiUserEdit.Commons
                 var item = timeline.Items.FirstOrDefault(i => ItemIdManager.GetOrCreateId(i) == evt.ItemId);
                 if (item == null) continue;
 
-                eventSender.ClearBaseline(evt.ItemId);
-                _ = eventSender.SendItemUpdatedAsync(item, Scenes.Timelines.IndexOf(timeline));
+                _ = eventSender.SendItemUpdatedAsync(item, Scenes.Timelines.IndexOf(timeline), isWhole: true);
                 return;
             }
         }

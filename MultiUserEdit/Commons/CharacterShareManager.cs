@@ -19,7 +19,8 @@ namespace MultiUserEdit.Commons
         Func<Guid, string> getUserName,
         Func<MultiUserEditViewModel?> getViewModel,
         Action<Action> executeRemoteAction,
-        Func<Window?> getOwnerWindow)
+        Func<Window?> getOwnerWindow,
+        Func<string, bool> isAwaited)
     {
         private static readonly TimeSpan ReplyTimeout = TimeSpan.FromSeconds(20);
         private static readonly TimeSpan FileWaitTimeout = TimeSpan.FromMinutes(2);
@@ -29,9 +30,23 @@ namespace MultiUserEdit.Commons
         private readonly Dictionary<string, List<Action>> waiting = new(StringComparer.Ordinal);
         private readonly Dictionary<string, CharacterSharedEvent> received = new(StringComparer.Ordinal);
         private readonly HashSet<string> deciding = new(StringComparer.Ordinal);
+        private readonly Queue<CharacterSharedEvent> questions = new();
+        private bool asking;
 
-        public static bool IsDecided(string characterName) =>
+        private static bool IsDecided(string characterName) =>
             !string.IsNullOrEmpty(characterName) && CharacterResolver.TryGetMapping(characterName, out _);
+
+        public bool DecideFromProject(string characterName)
+        {
+            if (IsDecided(characterName)) return true;
+            if (FindUsedCharacter(characterName) is not { } used) return false;
+
+            bool isWaiting;
+            lock (waiting) isWaiting = waiting.ContainsKey(characterName);
+            if (isWaiting) Decide(characterName, used.Name);
+            else CharacterResolver.SetMapping(characterName, used.Name);
+            return true;
+        }
 
         public void RequestIfNeeded(string characterName, Guid ownerId)
         {
@@ -65,6 +80,11 @@ namespace MultiUserEdit.Commons
                 Application.Current?.Dispatcher.InvokeAsync(() =>
                 {
                     if (IsDecided(characterName)) return;
+                    if (!isAwaited(characterName))
+                    {
+                        Drop(characterName);
+                        return;
+                    }
                     Decide(characterName, characterName);
                 });
             }, TaskScheduler.Default);
@@ -87,15 +107,26 @@ namespace MultiUserEdit.Commons
         {
             lock (requested) requested.Clear();
             lock (waiting) waiting.Clear();
-            lock (received) received.Clear();
+            lock (received)
+            {
+                received.Clear();
+                foreach (var question in questions) deciding.Remove(question.CharacterName);
+                questions.Clear();
+            }
             CharacterResolver.ClearMappings();
+        }
+
+        private async Task SendCharacterFilesAsync(CharacterRequestEvent evt, IReadOnlyList<SharedFile> files)
+        {
+            foreach (var file in await fileTransferManager.ConfirmCharacterSendAsync(evt.CharacterName, files))
+            {
+                _ = fileTransferManager.SendDirectAsync(file, evt.RequesterId, sessionClient, getLocalUserId());
+            }
         }
 
         public void HandleRequest(CharacterRequestEvent evt)
         {
-            var character = IsUsedInProject(evt.CharacterName)
-                ? CharacterResolver.GetLocalCharacters().FirstOrDefault(c => c.Name == evt.CharacterName)
-                : null;
+            var character = FindUsedCharacter(evt.CharacterName);
 
             string characterJson = string.Empty;
             IReadOnlyList<SharedFile> files = [];
@@ -114,10 +145,7 @@ namespace MultiUserEdit.Commons
 
             if (evt.IncludeFiles)
             {
-                foreach (var file in fileTransferManager.ConfirmCharacterSend(evt.CharacterName, files))
-                {
-                    _ = fileTransferManager.SendDirectAsync(file, evt.RequesterId, sessionClient, getLocalUserId());
-                }
+                _ = SendCharacterFilesAsync(evt, files);
                 return;
             }
 
@@ -129,8 +157,12 @@ namespace MultiUserEdit.Commons
             _ = sessionClient.SendAsync(evt.RequesterId.ToString(), sharedEvt);
         }
 
-        private bool IsUsedInProject(string characterName) =>
-            getViewModel()?.Scenes?.Timelines.Any(timeline => timeline.Items.Any(item => CharacterResolver.GetCharacter(item)?.Name == characterName)) == true;
+        private Character? FindUsedCharacter(string sharedName) =>
+            getViewModel()?.Scenes?.Timelines
+                .SelectMany(timeline => timeline.Items)
+                .Where(item => CharacterResolver.GetSharedName(item) == sharedName)
+                .Select(CharacterResolver.GetCharacter)
+                .FirstOrDefault();
 
         public void HandleShared(CharacterSharedEvent evt)
         {
@@ -140,8 +172,40 @@ namespace MultiUserEdit.Commons
             {
                 received[evt.CharacterName] = evt;
                 if (!deciding.Add(evt.CharacterName)) return;
+
+                questions.Enqueue(evt);
+                if (asking) return;
+                asking = true;
             }
 
+            Application.Current?.Dispatcher.InvokeAsync(AskQuestions);
+        }
+
+        private void AskQuestions()
+        {
+            try
+            {
+                while (true)
+                {
+                    CharacterSharedEvent evt;
+                    lock (received)
+                    {
+                        if (!questions.TryDequeue(out var next)) return;
+                        evt = next;
+                    }
+
+                    if (isAwaited(evt.CharacterName)) Ask(evt);
+                    else Drop(evt.CharacterName);
+                }
+            }
+            finally
+            {
+                lock (received) asking = false;
+            }
+        }
+
+        private void Ask(CharacterSharedEvent evt)
+        {
             var ownerName = getUserName(evt.ExecutorId);
             var characters = CharacterResolver.GetLocalCharacters();
 
@@ -209,7 +273,7 @@ namespace MultiUserEdit.Commons
 
         private static string? AskForCustomVoiceDirectory(string characterName)
         {
-            var answer = MessageDialog.Show(
+            var answer = MessageBoxHelper.Show(
                 string.Format(Texts.CustomVoiceAsk, characterName),
                 Texts.CustomVoiceTitle,
                 MessageBoxButton.YesNo);
@@ -335,7 +399,7 @@ namespace MultiUserEdit.Commons
                 failure = ex.Message;
             }
 
-            MessageDialog.Show(
+            MessageBoxHelper.Show(
                 string.Format(Texts.CharacterAddFailed, evt.CharacterName, failure),
                 Texts.CharacterImport,
                 MessageBoxButton.OK);
@@ -352,6 +416,17 @@ namespace MultiUserEdit.Commons
             {
                 var candidate = $"{baseName} ({index})";
                 if (!names.Contains(candidate)) return candidate;
+            }
+        }
+
+        private void Drop(string characterName)
+        {
+            lock (requested) requested.Remove(characterName);
+            lock (waiting) waiting.Remove(characterName);
+            lock (received)
+            {
+                received.Remove(characterName);
+                deciding.Remove(characterName);
             }
         }
 

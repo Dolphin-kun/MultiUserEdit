@@ -153,9 +153,9 @@ namespace MultiUserEdit.Commons
             {
                 try
                 {
-                    var needsTransfer = await fileTransferManager.NeedsTransferAsync(evt);
+                    var (needsTransfer, hasFile) = await fileTransferManager.CheckNeedAsync(evt);
 
-                    var requestEvt = new FileRequestEvent(evt.TransferId, LocalUserId, needsTransfer)
+                    var requestEvt = new FileRequestEvent(evt.TransferId, LocalUserId, needsTransfer, hasFile)
                     {
                         DateTime = DateTime.UtcNow,
                         ExecutorId = LocalUserId

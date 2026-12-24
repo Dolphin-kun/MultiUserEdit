@@ -13,6 +13,8 @@ namespace MultiUserEdit.Commons
 
         private static readonly HashSet<string> PathPropertyNames = new(PropertyNames, StringComparer.OrdinalIgnoreCase);
 
+        private static readonly HashSet<string> TextPropertyNames = new(StringComparer.Ordinal) { "Text", "Serif", "Hatsuon", "Remark" };
+
         internal static bool IsFilePathProperty(string propertyName) => PathPropertyNames.Contains(propertyName);
 
         [ThreadStatic]
@@ -25,8 +27,14 @@ namespace MultiUserEdit.Commons
             if (string.IsNullOrEmpty(filePath)) return filePath;
 
             return TachieFileResolver.ToPortableName(serializationBaseDirectory, serializationCharacterName, filePath)
+                ?? ToAwaitedName(filePath)
                 ?? Path.GetFileName(filePath);
         }
+
+        private static string? ToAwaitedName(string filePath) =>
+            IsReceivedCopy(filePath) && !File.Exists(filePath)
+                ? Path.GetRelativePath(FileTransferManager.GetSaveDirectory(), filePath).Replace(Path.DirectorySeparatorChar, '/')
+                : null;
 
         private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, (string Path, long Length, string Name)> localOriginals =
             new(StringComparer.OrdinalIgnoreCase);
@@ -133,6 +141,17 @@ namespace MultiUserEdit.Commons
             return Path.Combine(FileTransferManager.GetSaveDirectory(), relative);
         }
 
+        public static string? FindLocalFile(string name, string? tachieBaseDirectory)
+        {
+            if (TachieFileResolver.ResolveLocalPath(tachieBaseDirectory, name) is { } characterPath) return characterPath;
+
+            var receivedPath = ResolveLocalTempPath(name);
+            var ownPath = ResolveLocalOriginal(name);
+            if (ownPath != null && (!File.Exists(receivedPath) || HasSameLength(ownPath, receivedPath))) return ownPath;
+
+            return File.Exists(receivedPath) ? receivedPath : null;
+        }
+
         public static bool RequiresRealMediaContainer(IItem item) => item is VideoItem or AudioItem;
 
         public static bool RequiresRealMediaContainer(Type itemType) =>
@@ -204,11 +223,30 @@ namespace MultiUserEdit.Commons
 
         private static string ResolveJsonFileReferences(string itemJson, bool requiresRealContainer, IReadOnlyList<string>? mediaFileNames, string? tachieBaseDirectory, bool keepMissingPaths = false)
         {
+            JObject root;
+            try
+            {
+                root = JObject.Parse(itemJson);
+            }
+            catch
+            {
+                return itemJson;
+            }
+
+            ResolveFileReferences(root, requiresRealContainer, mediaFileNames, tachieBaseDirectory, keepMissingPaths);
+            return root.ToString(Newtonsoft.Json.Formatting.None);
+        }
+
+        public static bool ResolveFileReferences(JObject root, Type itemType, IReadOnlyList<string>? mediaFileNames) =>
+            ResolveFileReferences(root, RequiresRealMediaContainer(itemType), mediaFileNames, TachieFileResolver.GetBaseDirectory(GetCharacterName(root)), keepMissingPaths: false);
+
+        private static bool ResolveFileReferences(JObject root, bool requiresRealContainer, IReadOnlyList<string>? mediaFileNames, string? tachieBaseDirectory, bool keepMissingPaths)
+        {
             var targets = new HashSet<string>(
                 mediaFileNames?.Where(name => !string.IsNullOrEmpty(name)) ?? [],
                 StringComparer.OrdinalIgnoreCase);
 
-            return EditFilePathProperties(itemJson, targets, property =>
+            return EditFilePathProperties(root, targets, property =>
             {
                 if (property.Value.Type != JTokenType.String) return false;
 
@@ -243,24 +281,15 @@ namespace MultiUserEdit.Commons
                     return false;
                 }
 
-                var resolvedPath = ResolveLocalTempPath(fileName);
-                var ownPath = ResolveLocalOriginal(fileName);
-
-                if (ownPath != null && (!File.Exists(resolvedPath) || HasSameLength(ownPath, resolvedPath)))
+                if (FindLocalFile(fileName, tachieBaseDirectory) is { } localPath)
                 {
-                    property.Value = ownPath;
-                    return false;
-                }
-
-                if (File.Exists(resolvedPath))
-                {
-                    property.Value = resolvedPath;
+                    property.Value = localPath;
                     return false;
                 }
 
                 if (keepMissingPaths)
                 {
-                    property.Value = resolvedPath;
+                    property.Value = ResolveLocalTempPath(fileName);
                     return false;
                 }
 
@@ -278,7 +307,7 @@ namespace MultiUserEdit.Commons
         {
             try
             {
-                return (string?)JObject.Parse(itemJson)["CharacterName"];
+                return GetCharacterName(JObject.Parse(itemJson));
             }
             catch
             {
@@ -286,32 +315,28 @@ namespace MultiUserEdit.Commons
             }
         }
 
+        internal const string CharacterNameProperty = "CharacterName";
+
+        public static string? GetCharacterName(JObject root) =>
+            root[CharacterNameProperty] is JValue { Type: JTokenType.String } name ? (string?)name : null;
+
         public static string? GetTachieBaseDirectoryFromJson(string itemJson) =>
             TachieFileResolver.GetBaseDirectory(GetCharacterNameFromJson(itemJson));
 
-        private static string EditFilePathProperties(string itemJson, IReadOnlySet<string> referencedValues, Func<JProperty, bool> edit)
-        {
-            JObject root;
-            try
-            {
-                root = JObject.Parse(itemJson);
-            }
-            catch
-            {
-                return itemJson;
-            }
+        public static List<JProperty> FindFileReferences(JObject root, IReadOnlyList<string>? mediaFileNames) =>
+            [.. EnumerateFilePathProperties(root, new HashSet<string>(mediaFileNames ?? [], StringComparer.OrdinalIgnoreCase))
+                .Where(property => property.Value.Type == JTokenType.String)];
 
+        private static bool EditFilePathProperties(JObject root, IReadOnlySet<string> referencedValues, Func<JProperty, bool> edit)
+        {
             var removals = new List<JProperty>();
             foreach (var property in EnumerateFilePathProperties(root, referencedValues).ToList())
             {
                 if (edit(property)) removals.Add(property);
             }
 
-            if (removals.Count == 0 && !root.HasValues) return itemJson;
-
             foreach (var property in removals) property.Remove();
-
-            return root.ToString(Newtonsoft.Json.Formatting.None);
+            return removals.Count > 0;
         }
 
         private static IEnumerable<JProperty> EnumerateFilePathProperties(JToken token, IReadOnlySet<string> referencedValues)
@@ -348,8 +373,17 @@ namespace MultiUserEdit.Commons
             var value = (string?)property.Value;
             if (string.IsNullOrEmpty(value)) return false;
 
-            return TachieFileResolver.IsTachieName(value) || referencedValues.Contains(value);
+            return referencedValues.Contains(value) || IsFileValue(property.Name, value);
         }
+
+        public static bool NeedsResolving(string propertyName, string value) =>
+            PathPropertyNames.Contains(propertyName) || IsFileValue(propertyName, value);
+
+        private static bool IsFileValue(string propertyName, string value) =>
+            TachieFileResolver.IsTachieName(value) || (IsNetworkPath(value) && !TextPropertyNames.Contains(propertyName));
+
+        private static bool IsNetworkPath(string value) =>
+            value.Length > 2 && value[0] is '\\' or '/' && value[1] is '\\' or '/' && value.AsSpan(2).IndexOfAny('\\', '/') > 0 && !value.Contains('\n');
 
         public static string? GetFilePath(IItem item)
         {
@@ -374,16 +408,39 @@ namespace MultiUserEdit.Commons
                 : Newtonsoft.Json.JsonConvert.SerializeObject(item, ItemSerializerOptions.NullPath);
         }
 
-        public static (string itemJson, IReadOnlyList<SharedFile> files) SerializeForSync(IItem item, Type? itemType = null, Func<string, bool>? filter = null)
+        public static (string ItemJson, IReadOnlyList<SharedFile> Files, List<string>? MediaFileNames) SerializeWithMissingFiles(IItem item)
+        {
+            if (item is UnloadableItem unloadable) return (unloadable.ToOriginalJson(), [], unloadable.OriginalMediaFileNames);
+
+            var missing = new List<string>();
+            var (itemJson, files) = SerializeForSync(item, missing: missing);
+            var names = files.Where(file => file.ShouldTransfer).Select(file => file.Name).ToList();
+            if (!RequiresRealMediaContainer(item)) names.AddRange(missing.Where(name => IsRequestable(item, name)));
+
+            var root = JObject.Parse(itemJson);
+            foreach (var (name, placed) in MissingFiles.Restore(item, root))
+            {
+                itemJson = root.ToString(Newtonsoft.Json.Formatting.None);
+                names.Remove(placed);
+                if (IsRequestable(item, name)) names.Add(name);
+            }
+
+            return (itemJson, files, names.Count > 0 ? [.. names.Distinct(StringComparer.OrdinalIgnoreCase)] : null);
+        }
+
+        private static bool IsRequestable(IItem item, string name) =>
+            ShouldTransfer(item, name) && Settings.MultiUserEditSettings.Default.IsExtensionAllowed(name);
+
+        public static (string itemJson, IReadOnlyList<SharedFile> files) SerializeForSync(IItem item, Type? itemType = null, Func<string, bool>? filter = null, List<string>? missing = null)
         {
             if (item is UnloadableItem unloadable) return (unloadable.ToOriginalJson(), []);
 
             var character = CharacterResolver.GetCharacter(item);
             serializationBaseDirectory = TachieFileResolver.GetBaseDirectory(character);
-            serializationCharacterName = character?.Name;
+            serializationCharacterName = CharacterResolver.GetSharedName(item);
             try
             {
-                return SerializeForSyncCore(item, itemType, filter);
+                return SerializeForSyncCore(item, itemType, filter, missing);
             }
             finally
             {
@@ -439,7 +496,7 @@ namespace MultiUserEdit.Commons
         public static string ResolveCharacterJson(string characterJson, IReadOnlyList<string>? mediaFileNames, string baseDirectory) =>
             ResolveJsonFileReferences(characterJson, requiresRealContainer: false, mediaFileNames, baseDirectory, keepMissingPaths: true);
 
-        private static (string itemJson, IReadOnlyList<SharedFile> files) SerializeForSyncCore(IItem item, Type? itemType, Func<string, bool>? filter)
+        private static (string itemJson, IReadOnlyList<SharedFile> files) SerializeForSyncCore(IItem item, Type? itemType, Func<string, bool>? filter, List<string>? missing)
         {
             var referenced = GetReferencedPaths(item);
             var shared = referenced
@@ -451,14 +508,27 @@ namespace MultiUserEdit.Commons
             foreach (var file in shared.Where(file => file.ShouldTransfer)) NoteLocalOriginal(file.Name, file.FullPath);
 
             var itemJson = SerializeWithNullPath(item, itemType);
-            itemJson = ReplaceFullPathsInJson(itemJson, shared);
 
             var skipped = referenced
                 .Except(shared.Select(file => file.FullPath), StringComparer.OrdinalIgnoreCase)
                 .ToList();
+            var kept = missing == null ? [] : skipped.Where(Path.HasExtension).Select(path => new SharedFile(path, ToPortableName(path))).ToList();
+            missing?.AddRange(kept.Select(file => file.Name));
+            skipped.RemoveAll(path => kept.Any(file => file.FullPath == path));
+
+            itemJson = ReplaceFullPathsInJson(itemJson, [.. shared, .. kept]);
             if (skipped.Count > 0) itemJson = ClearFileReferences(itemJson, skipped);
 
-            return (itemJson, shared);
+            return (UseSharedCharacterName(item, itemJson), shared);
+        }
+
+        private static string UseSharedCharacterName(IItem item, string itemJson)
+        {
+            if (serializationCharacterName is not { } sharedName || CharacterResolver.GetCharacter(item)?.Name == sharedName) return itemJson;
+
+            var root = JObject.Parse(itemJson);
+            root[CharacterNameProperty] = sharedName;
+            return root.ToString(Newtonsoft.Json.Formatting.None);
         }
 
         private static readonly TimeSpan SiblingCacheLifetime = TimeSpan.FromSeconds(5);
@@ -593,10 +663,21 @@ namespace MultiUserEdit.Commons
                 targets.Add(ToPortableName(filePath));
             }
 
-            return EditFilePathProperties(itemJson, targets, property =>
+            JObject root;
+            try
+            {
+                root = JObject.Parse(itemJson);
+            }
+            catch
+            {
+                return itemJson;
+            }
+
+            EditFilePathProperties(root, targets, property =>
                 property.Value.Type == JTokenType.String &&
                 (string?)property.Value is { Length: > 0 } value &&
                 targets.Contains(value));
+            return root.ToString(Newtonsoft.Json.Formatting.None);
         }
 
     }

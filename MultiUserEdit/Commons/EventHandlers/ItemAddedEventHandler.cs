@@ -1,4 +1,5 @@
 ﻿using MultiUserEdit.Commons.Events;
+using MultiUserEdit.Commons.Models;
 using MultiUserEdit.ViewModels;
 using YukkuriMovieMaker.Project;
 using YukkuriMovieMaker.Project.Items;
@@ -9,6 +10,12 @@ namespace MultiUserEdit.Commons.EventHandlers
     {
         public void Handle(ItemAddedEvent editEvent, MultiUserEditViewModel viewModel) =>
             Handle(editEvent, viewModel, canWait: true);
+
+        private static void HandleInScene(ItemAddedEvent editEvent, Guid sceneId, MultiUserEditViewModel viewModel, bool canWait)
+        {
+            var index = viewModel.Scenes?.Timelines.FindIndex(timeline => timeline.ID == sceneId) ?? -1;
+            if (index >= 0) Handle(editEvent with { TimelineIndex = index }, viewModel, canWait);
+        }
 
         private static void Handle(ItemAddedEvent editEvent, MultiUserEditViewModel viewModel, bool canWait)
         {
@@ -47,7 +54,8 @@ namespace MultiUserEdit.Commons.EventHandlers
                 var characterName = MediaFileResolver.GetCharacterNameFromJson(editEvent.ItemJson);
                 if (canWait && !string.IsNullOrEmpty(characterName) && !viewModel.IsCharacterDecided(characterName))
                 {
-                    viewModel.RequestCharacter(characterName, editEvent.ExecutorId, () => Handle(editEvent, viewModel, canWait: true));
+                    viewModel.RequestCharacter(characterName, editEvent.ExecutorId,
+                        viewModel.WaitForItem(ToOnlineItem(editEvent), timeline.ID, () => HandleInScene(editEvent, timeline.ID, viewModel, canWait: true)));
                     return;
                 }
 
@@ -62,7 +70,7 @@ namespace MultiUserEdit.Commons.EventHandlers
                 if (canWait && missingFiles.Count > 0)
                 {
                     TransferWaiter.WhenFilesReady(viewModel, missingFiles,
-                        () => Handle(editEvent, viewModel, canWait: false), viewModel.FileWaitTimeout);
+                        viewModel.WaitForItem(ToOnlineItem(editEvent), timeline.ID, () => HandleInScene(editEvent, timeline.ID, viewModel, canWait: false)), viewModel.FileWaitTimeout);
                     return;
                 }
 
@@ -96,13 +104,7 @@ namespace MultiUserEdit.Commons.EventHandlers
                 var pendingFiles = MediaFileResolver.GetMissingFileNames(editEvent.MediaFileNames, tachieBaseDirectory);
                 if (canWait && pendingFiles.Count > 0)
                 {
-                    TransferWaiter.WhenFilesReady(viewModel, pendingFiles, () =>
-                        Newtonsoft.Json.JsonConvert.PopulateObject(
-                            LocalMediaGuard.StripVoiceCache(LocalMediaGuard.Apply(
-                                MediaFileResolver.ResolveJsonFileReferences(editEvent.ItemJson, itemType, editEvent.MediaFileNames, tachieBaseDirectory),
-                                item)),
-                            item,
-                            ItemSerializerOptions.Default));
+                    TransferWaiter.WhenFilesReady(viewModel, pendingFiles, () => MissingFiles.Fill(item));
                 }
             }
             catch (Exception ex)
@@ -128,16 +130,26 @@ namespace MultiUserEdit.Commons.EventHandlers
         private static void KeepUnloadable(ItemAddedEvent editEvent, Timeline timeline)
         {
             if (timeline.Items.Any(existing => ItemIdManager.GetOrCreateId(existing) == editEvent.ItemId)) return;
-            UnloadableItem.Place(timeline, editEvent.ItemId, editEvent.ItemTypeName, editEvent.ItemJson, editEvent.Frame, editEvent.Layer);
+            UnloadableItem.Place(timeline, editEvent.ItemId, editEvent.ItemTypeName, editEvent.ItemJson, editEvent.MediaFileNames, editEvent.Frame, editEvent.Layer);
         }
+
+        private static OnlineItem ToOnlineItem(ItemAddedEvent editEvent) => new()
+        {
+            ItemId = editEvent.ItemId,
+            ItemTypeName = editEvent.ItemTypeName,
+            ItemJson = editEvent.ItemJson,
+            MediaFileNames = editEvent.MediaFileNames?.ToList(),
+            Frame = editEvent.Frame,
+            Layer = editEvent.Layer
+        };
 
         private static IItem? AddItem(ItemAddedEvent editEvent, MultiUserEditViewModel viewModel, Timeline timeline, Type itemType, string itemJson)
         {
             if (Newtonsoft.Json.JsonConvert.DeserializeObject(itemJson, itemType, ItemSerializerOptions.Default) is not IItem item)
                 return null;
 
+            MissingFiles.Note(item, editEvent.ItemJson, itemJson, editEvent.MediaFileNames);
             CharacterResolver.TryResolveCharacter(item);
-            SceneResolver.ResolveSceneId(item, viewModel.Scenes);
 
             ItemIdManager.RegisterId(item, editEvent.ItemId);
 

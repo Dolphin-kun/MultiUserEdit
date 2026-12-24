@@ -83,6 +83,7 @@ namespace MultiUserEdit.Views
             }
 
             var menu = new ContextMenu();
+            menu.Items.Add(new MenuItem { Header = Texts.OverwriteRoom, ToolTip = Texts.OverwriteRoomTip, Command = viewModel.OverwriteRoomCommand });
             menu.Items.Add(restore);
             menu.Items.Add(new Separator());
             menu.Items.Add(new MenuItem { Header = Texts.DeleteKeptRoom, Command = viewModel.DeleteKeptRoomCommand });

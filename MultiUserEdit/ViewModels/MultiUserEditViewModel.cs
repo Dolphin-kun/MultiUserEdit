@@ -88,6 +88,12 @@ namespace MultiUserEdit.ViewModels
         public ICommand? RegisterProtocolCommand => CurrentSession?.RegisterProtocolCommand;
         public ICommand? UnregisterProtocolCommand => CurrentSession?.UnregisterProtocolCommand;
         public ICommand? DisconnectCommand => CurrentSession?.DisconnectCommand;
+        public ICommand? LinkProjectCommand => CurrentSession?.LinkProjectCommand;
+        public bool IsInKeptRoom => CurrentSession?.IsInKeptRoom ?? false;
+        public bool CanLinkProject => CurrentSession?.CanLinkProject ?? false;
+        public string LinkedProjectName => CurrentSession?.LinkedProjectName ?? string.Empty;
+        public string? LinkedProjectTip => CurrentSession?.LinkedProjectTip;
+        public ICommand? OverwriteRoomCommand => CurrentSession?.OverwriteRoomCommand;
         public ICommand? DeleteKeptRoomCommand => CurrentSession?.DeleteKeptRoomCommand;
         public ObservableCollection<KeptRoomRecord> KeptRoomHistory => CurrentSession?.KeptRoomHistory ?? [];
         public Task JoinKeptRoomAsync(string roomId) => CurrentSession?.JoinKeptRoomAsync(roomId) ?? Task.CompletedTask;
@@ -184,6 +190,8 @@ namespace MultiUserEdit.ViewModels
         public bool HasDivergenceWarning => CurrentSession?.HasDivergenceWarning ?? false;
         public bool IsSyncing => CurrentSession?.IsSyncing ?? false;
 
+        public bool IsReconnecting => CurrentSession?.IsReconnecting ?? false;
+
         public int SyncProgress => CurrentSession?.SyncProgress ?? 0;
 
         public int SyncTotal => CurrentSession?.SyncTotal ?? 0;
@@ -272,6 +280,11 @@ namespace MultiUserEdit.ViewModels
         internal void HandleSceneRemoved(SceneRemovedEvent evt)
         {
             CurrentSession?.HandleSceneRemoved(evt);
+        }
+
+        internal void HandleSceneMoved(SceneMovedEvent evt)
+        {
+            CurrentSession?.HandleSceneMoved(evt);
         }
 
         internal void HandleSyncScenesBegin(SyncScenesBeginEvent evt)
@@ -363,7 +376,9 @@ namespace MultiUserEdit.ViewModels
             Participants.FirstOrDefault(p => p.UserId == userId)?.UserName ?? string.Empty;
 
         internal bool IsCharacterDecided(string characterName) =>
-            CurrentSession == null || CollaborationSession.IsCharacterDecided(characterName);
+            CurrentSession?.IsCharacterDecided(characterName) ?? true;
+
+        internal Action WaitForItem(OnlineItem item, Guid sceneId, Action place) => CurrentSession?.WaitForItem(item, sceneId, place) ?? place;
 
         internal void RequestCharacter(string characterName, Guid ownerId, Action resume)
         {

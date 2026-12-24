@@ -162,11 +162,18 @@
                         <Button Grid.Column="2" Click="OnKeptRoomMenuClick" Cursor="Hand" Width="32" Height="32" Padding="0"
                                 ToolTip="{x:Static loc:Texts.KeptRoomMenuTip}"
                                 Visibility="{Binding IsKeptRoomOwner, Converter={StaticResource BoolToVisConverter}}">
-                            <TextBlock Text="⋯" FontSize="16" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            <Path Data="{DynamicResource {x:Static icons:GeometryKeys.DotsHorizontal}}"
+                                  Fill="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}"
+                                  Width="24" Height="24" Stretch="None">
+                                <Path.LayoutTransform><ScaleTransform ScaleX="0.6667" ScaleY="0.6667" /></Path.LayoutTransform>
+                            </Path>
                         </Button>
                     </Grid>
 
-                    <StackPanel Margin="0,6,0,0" Visibility="{Binding IsSyncing, Converter={StaticResource BoolToVisConverter}}">
+                    <TextBlock Text="{x:Static loc:Texts.ReconnectingNotice}" Margin="0,6,0,0" FontSize="11" FontWeight="Bold" TextWrapping="Wrap"
+                               Visibility="{Binding IsReconnecting, Converter={StaticResource BoolToVisConverter}}" />
+
+                    <StackPanel Margin="0,6" Visibility="{Binding IsSyncing, Converter={StaticResource BoolToVisConverter}}">
                         <TextBlock Text="{x:Static loc:Texts.SyncingNotice}" FontSize="11" Opacity="0.75" />
                         <ProgressBar Height="4" Margin="0,4,0,0" Minimum="0" Maximum="{Binding SyncTotal, Mode=OneWay}" Value="{Binding SyncProgress, Mode=OneWay}"
                                      IsIndeterminate="{Binding IsSyncProgressUnknown, Mode=OneWay}" />
@@ -190,6 +197,15 @@
                             </StackPanel>
                         </Button>
                     </StackPanel>
+
+                    <DockPanel HorizontalAlignment="Right" Margin="0,10,0,2" Visibility="{Binding IsInKeptRoom, Converter={StaticResource BoolToVisConverter}}">
+                        <Button DockPanel.Dock="Right" Command="{Binding LinkProjectCommand}" Cursor="Hand" Padding="10,3" Margin="6,0,0,0"
+                                Content="{x:Static loc:Texts.LinkProject}" ToolTip="{x:Static loc:Texts.LinkProjectTip}"
+                                Visibility="{Binding CanLinkProject, Converter={StaticResource BoolToVisConverter}}" />
+                        <TextBlock Text="{x:Static loc:Texts.LinkedProjectLabel}" FontSize="11" Opacity="0.75" VerticalAlignment="Center" Margin="0,0,6,0" />
+                        <TextBlock Text="{Binding LinkedProjectName}" ToolTip="{Binding LinkedProjectTip}" FontSize="11"
+                                   TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                    </DockPanel>
                 </StackPanel>
             </GroupBox>
 
