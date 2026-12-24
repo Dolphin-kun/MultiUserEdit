@@ -6,10 +6,7 @@ namespace MultiUserEdit.Commons.EventHandlers
 {
     internal class ItemUpdatedEventHandler : IClientEventHandler<ItemUpdatedEvent>
     {
-        public void Handle(ItemUpdatedEvent editEvent, MultiUserEditViewModel viewModel) =>
-            Handle(editEvent, viewModel, canWait: true);
-
-        private static void Handle(ItemUpdatedEvent editEvent, MultiUserEditViewModel viewModel, bool canWait)
+        public void Handle(ItemUpdatedEvent editEvent, MultiUserEditViewModel viewModel)
         {
             var timeline = viewModel.Scenes?.Timelines.ElementAtOrDefault(editEvent.TimelineIndex);
             if (timeline == null) return;
@@ -19,7 +16,7 @@ namespace MultiUserEdit.Commons.EventHandlers
 
             if (item is UnloadableItem unloadable)
             {
-                unloadable.MergeOriginalJson(editEvent.ItemJson);
+                unloadable.Merge(editEvent);
                 viewModel.EventSender?.ClearBaseline(editEvent.ItemId);
                 return;
             }
@@ -35,19 +32,23 @@ namespace MultiUserEdit.Commons.EventHandlers
                 var previousVoice = VoiceSynthesizer.Capture(item);
 
                 JsonConvert.PopulateObject(itemJson, item, ItemSerializerOptions.Default);
+                MissingFiles.Note(item, editEvent.ItemJson, itemJson, editEvent.MediaFileNames);
+                VoiceSynthesizer.NoteReceived(item, itemJson);
                 viewModel.EventSender?.ClearBaseline(editEvent.ItemId);
 
                 CharacterResolver.TryResolveCharacter(item);
-                SceneResolver.ResolveSceneId(item, viewModel.Scenes);
 
                 VoiceSynthesizer.RequestIfVoiceChanged(item, previousVoice);
 
                 var missingFiles = MediaFileResolver.GetMissingFileNames(
                     editEvent.MediaFileNames, TachieFileResolver.GetBaseDirectory(item));
-                if (canWait && missingFiles.Count > 0)
+                if (missingFiles.Count > 0)
                 {
-                    TransferWaiter.WhenFilesReady(viewModel, missingFiles,
-                        () => Handle(editEvent, viewModel, canWait: false), viewModel.FileWaitTimeout);
+                    TransferWaiter.WhenFilesReady(viewModel, missingFiles, () =>
+                    {
+                        MissingFiles.Fill(item);
+                        viewModel.EventSender?.ClearBaseline(editEvent.ItemId);
+                    }, viewModel.FileWaitTimeout);
                 }
             }
             catch { }

@@ -1,4 +1,5 @@
 ﻿using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using System.ComponentModel;
 using YukkuriMovieMaker.Project.Items;
 
@@ -12,7 +13,10 @@ namespace MultiUserEdit.Commons
 
         private static readonly SemaphoreSlim queue = new(1, 1);
 
-        private static readonly HashSet<object> synthesizing = new(ReferenceEqualityComparer.Instance);
+        public static readonly string[] GeneratedProperties =
+            ["VoiceCache", "Pronounce", "LipSyncFrames", "LipSyncSourceFileStamp", "VoiceLength"];
+
+        private static readonly Dictionary<object, JObject> synthesizing = new(ReferenceEqualityComparer.Instance);
 
         public readonly record struct VoiceState(string? Serif, string? Hatsuon, string? CharacterName, string? Parameter);
 
@@ -41,8 +45,43 @@ namespace MultiUserEdit.Commons
         {
             if (item is not VoiceItem) return false;
 
-            lock (synthesizing) return synthesizing.Contains(item);
+            lock (synthesizing) return synthesizing.ContainsKey(item);
         }
+
+        public static string? GetBaseline(IItem item)
+        {
+            lock (synthesizing)
+            {
+                if (!synthesizing.TryGetValue(item, out var before)) return null;
+
+                var current = Read(item);
+                var baseline = (JObject)before.DeepClone();
+                foreach (var name in GeneratedProperties)
+                {
+                    if (current[name] is { } value) baseline[name] = value.DeepClone();
+                    else baseline.Remove(name);
+                }
+                return baseline.ToString(Formatting.None);
+            }
+        }
+
+        public static void NoteReceived(IItem item, string patchJson)
+        {
+            lock (synthesizing)
+            {
+                if (!synthesizing.TryGetValue(item, out var before)) return;
+
+                var current = Read(item);
+                foreach (var property in JObject.Parse(patchJson).Properties())
+                {
+                    if (current[property.Name] is { } value) before[property.Name] = value.DeepClone();
+                    else before.Remove(property.Name);
+                }
+            }
+        }
+
+        private static JObject Read(IItem item) =>
+            JObject.Parse(LocalMediaGuard.StripVoiceCache(MediaFileResolver.SerializeForSync(item).itemJson));
 
         private static string? DescribeParameter(VoiceItem voice)
         {
@@ -123,7 +162,8 @@ namespace MultiUserEdit.Commons
 
         private static async Task SynthesizeAsync(VoiceItem voice)
         {
-            lock (synthesizing) synthesizing.Add(voice);
+            var before = Read(voice);
+            lock (synthesizing) synthesizing[voice] = before;
             try
             {
                 await voice.CreateVoiceFileAsync();

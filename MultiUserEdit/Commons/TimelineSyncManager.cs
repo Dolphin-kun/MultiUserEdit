@@ -1,10 +1,12 @@
 ﻿using MultiUserEdit.Commons.Models;
 using MultiUserEdit.ViewModels;
 using System.ComponentModel;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using YukkuriMovieMaker.Project;
 using YukkuriMovieMaker.Project.Items;
+using YukkuriMovieMaker.UndoRedo;
 
 namespace MultiUserEdit.Commons
 {
@@ -23,6 +25,7 @@ namespace MultiUserEdit.Commons
         private readonly Dictionary<IItem, ItemSubscription> itemSubscription = [];
         private readonly Dictionary<IItem, int> deferredUpdates = [];
         private ComboBox? deferringComboBox;
+        private IItem? movedItem;
         private readonly Dictionary<Timeline, HashSet<IItem>> timelineItemSnapshot = [];
         private readonly Dictionary<Timeline, HashSet<IItem>> timelineSelectedItemsSnapshot = [];
         private readonly Dictionary<Timeline, TimelineSubscription> timelineSubscriptions = [];
@@ -208,41 +211,62 @@ namespace MultiUserEdit.Commons
         {
             if (itemSubscription.ContainsKey(item)) return;
 
-            void handler(object? s, PropertyChangedEventArgs e)
+            void propertyChangedHandler(object? s, PropertyChangedEventArgs e)
             {
-                if (getIsApplyingRemoteEventFunc()) return;
-                if (VoiceSynthesizer.IsSynthesizing(item)) return;
-
-                var timelineIndex = viewModel.Scenes?.Timelines.IndexOf(timeline) ?? 0;
-                var itemId = ItemIdManager.GetOrCreateId(item);
-
-                if (!isItemEditableFunc(itemId)) return;
+                if (e.PropertyName == nameof(IItem.OriginalContentLength) || getIsApplyingRemoteEventFunc()) return;
 
                 var isMove = e.PropertyName == nameof(IItem.Frame) || e.PropertyName == nameof(IItem.Layer) || e.PropertyName == nameof(IItem.Length);
-
-                if (IsLocalChangeAllowed?.Invoke(isMove) == false)
-                {
-                    RejectLocalChange?.Invoke(itemId);
-                    return;
-                }
-
-                if (isMove)
-                {
-                    _ = eventSender.SendItemMovedThrottledAsync(itemId, timelineIndex, item.Frame, item.Length, item.Layer);
-                }
-                else if (!DeferWhileDropDownOpen(item, timelineIndex))
-                {
-                    _ = eventSender.SendItemUpdatedThrottledAsync(item, timelineIndex);
-                }
+                movedItem = isMove ? item : null;
+                SendItemChange(item, timeline, viewModel, isMove);
             }
 
-            item.PropertyChanged += handler;
-            itemSubscription[item] = new ItemSubscription(item, handler);
+            void commandCreatedHandler(object? s, UndoRedoEventArgs e)
+            {
+                if (getIsApplyingRemoteEventFunc()) return;
+
+                var isMove = ReferenceEquals(s, item) && ReferenceEquals(movedItem, item);
+                movedItem = null;
+                if (!isMove) SendItemChange(item, timeline, viewModel, false);
+            }
+
+            item.PropertyChanged += propertyChangedHandler;
+            item.UndoRedoCommandCreated += commandCreatedHandler;
+            itemSubscription[item] = new ItemSubscription(propertyChangedHandler, commandCreatedHandler);
+        }
+
+        private void SendItemChange(IItem item, Timeline timeline, MultiUserEditViewModel viewModel, bool isMove)
+        {
+            var timelineIndex = viewModel.Scenes?.Timelines.IndexOf(timeline) ?? 0;
+            var itemId = ItemIdManager.GetOrCreateId(item);
+
+            if (!isItemEditableFunc(itemId)) return;
+
+            if (IsLocalChangeAllowed?.Invoke(isMove) == false)
+            {
+                if (!VoiceSynthesizer.IsSynthesizing(item)) RejectLocalChange?.Invoke(itemId);
+                return;
+            }
+
+            if (isMove)
+            {
+                _ = eventSender.SendItemMovedThrottledAsync(item, timelineIndex);
+            }
+            else
+            {
+                SendItemUpdated(item, timelineIndex);
+            }
+        }
+
+        public void ForgetMove() => movedItem = null;
+
+        public void SendItemUpdated(IItem item, int timelineIndex)
+        {
+            if (!DeferWhileDropDownOpen(item, timelineIndex)) _ = eventSender.SendItemUpdatedThrottledAsync(item, timelineIndex);
         }
 
         private bool DeferWhileDropDownOpen(IItem item, int timelineIndex)
         {
-            if (Mouse.Captured is not ComboBox { IsDropDownOpen: true } comboBox) return false;
+            if (Application.Current?.Dispatcher.CheckAccess() != true || Mouse.Captured is not ComboBox { IsDropDownOpen: true } comboBox) return false;
 
             deferredUpdates[item] = timelineIndex;
             if (deferringComboBox == null)
@@ -270,7 +294,8 @@ namespace MultiUserEdit.Commons
         {
             if (itemSubscription.TryGetValue(item, out var sub))
             {
-                item.PropertyChanged -= sub.Handler;
+                item.PropertyChanged -= sub.PropertyChangedHandler;
+                item.UndoRedoCommandCreated -= sub.CommandCreatedHandler;
                 itemSubscription.Remove(item);
             }
         }

@@ -10,6 +10,16 @@
         public bool WasTransferred { get; set; } = true;
         public string OwnerName { get; set; } = string.Empty;
 
+        public IReadOnlyList<FileRecipient> Recipients { get; set; } = [];
+
+        public string RecipientsText => Recipients.Count == 0
+            ? string.Empty
+            : $"{Recipients.Count(recipient => recipient.HasFile)}/{Recipients.Count}";
+
+        public bool HasRecipients => Recipients.Count > 0;
+
+        public bool ShowsRecipients { get; set; }
+
         public string DirectionText => IsSent ? Texts.Send : Texts.Receive;
 
         public string OwnerText => IsSent

@@ -1,4 +1,5 @@
-﻿using MultiUserEdit.Commons.Models;
+﻿using MultiUserEdit.Commons;
+using MultiUserEdit.Commons.Models;
 using MultiUserEdit.ViewModels;
 using System.ComponentModel;
 using System.Windows;
@@ -143,7 +144,7 @@ namespace MultiUserEdit.Views
             };
 
             viewModel.UpdateGlobalPermission(newPerm);
-            MessageDialog.Show(Texts.RulesAppliedMessage, Texts.RulesAppliedTitle, MessageBoxButton.OK);
+            MessageBoxHelper.Show(Texts.RulesAppliedMessage, Texts.RulesAppliedTitle, MessageBoxButton.OK);
         }
     }
 }

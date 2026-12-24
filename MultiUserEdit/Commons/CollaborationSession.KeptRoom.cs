@@ -1,5 +1,5 @@
 ﻿using MultiUserEdit.Commons.Events;
-using MultiUserEdit.Views;
+using MultiUserEdit.Networking;
 using MultiUserEdit.Commons.Models;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
@@ -24,7 +24,11 @@ namespace MultiUserEdit.Commons
         private TaskCompletionSource<IReadOnlyList<KeptRoomVersion>>? versionRequest;
         private bool restoringFromServer;
         private bool restoreRequestedByMe;
+        private bool restoredByOverwrite;
         private DateTime restoredAt;
+
+        private static readonly TimeSpan OverwriteTimeout = TimeSpan.FromMinutes(2);
+        private TaskCompletionSource<bool>? overwriteRequest;
 
         public async Task<IReadOnlyList<KeptRoomVersion>> RequestKeptRoomVersionsAsync()
         {
@@ -42,7 +46,7 @@ namespace MultiUserEdit.Commons
         {
             if (!IsKeptRoomOwner) return;
 
-            var confirmed = MessageDialog.Show(
+            var confirmed = MessageBoxHelper.Show(
                 string.Format(Texts.RestoreKeptRoomConfirm, version.Label),
                 Texts.RestoreKeptRoom,
                 MessageBoxButton.OKCancel) == MessageBoxResult.OK;
@@ -50,6 +54,26 @@ namespace MultiUserEdit.Commons
 
             restoreRequestedByMe = true;
             await sessionClient.SendAsync("server", new { type = "system:restore", id = version.Id });
+        }
+
+        private async Task OverwriteRoomAsync()
+        {
+            if (!IsKeptRoomOwner || overwriteRequest != null) return;
+            if (!IsRoomContentReady)
+            {
+                MessageBoxHelper.Show(Texts.OverwriteRoomFailed, Texts.OverwriteRoom, MessageBoxButton.OK);
+                return;
+            }
+            if (MessageBoxHelper.Show(Texts.OverwriteRoomConfirm, Texts.OverwriteRoom, MessageBoxButton.OKCancel) != MessageBoxResult.OK) return;
+
+            var request = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            overwriteRequest = request;
+            RequestSnapshotUpload();
+
+            var finished = await Task.WhenAny(request.Task, Task.Delay(OverwriteTimeout));
+            overwriteRequest = null;
+            var succeeded = finished == request.Task && request.Task.Result;
+            MessageBoxHelper.Show(succeeded ? Texts.RoomOverwritten : Texts.OverwriteRoomFailed, Texts.OverwriteRoom, MessageBoxButton.OK);
         }
 
         private void HandleKeptRoomNotice(string type, string json)
@@ -78,8 +102,13 @@ namespace MultiUserEdit.Commons
                         restoredAt = data.TryGetProperty("savedAt", out var restored) && restored.TryGetInt64(out var restoredMs)
                             ? DateTimeOffset.FromUnixTimeMilliseconds(restoredMs).UtcDateTime
                             : DateTime.UtcNow;
+                        restoredByOverwrite = data.TryGetProperty("overwritten", out var overwritten) && overwritten.ValueKind == JsonValueKind.True;
                         restoringFromServer = true;
                         RequestServerSync();
+                        break;
+
+                    case "system:overwritten":
+                        overwriteRequest?.TrySetResult(data.TryGetProperty("ok", out var stored) && stored.ValueKind == JsonValueKind.True);
                         break;
 
                     case "system:log_discarded":
@@ -88,12 +117,13 @@ namespace MultiUserEdit.Commons
                             StartKeptRoom(true);
                             break;
                         }
-                        MessageDialog.Show(Texts.KeptRoomDiscardFailed, Texts.RestoreKeptRoom, MessageBoxButton.OK);
+                        MessageBoxHelper.Show(Texts.KeptRoomDiscardFailed, Texts.RestoreKeptRoom, MessageBoxButton.OK);
                         _ = StopNetworkAsync();
                         break;
 
                     case "system:snapshot_ticket":
-                        if (data.TryGetProperty("url", out var uploadUrl) && uploadUrl.GetString() is { } upload) UploadSnapshot(upload);
+                        if (data.TryGetProperty("url", out var uploadUrl) && uploadUrl.GetString() is { } upload)
+                            UploadSnapshot(upload, data.TryGetProperty("brotli", out var brotli) && brotli.ValueKind == JsonValueKind.True);
                         break;
 
                     case "system:snapshot_download":
@@ -103,7 +133,7 @@ namespace MultiUserEdit.Commons
                     case "system:restore_failed":
                         if (!restoreRequestedByMe) break;
                         restoreRequestedByMe = false;
-                        MessageDialog.Show(Texts.RestoreFailed, Texts.RestoreKeptRoom, MessageBoxButton.OK);
+                        MessageBoxHelper.Show(Texts.RestoreFailed, Texts.RestoreKeptRoom, MessageBoxButton.OK);
                         break;
                 }
             }
@@ -119,9 +149,9 @@ namespace MultiUserEdit.Commons
             restoreRequestedByMe = false;
             if (!byMe)
             {
-                MessageDialog.Show(
-                    string.Format(Texts.KeptRoomRestored, new KeptRoomVersion(0, restoredAt).Label),
-                    Texts.RestoreKeptRoom,
+                MessageBoxHelper.Show(
+                    restoredByOverwrite ? Texts.RoomOverwrittenByHost : string.Format(Texts.KeptRoomRestored, new KeptRoomVersion(0, restoredAt).Label),
+                    restoredByOverwrite ? Texts.SyncData : Texts.RestoreKeptRoom,
                     MessageBoxButton.OK);
             }
         }
@@ -130,6 +160,7 @@ namespace MultiUserEdit.Commons
         {
             KeptRoomHistory.Clear();
             foreach (var record in Settings.MultiUserEditSettings.Default.GetKeptRoomHistory()) KeptRoomHistory.Add(record);
+            NotifyLinkedProject();
         }
 
         public async Task JoinKeptRoomAsync(string roomId)
@@ -164,6 +195,7 @@ namespace MultiUserEdit.Commons
 
             settings.RememberKeptRoom(RoomId, null);
             RefreshKeptRoomHistory();
+            NoteLinkedFileTime();
             WatchProjectPath(model);
         }
 
@@ -184,11 +216,12 @@ namespace MultiUserEdit.Commons
 
         private void OnProjectModelChanged(object? sender, PropertyChangedEventArgs e)
         {
-            if (!MainViewLocator.IsProjectFilePath(e.PropertyName) || !IsKeptRoom || !IsConnected) return;
-            if (MainViewLocator.GetProjectPath(sender) is not { Length: > 0 } path) return;
-
-            Settings.MultiUserEditSettings.Default.RememberKeptRoom(RoomId, path);
-            RefreshKeptRoomHistory();
+            if (MainViewLocator.IsProjectFilePath(e.PropertyName) && IsInKeptRoom && MainViewLocator.GetProjectPath(sender) is { Length: > 0 } path)
+            {
+                Settings.MultiUserEditSettings.Default.RememberKeptRoom(RoomId, path);
+                RefreshKeptRoomHistory();
+            }
+            if (MainViewLocator.IsProjectSavedState(e.PropertyName) || MainViewLocator.IsProjectFilePath(e.PropertyName)) SaveLinkedState();
         }
 
         private void OnOriginalNoted(string name, string path)
@@ -220,7 +253,8 @@ namespace MultiUserEdit.Commons
 
             if (keptRoomJoined)
             {
-                _ = sessionClient.SendAsync("server", new { type = "system:catchup", since = lastAppliedSeq });
+                if (awaitingInitialSync) RequestServerSync();
+                else _ = sessionClient.SendAsync("server", new { type = "system:catchup", since = lastAppliedSeq });
                 return;
             }
 
@@ -250,7 +284,7 @@ namespace MultiUserEdit.Commons
 
         private void AskToDiscardLog()
         {
-            var discard = MessageDialog.Show(Texts.KeptRoomTooLargeQuestion, Texts.RestoreKeptRoom, MessageBoxButton.YesNo) == MessageBoxResult.Yes;
+            var discard = MessageBoxHelper.Show(Texts.KeptRoomTooLargeQuestion, Texts.RestoreKeptRoom, MessageBoxButton.YesNo) == MessageBoxResult.Yes;
             if (!discard)
             {
                 _ = StopNetworkAsync();
@@ -263,7 +297,11 @@ namespace MultiUserEdit.Commons
         private void StartKeptRoom(bool hasSnapshot)
         {
             if (hasSnapshot) RequestServerSync();
-            else RequestSnapshotUpload();
+            else
+            {
+                compareOnSync = false;
+                RequestSnapshotUpload();
+            }
         }
 
         private void RunPendingKeptStart()
@@ -318,7 +356,7 @@ namespace MultiUserEdit.Commons
 
         private static readonly HttpClient snapshotClient = new() { Timeout = TimeSpan.FromMinutes(5) };
 
-        private void UploadSnapshot(string url)
+        private void UploadSnapshot(string url, bool useBrotli)
         {
             if (!IsKeptRoom || !sessionClient.IsConnected) return;
             if (!IsReadyForSnapshot())
@@ -326,60 +364,100 @@ namespace MultiUserEdit.Commons
                 snapshotUploadPending = true;
                 return;
             }
-            if (BuildOnlineScenes() is not var (onlineScenes, _)) return;
+            if (BuildOnlineScenes() is not var (onlineScenes, files)) return;
+            foreach (var (file, _) in files) MediaFileResolver.SetOriginalAllowed(file.FullPath, true);
 
+            var overwrite = overwriteRequest;
             var syncId = Guid.NewGuid();
             var begin = new SyncScenesBeginEvent(syncId, false, lastAppliedSeq) { DateTime = DateTime.UtcNow, ExecutorId = LocalUserId };
             _ = Task.Run(async () =>
             {
-                try
-                {
-                    using var body = new MemoryStream();
-                    using (var writer = new StreamWriter(body, new System.Text.UTF8Encoding(false), leaveOpen: true))
-                    {
-                        writer.WriteLine(JsonSerializer.Serialize<EditEvent>(begin));
-                        foreach (var chunk in SyncScenesTransfer.Split(syncId, onlineScenes, false))
-                            writer.WriteLine(JsonSerializer.Serialize<EditEvent>(chunk with { DateTime = begin.DateTime, ExecutorId = LocalUserId }));
-                    }
-                    body.Position = 0;
-
-                    using var response = await snapshotClient.PutAsync(url, new StreamContent(body));
-                    if (!response.IsSuccessStatusCode) return;
-                    using var result = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
-                    if (!result.RootElement.TryGetProperty("ok", out var ok) || ok.ValueKind != JsonValueKind.True) return;
-
-                    await sessionClient.SendAsync("server", new { type = "system:snapshot_stored" });
-                }
-                catch (Exception ex)
-                {
-                    PluginLog.Error("could not upload the room snapshot", ex);
-                }
+                if (await PutSnapshotAsync(url, begin, onlineScenes, useBrotli))
+                    await sessionClient.SendAsync("server", new { type = "system:snapshot_stored", overwrite = overwrite != null && overwrite == overwriteRequest });
+                else
+                    overwrite?.TrySetResult(false);
             });
         }
 
-        private bool snapshotDownloading;
-
-        private async Task DownloadSnapshotAsync(string url)
+        private async Task<bool> PutSnapshotAsync(string url, SyncScenesBeginEvent begin, OnlineScenes onlineScenes, bool useBrotli)
         {
-            snapshotDownloading = true;
             try
             {
-                using var response = await snapshotClient.GetAsync(url, HttpCompletionOption.ResponseHeadersRead);
-                response.EnsureSuccessStatusCode();
-                using var reader = new StreamReader(await response.Content.ReadAsStreamAsync());
-                while (await reader.ReadLineAsync() is { } line)
+                using var body = new MemoryStream();
+                using (var writer = new StreamWriter(body, new System.Text.UTF8Encoding(false), leaveOpen: true))
                 {
-                    if (line.Length > 0) sessionClient.InjectServerMessage(line);
+                    writer.WriteLine(JsonSerializer.Serialize<EditEvent>(begin, WireJson.Options));
+                    foreach (var chunk in SyncScenesTransfer.Split(begin.SyncId, onlineScenes, false, useBrotli))
+                        writer.WriteLine(JsonSerializer.Serialize<EditEvent>(chunk with { DateTime = begin.DateTime, ExecutorId = LocalUserId }, WireJson.Options));
                 }
+                body.Position = 0;
+
+                using var response = await snapshotClient.PutAsync(url, new StreamContent(body));
+                if (!response.IsSuccessStatusCode) return false;
+                using var result = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+                return result.RootElement.TryGetProperty("ok", out var ok) && ok.ValueKind == JsonValueKind.True;
             }
             catch (Exception ex)
             {
-                PluginLog.Error("could not download the room snapshot", ex);
+                PluginLog.Error("could not upload the room snapshot", ex);
+                return false;
+            }
+        }
+
+        private static readonly TimeSpan SnapshotStallLimit = TimeSpan.FromSeconds(60);
+        private static readonly int[] SnapshotRetrySeconds = [2, 5, 10, 20, 30];
+
+        private bool snapshotDownloading;
+        private int snapshotDownloadId;
+        private int snapshotDownloadFailures;
+
+        private void CancelSnapshotDownload()
+        {
+            snapshotDownloadId++;
+            snapshotDownloading = false;
+            snapshotDownloadFailures = 0;
+        }
+
+        private async Task DownloadSnapshotAsync(string url)
+        {
+            var id = ++snapshotDownloadId;
+            snapshotDownloading = true;
+            try
+            {
+                using var stall = new CancellationTokenSource(SnapshotStallLimit);
+                using var response = await snapshotClient.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, stall.Token);
+                response.EnsureSuccessStatusCode();
+                using var reader = new StreamReader(await response.Content.ReadAsStreamAsync(stall.Token));
+                while (await reader.ReadLineAsync(stall.Token) is { } line)
+                {
+                    if (id != snapshotDownloadId) return;
+                    stall.CancelAfter(SnapshotStallLimit);
+                    if (line.Length > 0) sessionClient.InjectServerMessage(line);
+                }
+                if (id == snapshotDownloadId) snapshotDownloadFailures = 0;
+            }
+            catch (Exception ex)
+            {
+                if (id == snapshotDownloadId) await RetrySnapshotDownloadAsync(id, ex);
             }
             finally
             {
-                snapshotDownloading = false;
+                if (id == snapshotDownloadId) snapshotDownloading = false;
             }
+        }
+
+        private async Task RetrySnapshotDownloadAsync(int id, Exception reason)
+        {
+            if (snapshotDownloadFailures >= SnapshotRetrySeconds.Length)
+            {
+                PluginLog.Error("could not download the room snapshot", reason);
+                await StopNetworkAsync();
+                MessageBoxHelper.Show(Texts.SnapshotDownloadFailed, Texts.SyncData, MessageBoxButton.OK);
+                return;
+            }
+
+            await Task.Delay(TimeSpan.FromSeconds(SnapshotRetrySeconds[snapshotDownloadFailures++]));
+            if (id == snapshotDownloadId) RequestServerSync();
         }
 
         private void AskWhatToKeepAfterHostLeft(string reason)
@@ -387,7 +465,7 @@ namespace MultiUserEdit.Commons
             if (hostLeftHandled) return;
             hostLeftHandled = true;
 
-            var keep = MessageDialog.Show(
+            var keep = MessageBoxHelper.Show(
                 string.Format(Texts.KeepTimelineQuestion, reason),
                 Texts.RoomEndedTitle,
                 MessageBoxButton.YesNo) == MessageBoxResult.Yes;

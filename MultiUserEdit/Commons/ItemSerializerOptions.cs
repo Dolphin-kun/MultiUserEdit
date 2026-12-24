@@ -121,9 +121,28 @@ namespace MultiUserEdit.Commons
                     && typeof(System.Collections.IEnumerable).IsAssignableFrom(propertyType))
                 {
                     property.ObjectCreationHandling = ObjectCreationHandling.Replace;
+                    if (!property.Writable && property.ValueProvider is { } provider)
+                    {
+                        property.ValueProvider = new RefillingValueProvider(provider);
+                        property.Writable = true;
+                    }
                 }
 
                 return property;
+            }
+
+            private sealed class RefillingValueProvider(IValueProvider inner) : IValueProvider
+            {
+                public object? GetValue(object target) => inner.GetValue(target);
+
+                public void SetValue(object target, object? value)
+                {
+                    if (inner.GetValue(target) is not System.Collections.IList { IsFixedSize: false, IsReadOnly: false } list
+                        || value is not System.Collections.IEnumerable received) return;
+
+                    list.Clear();
+                    foreach (var element in received) list.Add(element);
+                }
             }
         }
 

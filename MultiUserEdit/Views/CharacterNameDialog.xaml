@@ -2,7 +2,8 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:loc="clr-namespace:MultiUserEdit"
-        Title="{x:Static loc:Texts.CharacterName}" Height="100" Width="360"
+        xmlns:controls="clr-namespace:MultiUserEdit.Views.Controls"
+        Title="{x:Static loc:Texts.CharacterName}" Width="300" SizeToContent="Height"
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
         ShowInTaskbar="False">
 
@@ -10,24 +11,25 @@
         <Style TargetType="{x:Type Window}" BasedOn="{StaticResource {x:Type Window}}" />
     </Window.Style>
 
-    <Grid Margin="0">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
-            <RowDefinition Height="Auto" />
-        </Grid.RowDefinitions>
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="SharedStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
 
-        <TextBox x:Name="NameBox" Grid.Row="0" Height="26" Padding="6,3"
-                 VerticalContentAlignment="Center" MaxLength="64"
-                 TextChanged="OnNameChanged" />
+    <controls:DialogLayout>
+        <controls:DialogLayout.Buttons>
+            <Button x:Name="DecideButton" Content="{x:Static loc:Texts.OK}" Click="OnDecideClick" />
+        </controls:DialogLayout.Buttons>
 
-        <TextBlock x:Name="ErrorText" Grid.Row="1" FontSize="10" Foreground="#FF5252"
-                   Margin="0" Visibility="Collapsed"
-                   Text="{x:Static loc:Texts.SameNameExists}" />
-
-        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0">
-            <Button x:Name="DecideButton" Content="{x:Static loc:Texts.OK}" Click="OnDecideClick" Cursor="Hand"
-                    Width="90" Height="26" Margin="0" />
+        <StackPanel>
+            <TextBox x:Name="NameBox" Height="26" Padding="6,3"
+                     VerticalContentAlignment="Center" MaxLength="64"
+                     TextChanged="OnNameChanged" />
+            <TextBlock x:Name="ErrorText" FontSize="10" Foreground="#FF5252" Visibility="Collapsed"
+                       Text="{x:Static loc:Texts.SameNameExists}" />
         </StackPanel>
-    </Grid>
+    </controls:DialogLayout>
 </Window>

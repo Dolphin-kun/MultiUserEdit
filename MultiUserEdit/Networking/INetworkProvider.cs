@@ -4,9 +4,10 @@ namespace MultiUserEdit.Networking
 {
     public interface INetworkProvider
     {
-        Task ConnectAsync(string url, IReadOnlyDictionary<string, string> headers);
+        Task ConnectAsync(string url, IReadOnlyDictionary<string, string> headers, bool compress);
         Task DisconnectAsync();
         Task SendAsync(string? targetId, object data);
+        Task SendPointerAsync(object data);
         Task SendToManyAsync(IReadOnlyList<string> targetIds, object data);
         void InjectServerMessage(string json);
 

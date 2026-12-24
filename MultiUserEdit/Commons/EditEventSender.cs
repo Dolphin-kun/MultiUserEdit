@@ -34,9 +34,6 @@ namespace MultiUserEdit.Commons
             public bool FlushScheduled;
             public bool Cancelled;
             public int TimelineIndex;
-            public int Frame;
-            public int Length;
-            public int Layer;
         }
 
         private readonly ConcurrentDictionary<Guid, MoveThrottleState> itemMovedThrottles = new();
@@ -123,14 +120,14 @@ namespace MultiUserEdit.Commons
             {
                 await Task.Yield();
 
-                if (!await ConfirmAllAsync(MediaFileResolver.GetTransferableFilePaths(item))) return;
+                if (MediaFileResolver.GetTransferableFilePaths(item).Count > 0
+                    && !await ConfirmAllAsync([.. MediaFileResolver.SerializeForSync(item).files.Where(file => file.ShouldTransfer).Select(file => file.FullPath)])) return;
 
                 var itemId = ItemIdManager.GetOrCreateId(item);
 
-                var (rawJson, filesToSend) = MediaFileResolver.SerializeForSync(item);
+                var (rawJson, filesToSend, mediaFileNames) = MediaFileResolver.SerializeWithMissingFiles(item);
                 var itemJson = LocalMediaGuard.StripVoiceCache(rawJson);
-                var mediaFileNames = filesToSend.Count > 0 ? filesToSend.Where(file => file.ShouldTransfer).Select(file => file.Name).ToList() : null;
-                var characterName = CharacterResolver.GetCharacter(item)?.Name;
+                var characterName = CharacterResolver.GetSharedName(item);
 
                 var evt = new ItemAddedEvent(itemId, timelineIndex, ItemTypeResolver.GetTypeName(item), itemJson, frame, layer, mediaFileNames)
                 {
@@ -148,44 +145,44 @@ namespace MultiUserEdit.Commons
             catch { }
         }
 
-        private long moveSequence;
+        private long moveSequence = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() * 1000;
 
-        public async Task SendItemMovedAsync(Guid itemId, int timelineIndex, int frame, int length, int layer, long sequence = 0)
+        private async Task SendItemMovedAsync(IItem item, int timelineIndex)
         {
             if (Suppressed) return;
 
-            if (sequence <= 0) sequence = Interlocked.Increment(ref moveSequence);
-
             try
             {
-                var evt = new ItemMovedEvent(itemId, timelineIndex, frame, length, layer, sequence)
+                Task sent;
+                lock (sessionClient.Clock.Gate)
                 {
-                    DateTime = DateTime.UtcNow,
-                    ExecutorId = LocalUserId
-                };
-                await sessionClient.SendAsync(null, evt);
+                    var evt = new ItemMovedEvent(ItemIdManager.GetOrCreateId(item), timelineIndex, item.Frame, item.Length, item.Layer, Interlocked.Increment(ref moveSequence))
+                    {
+                        DateTime = DateTime.UtcNow,
+                        ExecutorId = LocalUserId
+                    };
+                    sent = sessionClient.SendAsync(null, evt);
+                }
+                await sent;
             }
             catch { }
         }
 
-        public Task SendItemMovedThrottledAsync(Guid itemId, int timelineIndex, int frame, int length, int layer)
+        public Task SendItemMovedThrottledAsync(IItem item, int timelineIndex)
         {
             if (Suppressed) return Task.CompletedTask;
 
-            var state = itemMovedThrottles.GetOrAdd(itemId, static _ => new MoveThrottleState());
+            var state = itemMovedThrottles.GetOrAdd(ItemIdManager.GetOrCreateId(item), static _ => new MoveThrottleState());
 
             lock (state.Lock)
             {
                 state.TimelineIndex = timelineIndex;
-                state.Frame = frame;
-                state.Length = length;
-                state.Layer = layer;
 
                 var now = DateTime.UtcNow;
                 if ((now - state.LastSent).TotalMilliseconds >= MinimumSendIntervalMilliseconds)
                 {
                     state.LastSent = now;
-                    return SendItemMovedAsync(itemId, timelineIndex, frame, length, layer, Interlocked.Increment(ref moveSequence));
+                    return SendItemMovedAsync(item, timelineIndex);
                 }
 
                 if (!state.FlushScheduled)
@@ -193,20 +190,15 @@ namespace MultiUserEdit.Commons
                     state.FlushScheduled = true;
                     _ = Task.Delay(MinimumSendIntervalMilliseconds + 2).ContinueWith(_ =>
                     {
-                        int f, l, ly, ti;
-                        long seq;
+                        int latestTimelineIndex;
                         lock (state.Lock)
                         {
                             if (state.Cancelled) return;
                             state.FlushScheduled = false;
                             state.LastSent = DateTime.UtcNow;
-                            ti = state.TimelineIndex;
-                            f = state.Frame;
-                            l = state.Length;
-                            ly = state.Layer;
-                            seq = Interlocked.Increment(ref moveSequence);
+                            latestTimelineIndex = state.TimelineIndex;
                         }
-                        _ = SendItemMovedAsync(itemId, ti, f, l, ly, seq);
+                        _ = SendItemMovedAsync(item, latestTimelineIndex);
                     }, TaskScheduler.Default);
                 }
 
@@ -245,17 +237,15 @@ namespace MultiUserEdit.Commons
         public void ClearBaseline(Guid itemId) => lastSentItemJson.TryRemove(itemId, out _);
 
         public string SerializeForBaseline(IItem item) =>
-            LocalMediaGuard.StripVoiceCache(MediaFileResolver.SerializeForSync(item, filter: fileTransferManager.IsSendAllowed).itemJson);
+            LocalMediaGuard.StripVoiceCache(MediaFileResolver.SerializeForSync(item, filter: fileTransferManager.MayOffer).itemJson);
 
         public void ClearAllBaselines() => lastSentItemJson.Clear();
 
         private string? BuildPayload(Guid itemId, string itemJson)
         {
-            if (!lastSentItemJson.TryGetValue(itemId, out var baseline)) return itemJson;
-
             try
             {
-                var previous = JObject.Parse(baseline);
+                var previous = lastSentItemJson.TryGetValue(itemId, out var baseline) ? JObject.Parse(baseline) : [];
                 var current = JObject.Parse(itemJson);
                 var payload = new JObject();
                 var changed = false;
@@ -301,7 +291,7 @@ namespace MultiUserEdit.Commons
 
         public Func<IItem, bool>? IsItemAlive { get; set; }
 
-        public async Task SendItemUpdatedAsync(IItem item, int timelineIndex, bool isAutomatic = false)
+        public async Task SendItemUpdatedAsync(IItem item, int timelineIndex, bool isAutomatic = false, bool isWhole = false)
         {
             if (Suppressed) return;
 
@@ -313,28 +303,33 @@ namespace MultiUserEdit.Commons
 
                 if (IsItemAlive?.Invoke(item) == false) return;
 
-                if (!await ConfirmAllAsync(MediaFileResolver.GetTransferableFilePaths(item))) return;
-
-                var (rawJson, files) = MediaFileResolver.SerializeForSync(item, filter: fileTransferManager.IsSendAllowed);
-                var itemJson = LocalMediaGuard.StripVoiceCache(rawJson);
-                var mediaFileNames = files.Count > 0 ? files.Where(file => file.ShouldTransfer).Select(file => file.Name).ToList() : null;
-                var characterName = CharacterResolver.GetCharacter(item)?.Name;
+                var characterName = CharacterResolver.GetSharedName(item);
                 var itemId = ItemIdManager.GetOrCreateId(item);
 
-                var payload = BuildPayload(itemId, itemJson);
-                if (payload == null) return;
-
-                lastSentItemJson[itemId] = itemJson;
-
-                var evt = new ItemUpdatedEvent(itemId, timelineIndex, payload, mediaFileNames)
+                Task sent;
+                List<SharedFile> transfers;
+                lock (sessionClient.Clock.Gate)
                 {
-                    DateTime = DateTime.UtcNow,
-                    ExecutorId = LocalUserId,
-                    IsAutomatic = isAutomatic
-                };
-                await sessionClient.SendAsync(null, evt);
+                    var (rawJson, files) = MediaFileResolver.SerializeForSync(item, filter: fileTransferManager.MayOffer);
+                    var itemJson = LocalMediaGuard.StripVoiceCache(rawJson);
+                    transfers = [.. files.Where(file => file.ShouldTransfer)];
 
-                foreach (var file in files)
+                    var payload = isWhole ? itemJson : BuildPayload(itemId, itemJson);
+                    if (payload == null) return;
+
+                    lastSentItemJson[itemId] = itemJson;
+
+                    var evt = new ItemUpdatedEvent(itemId, timelineIndex, payload, files.Count > 0 ? transfers.Select(file => file.Name).ToList() : null)
+                    {
+                        DateTime = DateTime.UtcNow,
+                        ExecutorId = LocalUserId,
+                        IsAutomatic = isAutomatic
+                    };
+                    sent = sessionClient.SendAsync(null, evt);
+                }
+                await sent;
+
+                foreach (var file in transfers)
                 {
                     _ = fileTransferManager.TransferAsync(file, characterName, sessionClient, LocalUserId);
                 }
@@ -360,9 +355,10 @@ namespace MultiUserEdit.Commons
         public Task SendItemUpdatedThrottledAsync(IItem item, int timelineIndex)
         {
             if (Suppressed) return Task.CompletedTask;
-            if (VoiceSynthesizer.IsSynthesizing(item)) return Task.CompletedTask;
 
             var itemId = ItemIdManager.GetOrCreateId(item);
+            if (VoiceSynthesizer.GetBaseline(item) is { } baseline) SetBaseline(itemId, baseline);
+
             var state = itemUpdateThrottles.GetOrAdd(itemId, static _ => new UpdateThrottleState());
 
             lock (state.Lock)
@@ -417,6 +413,22 @@ namespace MultiUserEdit.Commons
             try
             {
                 var evt = new SceneRemovedEvent(index, sceneId)
+                {
+                    DateTime = DateTime.UtcNow,
+                    ExecutorId = LocalUserId
+                };
+                await sessionClient.SendAsync(null, evt);
+            }
+            catch { }
+        }
+
+        public async Task SendSceneMovedAsync(int index, int fromIndex, Guid sceneId)
+        {
+            if (Suppressed) return;
+
+            try
+            {
+                var evt = new SceneMovedEvent(index, fromIndex, sceneId)
                 {
                     DateTime = DateTime.UtcNow,
                     ExecutorId = LocalUserId

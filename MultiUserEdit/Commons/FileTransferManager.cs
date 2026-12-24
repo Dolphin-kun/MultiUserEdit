@@ -1,5 +1,4 @@
 ﻿using MultiUserEdit.Commons.Events;
-using MultiUserEdit.Views;
 using MultiUserEdit.Commons.Models;
 using MultiUserEdit.Networking;
 using MultiUserEdit.Settings;
@@ -15,19 +14,21 @@ namespace MultiUserEdit.Commons
         private static readonly TimeSpan TransferTimeout = TimeSpan.FromMinutes(3);
 
         private static readonly TimeSpan RequestWindow = TimeSpan.FromSeconds(15);
+        private static readonly TimeSpan RequestGrace = TimeSpan.FromSeconds(1);
 
-        private const int MaxWindow = 128;
+        private const int MaxWindow = 256;
         private const int MaxRelayUploads = 3;
         private static readonly TimeSpan AckPollInterval = TimeSpan.FromMilliseconds(20);
         private static readonly TimeSpan AckStallTimeout = TimeSpan.FromSeconds(30);
 
-        private static readonly TimeSpan AnnouncementLifetime = TimeSpan.FromMinutes(5);
+        private static readonly TimeSpan AnnouncementLifetime = TimeSpan.FromHours(1);
 
         private readonly SemaphoreSlim relayUploads = new(MaxRelayUploads);
 
         private class FileTask
         {
             public string FileName { get; set; } = string.Empty;
+            public string FilePath { get; set; } = string.Empty;
             public Guid TransferId { get; set; }
             public long TotalBytes { get; set; }
             public long TransferredBytes { get; set; }
@@ -60,23 +61,43 @@ namespace MultiUserEdit.Commons
 
         public Func<string, string?>? FileSendBlockedReason { get; set; }
 
-        private class Announcement
+        private class Announcement(bool isClosed = false)
         {
             public required string FilePath { get; init; }
             public required string FileName { get; init; }
             public required int ExpectedReplies { get; init; }
             public DateTime AnnouncedAt { get; } = DateTime.UtcNow;
 
-            public TaskCompletionSource AllReplied { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
-            public ConcurrentDictionary<Guid, byte> Replies { get; } = new();
-            public ConcurrentDictionary<Guid, byte> Requesters { get; } = new();
+            private readonly Lock gate = new();
+            private readonly TaskCompletionSource allReplied = new(TaskCreationOptions.RunContinuationsAsynchronously);
+            private readonly TaskCompletionSource firstRequested = new(TaskCreationOptions.RunContinuationsAsynchronously);
+            private readonly HashSet<Guid> replies = [];
+            private readonly HashSet<Guid> requesters = [];
+            private bool closed = isClosed;
 
-            public void AddReply(Guid userId, bool needsTransfer)
+            public bool TryAddReply(Guid userId, bool needsTransfer)
             {
-                if (needsTransfer) Requesters.TryAdd(userId, 0);
+                lock (gate)
+                {
+                    if (closed) return false;
 
-                Replies.TryAdd(userId, 0);
-                if (Replies.Count >= ExpectedReplies) AllReplied.TrySetResult();
+                    replies.Add(userId);
+                    if (needsTransfer && requesters.Add(userId)) firstRequested.TrySetResult();
+                    if (replies.Count >= ExpectedReplies) allReplied.TrySetResult();
+                    return true;
+                }
+            }
+
+            public async Task<(IReadOnlyList<Guid> Requesters, bool HasReplies)> CollectAsync()
+            {
+                await Task.WhenAny(allReplied.Task, firstRequested.Task, Task.Delay(RequestWindow));
+                if (firstRequested.Task.IsCompleted) await Task.WhenAny(allReplied.Task, Task.Delay(RequestGrace));
+
+                lock (gate)
+                {
+                    closed = true;
+                    return ([.. requesters], replies.Count > 0);
+                }
             }
         }
 
@@ -94,11 +115,25 @@ namespace MultiUserEdit.Commons
 
         public Func<Guid, bool>? CanUseDirect { get; set; }
 
-        public Func<Task<bool>>? ConfirmDirect { get; set; }
-
         private const long DirectThreshold = 4L * 1024 * 1024;
+        private const long SmallestAskedSize = 1024 * 1024;
 
-        private const long RelayLimit = 1024L * 1024 * 1024;
+        private const long GigaByte = 1024L * 1024 * 1024;
+
+        private static long RelayLimit => MultiUserEditSettings.Default.RelayLimitGigaBytes * GigaByte;
+
+        private static long ReceiveLimit => MultiUserEditSettings.Default.ReceiveLimitGigaBytes * GigaByte;
+
+        private static long ReceiveThreshold
+        {
+            get
+            {
+                var settings = MultiUserEditSettings.Default;
+                return settings.ConfirmLargeFileReceive
+                    ? Math.Min(ReceiveLimit, Math.Max(1, settings.LargeFileConfirmMegaBytes) * 1024L * 1024L)
+                    : ReceiveLimit;
+            }
+        }
 
         public Action<Guid, Guid, int>? SendChunkAck { get; set; }
 
@@ -107,17 +142,25 @@ namespace MultiUserEdit.Commons
         public Func<Guid, string, string?>? ReceiveBlockedReason { get; set; }
 
         private const int MaxChunkSize = 8 * 1024 * 1024;
-        private const long MaxReceiveBytes = 32L * 1024 * 1024 * 1024;
+        private const int MaxChunks = 1 << 20;
+        private const int MaxSendChunkSize = 512 * 1024;
         private const long FreeSpaceMargin = 512L * 1024 * 1024;
 
 
+        private static int ChunkSizeFor(long fileSize)
+        {
+            var size = ChunkSize;
+            while (size < MaxSendChunkSize && fileSize > (long)size * MaxChunks) size *= 2;
+            return size;
+        }
+
         private static bool IsPlausible(FileTransferStartEvent evt)
         {
-            if (evt.FileSize < 0 || evt.FileSize > MaxReceiveBytes) return false;
+            if (evt.FileSize < 0) return false;
             if (evt.ChunkSize <= 0 || evt.ChunkSize > MaxChunkSize) return false;
 
             var expectedChunks = evt.FileSize == 0 ? 0 : (evt.FileSize + evt.ChunkSize - 1) / evt.ChunkSize;
-            return evt.TotalChunks == expectedChunks;
+            return evt.TotalChunks == expectedChunks && expectedChunks <= MaxChunks;
         }
 
         private static bool HasRoomFor(long size)
@@ -184,7 +227,8 @@ namespace MultiUserEdit.Commons
             return hash;
         }
 
-        private readonly ConcurrentDictionary<string, FileTask> activeUploads = new();
+        private readonly ConcurrentDictionary<Guid, FileTask> activeUploads = new();
+        private readonly ConcurrentDictionary<(string FilePath, Guid UserId), byte> uploadTargets = new();
         private readonly ConcurrentDictionary<Guid, IncomingTransfer> incomingTransfers = new();
         private readonly ConcurrentDictionary<Guid, FileTask> activeDownloads = new();
 
@@ -283,17 +327,17 @@ namespace MultiUserEdit.Commons
         private readonly Dictionary<string, TaskCompletionSource<bool>> pendingConfirms = new(StringComparer.OrdinalIgnoreCase);
         private bool confirmFlushScheduled;
 
-        public Task<bool> ConfirmSendAsync(string filePath)
+        private bool? DecideWithoutAsking(string filePath)
         {
-            if (!File.Exists(filePath)) return Task.FromResult(false);
+            if (!File.Exists(filePath)) return false;
 
-            if (sendDecisions.TryGetValue(filePath, out var remembered)) return Task.FromResult(remembered);
+            if (sendDecisions.TryGetValue(filePath, out var remembered)) return remembered;
 
             if (FileSendBlockedReason?.Invoke(filePath) is { } blockedReason)
             {
                 Decide(filePath, false);
                 ErrorNotifier.NotifyList(Texts.SendFailedTitle, blockedReason, ErrorNotifier.Quote(Path.GetFileName(filePath)));
-                return Task.FromResult(false);
+                return false;
             }
 
             if (!MultiUserEditSettings.Default.IsExtensionAllowed(filePath))
@@ -304,18 +348,27 @@ namespace MultiUserEdit.Commons
                     Texts.SendExtensionBlocked,
                     ErrorNotifier.Quote(Path.GetFileName(filePath)),
                     Texts.AllowInSettingsNote);
-                return Task.FromResult(false);
+                return false;
             }
 
             if (!MultiUserEditSettings.Default.ConfirmBeforeFileSend || MediaFileResolver.IsReceivedCopy(filePath))
             {
                 Decide(filePath, true);
-                return Task.FromResult(true);
+                return true;
             }
+
+            return null;
+        }
+
+        public bool MayOffer(string filePath) => DecideWithoutAsking(filePath) != false;
+
+        public Task<bool> ConfirmSendAsync(string filePath)
+        {
+            if (DecideWithoutAsking(filePath) is { } decided) return Task.FromResult(decided);
 
             lock (confirmLock)
             {
-                if (sendDecisions.TryGetValue(filePath, out remembered)) return Task.FromResult(remembered);
+                if (sendDecisions.TryGetValue(filePath, out var remembered)) return Task.FromResult(remembered);
                 if (pendingConfirms.TryGetValue(filePath, out var existing)) return existing.Task;
 
                 var waiter = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -333,28 +386,37 @@ namespace MultiUserEdit.Commons
 
         private void FlushConfirms()
         {
-            List<KeyValuePair<string, TaskCompletionSource<bool>>> batch;
-            lock (confirmLock)
+            while (true)
             {
-                confirmFlushScheduled = false;
-                batch = [.. pendingConfirms];
-                pendingConfirms.Clear();
-            }
+                List<KeyValuePair<string, TaskCompletionSource<bool>>> batch;
+                lock (confirmLock)
+                {
+                    batch = [.. pendingConfirms];
+                    if (batch.Count == 0)
+                    {
+                        confirmFlushScheduled = false;
+                        return;
+                    }
+                }
 
-            if (batch.Count == 0) return;
+                var confirmed = AskUser([.. batch.Select(entry => Path.GetFileName(entry.Key)).Distinct(StringComparer.OrdinalIgnoreCase)]);
 
-            var confirmed = AskUser([.. batch.Select(entry => Path.GetFileName(entry.Key)).Distinct(StringComparer.OrdinalIgnoreCase)]);
+                lock (confirmLock)
+                {
+                    foreach (var entry in batch)
+                    {
+                        Decide(entry.Key, confirmed);
+                        pendingConfirms.Remove(entry.Key);
+                    }
+                }
 
-            foreach (var entry in batch)
-            {
-                Decide(entry.Key, confirmed);
-                entry.Value.TrySetResult(confirmed);
+                foreach (var entry in batch) entry.Value.TrySetResult(confirmed);
             }
         }
 
-        private readonly ConcurrentDictionary<string, bool> characterDecisions = new(StringComparer.Ordinal);
+        private readonly Dictionary<string, Task<bool>> characterQuestions = new(StringComparer.Ordinal);
 
-        public IReadOnlyList<SharedFile> ConfirmCharacterSend(string characterName, IReadOnlyList<SharedFile> files)
+        public async Task<IReadOnlyList<SharedFile>> ConfirmCharacterSendAsync(string characterName, IReadOnlyList<SharedFile> files)
         {
             var sendable = files
                 .Where(file => File.Exists(file.FullPath)
@@ -366,29 +428,28 @@ namespace MultiUserEdit.Commons
 
             var needsAsk = MultiUserEditSettings.Default.ConfirmBeforeFileSend
                 && sendable.Any(file => !IsSendAllowed(file.FullPath) && !MediaFileResolver.IsReceivedCopy(file.FullPath));
-            var allowed = true;
-            if (needsAsk && !characterDecisions.TryGetValue(characterName, out allowed))
-            {
-                allowed = AskCharacter(characterName, sendable.Count);
-                characterDecisions[characterName] = allowed;
-            }
-            if (!allowed) return [];
+            if (needsAsk && !await AskCharacterAsync(characterName, sendable.Count)) return [];
 
             foreach (var file in sendable) Decide(file.FullPath, true);
             return sendable;
         }
 
-        private static bool AskCharacter(string characterName, int fileCount)
+        private Task<bool> AskCharacterAsync(string characterName, int fileCount)
         {
-            var confirmed = false;
-            System.Windows.Application.Current?.Dispatcher.Invoke(() =>
+            lock (confirmLock)
             {
-                confirmed = MessageDialog.Show(
+                if (characterQuestions.TryGetValue(characterName, out var asked)) return asked;
+
+                var dispatcher = System.Windows.Application.Current?.Dispatcher;
+                if (dispatcher == null) return Task.FromResult(false);
+
+                asked = dispatcher.InvokeAsync(() => MessageBoxHelper.Show(
                     string.Format(Texts.CharacterSendConfirm, characterName, fileCount),
                     Texts.SendConfirmTitle,
-                    System.Windows.MessageBoxButton.YesNo) == System.Windows.MessageBoxResult.Yes;
-            });
-            return confirmed;
+                    System.Windows.MessageBoxButton.YesNo) == System.Windows.MessageBoxResult.Yes).Task;
+                characterQuestions[characterName] = asked;
+                return asked;
+            }
         }
 
         private static bool AskUser(IReadOnlyList<string> fileNames)
@@ -403,7 +464,7 @@ namespace MultiUserEdit.Commons
             var confirmed = false;
             System.Windows.Application.Current?.Dispatcher.Invoke(() =>
             {
-                confirmed = MessageDialog.Show(
+                confirmed = MessageBoxHelper.Show(
                     message,
                     Texts.SendConfirmTitle,
                     System.Windows.MessageBoxButton.YesNo) == System.Windows.MessageBoxResult.Yes;
@@ -443,12 +504,17 @@ namespace MultiUserEdit.Commons
             if (string.IsNullOrEmpty(fileName)) return;
             if (!File.Exists(filePath)) return;
 
-            if (activeUploads.ContainsKey(filePath)) return;
+            if (activeUploads.Values.Any(upload => string.Equals(upload.FilePath, filePath, StringComparison.OrdinalIgnoreCase))) return;
             if (IsAlreadyAnnounced(filePath)) return;
+            if (!MayOffer(filePath)) return;
             if (!announcingPaths.TryAdd(filePath, 0)) return;
 
+            MediaFileResolver.SetOriginalAllowed(filePath, true);
+
             Guid transferId;
-            Announcement announcement;
+            FileAvailableEvent availableEvt;
+            IReadOnlyList<Guid> requesters;
+            bool hasReplies;
 
             try
             {
@@ -459,7 +525,7 @@ namespace MultiUserEdit.Commons
                 if (peerCount == 0) return;
 
                 transferId = Guid.NewGuid();
-                announcement = new Announcement
+                var announcement = new Announcement
                 {
                     FilePath = filePath,
                     FileName = fileName,
@@ -467,15 +533,16 @@ namespace MultiUserEdit.Commons
                 };
                 announcements[transferId] = announcement;
                 PruneAnnouncements();
+                TrackHolders(filePath, hash);
 
-                var availableEvt = new FileAvailableEvent(transferId, fileName, new FileInfo(filePath).Length, hash, characterName)
+                availableEvt = new FileAvailableEvent(transferId, fileName, new FileInfo(filePath).Length, hash, characterName)
                 {
                     DateTime = DateTime.UtcNow,
                     ExecutorId = executorId
                 };
                 await sessionClient.SendAsync(null, availableEvt);
 
-                await Task.WhenAny(announcement.AllReplied.Task, Task.Delay(RequestWindow));
+                (requesters, hasReplies) = await announcement.CollectAsync();
             }
             finally
             {
@@ -483,20 +550,14 @@ namespace MultiUserEdit.Commons
                 RememberAnnounced(filePath);
             }
 
-            var requesters = announcement.Requesters.Keys.ToList();
-
             if (requesters.Count == 0)
             {
-                if (announcement.Replies.IsEmpty)
-                {
-                    await SendChunksAsync(filePath, fileName, transferId, sessionClient, executorId, null);
-                    return;
-                }
-
-                RecordSent(filePath, wasTransferred: false);
+                if (hasReplies) RecordSent(filePath, wasTransferred: false);
+                else await sessionClient.SendAsync(null, availableEvt);
                 return;
             }
 
+            if (!await ConfirmSendAsync(filePath)) return;
             await SendChunksAsync(filePath, fileName, transferId, sessionClient, executorId,
                 [.. requesters.Select(id => id.ToString())]);
         }
@@ -505,8 +566,32 @@ namespace MultiUserEdit.Commons
         {
             if (string.IsNullOrEmpty(file.Name) || !File.Exists(file.FullPath)) return;
 
+            var size = new FileInfo(file.FullPath).Length;
+            if (size >= SmallestAskedSize && GetPeerIds?.Invoke().Contains(targetUserId) == true)
+            {
+                await OfferToAsync(file, size, targetUserId, sessionClient, executorId);
+                return;
+            }
+
             await SendChunksAsync(file.FullPath, file.Name, Guid.NewGuid(),
                 sessionClient, executorId, [targetUserId.ToString()]);
+        }
+
+        private async Task OfferToAsync(SharedFile file, long size, Guid targetUserId, SessionClient sessionClient, Guid executorId)
+        {
+            var hash = await ComputeHashAsync(file.FullPath);
+            if (hash == null) return;
+
+            var transferId = Guid.NewGuid();
+            announcements[transferId] = new Announcement(isClosed: true) { FilePath = file.FullPath, FileName = file.Name, ExpectedReplies = 1 };
+            PruneAnnouncements();
+            TrackHolders(file.FullPath, hash);
+
+            await sessionClient.SendAsync(targetUserId.ToString(), new FileAvailableEvent(transferId, file.Name, size, hash, null)
+            {
+                DateTime = DateTime.UtcNow,
+                ExecutorId = executorId
+            });
         }
 
         private bool IsAlreadyAnnounced(string filePath)
@@ -591,13 +676,11 @@ namespace MultiUserEdit.Commons
         {
             if (!announcements.TryGetValue(evt.TransferId, out var announcement)) return;
 
-            if (announcingPaths.ContainsKey(announcement.FilePath))
-            {
-                announcement.AddReply(evt.RequesterId, evt.NeedsTransfer);
-                return;
-            }
+            if (evt.HasFile) NoteHolder(announcement.FilePath, evt.ExecutorId);
 
-            if (!evt.NeedsTransfer) return;
+            if (announcement.TryAddReply(evt.RequesterId, evt.NeedsTransfer)) return;
+
+            if (!evt.NeedsTransfer || !await ConfirmSendAsync(announcement.FilePath)) return;
 
             await SendChunksAsync(announcement.FilePath, announcement.FileName, evt.TransferId,
                 sessionClient, executorId, [evt.RequesterId.ToString()]);
@@ -649,95 +732,116 @@ namespace MultiUserEdit.Commons
         {
             if (!File.Exists(filePath)) return;
 
+            var claimed = (ResolveRecipients(targetIds) ?? []).Distinct().Where(id => uploadTargets.TryAdd((filePath, id), 0)).ToList();
+            if (targetIds != null)
+            {
+                if (claimed.Count == 0) return;
+                targetIds = [.. claimed.Select(id => id.ToString())];
+            }
+
             var fileInfo = new FileInfo(filePath);
             var fileTask = new FileTask
             {
                 FileName = fileName,
+                FilePath = filePath,
                 TransferId = transferId,
                 TotalBytes = fileInfo.Length,
                 TransferredBytes = 0
             };
 
-            if (!activeUploads.TryAdd(filePath, fileTask)) return;
+            if (!activeUploads.TryAdd(transferId, fileTask))
+            {
+                transferId = fileTask.TransferId = Guid.NewGuid();
+                activeUploads[transferId] = fileTask;
+            }
 
             NotifySummary();
 
             try
             {
                 var fileSize = fileInfo.Length;
-                var totalChunks = (int)Math.Ceiling((double)fileSize / ChunkSize);
+                var chunkSize = ChunkSizeFor(fileSize);
+                var totalChunks = (int)Math.Ceiling((double)fileSize / chunkSize);
                 var hash = await ComputeHashAsync(filePath);
                 acknowledged.GetOrAdd(transferId, _ => new());
+                TrackHolders(filePath, hash);
+                finalChunks[transferId] = (filePath, totalChunks - 1);
 
                 var recipients = ResolveRecipients(targetIds) ?? [];
-                var candidates = Peers != null && fileSize >= DirectThreshold
+                List<Guid> direct = Peers != null && fileSize >= DirectThreshold
                     ? recipients.Where(id => CanUseDirect?.Invoke(id) == true).Distinct().ToList()
                     : [];
-                var directAllowed = candidates.Count > 0 && (ConfirmDirect == null || await ConfirmDirect());
-                List<Guid> direct = directAllowed ? candidates : [];
-
-                var relayAllowed = fileSize < RelayLimit;
-                IReadOnlyList<string>? relayTargets = !relayAllowed
-                    ? []
-                    : direct.Count == 0
-                        ? targetIds
-                        : [.. recipients.Except(direct).Select(id => id.ToString())];
-
-                if (!relayAllowed && recipients.Count > direct.Count)
-                {
-                    var reason = Peers == null || (candidates.Count > 0 && !directAllowed)
-                        ? Texts.LargeFileDirectDisabled
-                        : Texts.LargeFileNoDirectPeer;
-                    ErrorNotifier.NotifyList(Texts.SendFailedTitle, reason, ErrorNotifier.Quote(fileName), once: false);
-                }
+                IReadOnlyList<string>? relayTargets = direct.Count == 0
+                    ? targetIds
+                    : [.. recipients.Except(direct).Select(id => id.ToString())];
 
                 var work = direct
-                    .Select(peer => SendToPeerAsync(peer, filePath, fileName, fileSize, transferId, totalChunks, hash, fileTask, sessionClient, executorId, relayAllowed))
+                    .Select(peer => SendToPeerAsync(peer, filePath, fileName, fileSize, transferId, totalChunks, chunkSize, hash, fileTask, sessionClient, executorId))
                     .ToList();
                 if (relayTargets == null || relayTargets.Count > 0)
-                    work.Add(SendViaRelayAsync(filePath, fileName, fileSize, transferId, totalChunks, hash, relayTargets, 0, true, fileTask, sessionClient, executorId));
+                    work.Add(SendViaRelayAsync(filePath, fileName, fileSize, transferId, totalChunks, chunkSize, hash, relayTargets, 0, true, fileTask, sessionClient, executorId));
 
-                if (work.Count == 0) return;
-                await Task.WhenAll(work);
-                RecordSent(filePath, wasTransferred: true);
+                var sent = await Task.WhenAll(work);
+                if (sent.Contains(true)) RecordSent(filePath, wasTransferred: true);
             }
             finally
             {
                 acknowledged.TryRemove(transferId, out _);
-                activeUploads.TryRemove(filePath, out _);
+                activeUploads.TryRemove(transferId, out _);
+                foreach (var id in claimed) uploadTargets.TryRemove((filePath, id), out _);
                 NotifySummary();
             }
         }
 
-        private async Task SendToPeerAsync(Guid peer, string filePath, string fileName, long fileSize, Guid transferId, int totalChunks,
-            string? hash, FileTask fileTask, SessionClient sessionClient, Guid executorId, bool relayAllowed)
+        private async Task<bool> SendToPeerAsync(Guid peer, string filePath, string fileName, long fileSize, Guid transferId, int totalChunks,
+            int chunkSize, string? hash, FileTask fileTask, SessionClient sessionClient, Guid executorId)
         {
-            var start = new PeerTransferStart(transferId, fileName, fileSize, totalChunks, ChunkSize, hash, null);
+            var start = new PeerTransferStart(transferId, fileName, fileSize, totalChunks, chunkSize, hash, null);
             var (result, next) = await Peers!.SendFileAsync(peer, start, filePath, read =>
             {
                 fileTask.TransferredBytes = Math.Min(fileTask.TotalBytes, fileTask.TransferredBytes + read);
                 NotifyProgress();
             });
 
-            if (result is PeerSendResult.Completed or PeerSendResult.Cancelled) return;
+            if (result == PeerSendResult.Completed) NoteHolder(filePath, peer);
+            if (result is PeerSendResult.Completed or PeerSendResult.Cancelled) return true;
 
-            if (!relayAllowed)
-            {
-                ErrorNotifier.NotifyList(Texts.SendFailedTitle, Texts.LargeFileDirectFailed, ErrorNotifier.Quote(fileName), once: false);
-                return;
-            }
-
-            await SendViaRelayAsync(filePath, fileName, fileSize, transferId, totalChunks, hash, [peer.ToString()],
+            return await SendViaRelayAsync(filePath, fileName, fileSize, transferId, totalChunks, chunkSize, hash, [peer.ToString()],
                 result == PeerSendResult.NotConnected ? 0 : Math.Clamp(next, 0, totalChunks), result == PeerSendResult.NotConnected, fileTask, sessionClient, executorId);
         }
 
-        private async Task SendViaRelayAsync(string filePath, string fileName, long fileSize, Guid transferId, int totalChunks, string? hash,
+        private readonly Dictionary<string, Task<bool>> relayQuestions = new(StringComparer.OrdinalIgnoreCase);
+
+        private Task<bool> ConfirmRelayAsync(string filePath, string fileName, long fileSize)
+        {
+            if (fileSize < RelayLimit) return Task.FromResult(true);
+
+            lock (confirmLock)
+            {
+                if (relayQuestions.TryGetValue(filePath, out var asked)) return asked;
+
+                var dispatcher = System.Windows.Application.Current?.Dispatcher;
+                if (dispatcher == null) return Task.FromResult(false);
+
+                asked = dispatcher.InvokeAsync(() => MessageBoxHelper.Show(
+                    string.Format(Texts.LargeFileRelayConfirm, Path.GetFileName(fileName), FormatSize(fileSize)),
+                    Texts.SendConfirmTitle,
+                    System.Windows.MessageBoxButton.YesNo) == System.Windows.MessageBoxResult.Yes).Task;
+                relayQuestions[filePath] = asked;
+                return asked;
+            }
+        }
+
+        private async Task<bool> SendViaRelayAsync(string filePath, string fileName, long fileSize, Guid transferId, int totalChunks, int chunkSize, string? hash,
             IReadOnlyList<string>? targetIds, int firstChunk, bool sendStart, FileTask fileTask, SessionClient sessionClient, Guid executorId)
         {
+            if (!await ConfirmRelayAsync(filePath, fileName, fileSize)) return false;
+
             await relayUploads.WaitAsync();
             try
             {
-                await SendViaRelayCoreAsync(filePath, fileName, fileSize, transferId, totalChunks, hash, targetIds, firstChunk, sendStart, fileTask, sessionClient, executorId);
+                await SendViaRelayCoreAsync(filePath, fileName, fileSize, transferId, totalChunks, chunkSize, hash, targetIds, firstChunk, sendStart, fileTask, sessionClient, executorId);
+                return true;
             }
             finally
             {
@@ -745,12 +849,12 @@ namespace MultiUserEdit.Commons
             }
         }
 
-        private async Task SendViaRelayCoreAsync(string filePath, string fileName, long fileSize, Guid transferId, int totalChunks, string? hash,
+        private async Task SendViaRelayCoreAsync(string filePath, string fileName, long fileSize, Guid transferId, int totalChunks, int chunkSize, string? hash,
             IReadOnlyList<string>? targetIds, int firstChunk, bool sendStart, FileTask fileTask, SessionClient sessionClient, Guid executorId)
         {
             if (sendStart)
             {
-                var startEvt = new FileTransferStartEvent(transferId, fileName, fileSize, totalChunks, ChunkSize, hash)
+                var startEvt = new FileTransferStartEvent(transferId, fileName, fileSize, totalChunks, chunkSize, hash)
                 {
                     DateTime = DateTime.UtcNow,
                     ExecutorId = executorId
@@ -758,9 +862,9 @@ namespace MultiUserEdit.Commons
                 await SendBulkAsync(sessionClient, targetIds, startEvt);
             }
 
-            var buffer = new byte[ChunkSize];
+            var buffer = new byte[chunkSize];
             await using var stream = OpenForSequentialReadAsync(filePath);
-            if (firstChunk > 0) stream.Seek((long)firstChunk * ChunkSize, SeekOrigin.Begin);
+            if (firstChunk > 0) stream.Seek((long)firstChunk * chunkSize, SeekOrigin.Begin);
 
             var targetGuids = targetIds?
                 .Select(id => Guid.TryParse(id, out var parsed) ? parsed : Guid.Empty)
@@ -844,6 +948,7 @@ namespace MultiUserEdit.Commons
 
             while (waiters.Count > 0)
             {
+                var nextAck = pacer.NextAck;
                 waiters.RemoveAll(waiter => cancelledTargets.ContainsKey(CancelKey(transferId, waiter)));
                 if (waiters.Count == 0) return;
 
@@ -865,12 +970,15 @@ namespace MultiUserEdit.Commons
                     continue;
                 }
 
-                await Task.Delay(AckPollInterval);
+                await Task.WhenAny(nextAck, Task.Delay(AckPollInterval));
             }
         }
 
         internal void HandleChunkAck(FileChunkAckEvent evt)
         {
+            if (finalChunks.TryGetValue(evt.TransferId, out var final) && evt.ChunkIndex == final.Index)
+                NoteHolder(final.FilePath, evt.ExecutorId);
+
             if (!acknowledged.TryGetValue(evt.TransferId, out var acked)) return;
 
             acked.AddOrUpdate(evt.ExecutorId, evt.ChunkIndex, (_, existing) => Math.Max(existing, evt.ChunkIndex));
@@ -881,6 +989,25 @@ namespace MultiUserEdit.Commons
         }
 
         private readonly ConcurrentDictionary<string, SentFileRecord> sentFiles = new(StringComparer.OrdinalIgnoreCase);
+
+        private sealed record FileHolders(string? Hash)
+        {
+            public ConcurrentDictionary<Guid, byte> Users { get; } = new();
+        }
+
+        private readonly ConcurrentDictionary<string, FileHolders> fileHolders = new(StringComparer.OrdinalIgnoreCase);
+        private readonly ConcurrentDictionary<Guid, (string FilePath, int Index)> finalChunks = new();
+
+        private void TrackHolders(string filePath, string? hash) =>
+            fileHolders.AddOrUpdate(filePath, _ => new FileHolders(hash), (_, known) => known.Hash == hash ? known : new FileHolders(hash));
+
+        private void NoteHolder(string filePath, Guid userId)
+        {
+            if (fileHolders.TryGetValue(filePath, out var holders) && holders.Users.TryAdd(userId, 0)) SentFilesChanged?.Invoke();
+        }
+
+        public bool IsHeldBy(string filePath, Guid userId) =>
+            fileHolders.TryGetValue(filePath, out var holders) && holders.Users.ContainsKey(userId);
 
         public event Action? SentFilesChanged;
 
@@ -924,19 +1051,19 @@ namespace MultiUserEdit.Commons
             return true;
         }
 
-        internal async Task<bool> NeedsTransferAsync(FileAvailableEvent evt)
+        internal async Task<(bool NeedsTransfer, bool HasFile)> CheckNeedAsync(FileAvailableEvent evt)
         {
             MediaFileResolver.NoteRemoteFile(evt.FileName, evt.FileSize);
 
             if (!MultiUserEditSettings.Default.IsExtensionAllowed(evt.FileName))
             {
                 NotifyBlocked(evt.FileName);
-                return false;
+                return (false, false);
             }
 
             if (ReceiveBlockedReason?.Invoke(evt.ExecutorId, evt.FileName) is not null)
             {
-                return false;
+                return (false, false);
             }
 
             var characterPath = TachieFileResolver.ResolveLocalPath(
@@ -949,29 +1076,46 @@ namespace MultiUserEdit.Commons
                 characterPath
             })
             {
-                if (ReuseLocalCopy(evt.TransferId, localPath, evt.FileSize, evt.Hash)) return false;
+                if (ReuseLocalCopy(evt.TransferId, localPath, evt.FileSize, evt.Hash)) return (false, true);
             }
 
-            return await ConfirmReceiveAsync(evt);
+            return (await ConfirmReceiveAsync(evt), false);
         }
 
         private readonly ConcurrentDictionary<string, bool> receiveDecisions = new(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, Task<bool>> receiveQuestions = new(StringComparer.OrdinalIgnoreCase);
+        private readonly SemaphoreSlim receiveQuestionGate = new(1);
 
         private Task<bool> ConfirmReceiveAsync(FileAvailableEvent evt)
         {
-            var settings = MultiUserEditSettings.Default;
-            if (!settings.ConfirmLargeFileReceive) return Task.FromResult(true);
-
-            var threshold = Math.Max(1, settings.LargeFileConfirmMegaBytes) * 1024L * 1024L;
-            if (evt.FileSize < threshold) return Task.FromResult(true);
+            if (evt.FileSize < ReceiveThreshold) return Task.FromResult(true);
 
             var key = SharedFileKey(evt.FileName, evt.FileSize);
-            if (receiveDecisions.TryGetValue(key, out var remembered)) return Task.FromResult(remembered);
+            lock (confirmLock)
+            {
+                if (!receiveQuestions.TryGetValue(key, out var asked))
+                {
+                    asked = Task.Run(() => AskReceiveInTurnAsync(key, evt));
+                    receiveQuestions[key] = asked;
+                }
 
-            var accepted = AskReceive(evt.FileName, evt.FileSize, GetUserName?.Invoke(evt.ExecutorId) ?? string.Empty);
-            receiveDecisions[key] = accepted;
+                return asked;
+            }
+        }
 
-            return Task.FromResult(accepted);
+        private async Task<bool> AskReceiveInTurnAsync(string key, FileAvailableEvent evt)
+        {
+            await receiveQuestionGate.WaitAsync();
+            try
+            {
+                var accepted = AskReceive(evt.FileName, evt.FileSize, GetUserName?.Invoke(evt.ExecutorId) ?? string.Empty);
+                receiveDecisions[key] = accepted;
+                return accepted;
+            }
+            finally
+            {
+                receiveQuestionGate.Release();
+            }
         }
 
         private static bool AskReceive(string fileName, long fileSize, string ownerName)
@@ -982,7 +1126,7 @@ namespace MultiUserEdit.Commons
             var accepted = false;
             System.Windows.Application.Current?.Dispatcher.Invoke(() =>
             {
-                accepted = MessageDialog.Show(
+                accepted = MessageBoxHelper.Show(
                     message,
                     Texts.LargeFileTitle,
                     System.Windows.MessageBoxButton.YesNo) == System.Windows.MessageBoxResult.Yes;
@@ -1056,7 +1200,8 @@ namespace MultiUserEdit.Commons
                 return;
             }
 
-            if (receiveDecisions.TryGetValue(SharedFileKey(evt.FileName, evt.FileSize), out var accepted) && !accepted)
+            var decided = receiveDecisions.TryGetValue(SharedFileKey(evt.FileName, evt.FileSize), out var accepted);
+            if (decided ? !accepted : evt.FileSize >= ReceiveThreshold)
             {
                 DeclineTransfer?.Invoke(evt.ExecutorId, evt.TransferId);
                 return;
@@ -1357,11 +1502,14 @@ namespace MultiUserEdit.Commons
 
             incomingTransfers.Clear();
             activeUploads.Clear();
+            uploadTargets.Clear();
             activeDownloads.Clear();
             announcements.Clear();
             announcingPaths.Clear();
             cancelledTargets.Clear();
             acknowledged.Clear();
+            finalChunks.Clear();
+            fileHolders.Clear();
             NotifySummary();
 
             CleanUpIncompleteTransfers();

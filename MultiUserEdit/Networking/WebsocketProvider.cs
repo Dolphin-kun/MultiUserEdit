@@ -18,6 +18,7 @@ namespace MultiUserEdit.Networking
         private ClientWebSocket? webSocket;
         private CancellationTokenSource? cts;
         private Task? receiveTask;
+        private Task? readTask;
         private readonly SemaphoreSlim connectionLock = new(1, 1);
 
         private int generation;
@@ -53,6 +54,7 @@ namespace MultiUserEdit.Networking
         private const int MaxBatchItems = 256;
         private const int MaxBatchBytes = 512 * 1024;
         private const int MaxEnvelopeDepth = 2;
+        private const int MinCompressedBytes = 1024;
 
         private readonly bool coalesce;
 
@@ -70,6 +72,11 @@ namespace MultiUserEdit.Networking
         private readonly Channel<Outgoing> outgoing =
             Channel.CreateUnbounded<Outgoing>(new UnboundedChannelOptions { SingleReader = true });
 
+        private readonly Channel<Outgoing> latestPointer =
+            Channel.CreateBounded<Outgoing>(new BoundedChannelOptions(1) { SingleReader = true, FullMode = BoundedChannelFullMode.DropOldest });
+
+        private readonly SemaphoreSlim socketLock = new(1, 1);
+
         public WebsocketProvider(bool coalesce = false) : this(Guid.NewGuid().ToString(), coalesce)
         {
         }
@@ -79,9 +86,10 @@ namespace MultiUserEdit.Networking
             this.userId = userId;
             this.coalesce = coalesce;
             _ = Task.Run(WriteLoopAsync);
+            _ = Task.Run(WritePointerLoopAsync);
         }
 
-        public async Task ConnectAsync(string url, IReadOnlyDictionary<string, string> headers)
+        public async Task ConnectAsync(string url, IReadOnlyDictionary<string, string> headers, bool compress)
         {
             await connectionLock.WaitAsync();
             try
@@ -95,6 +103,14 @@ namespace MultiUserEdit.Networking
                 socket.Options.KeepAliveInterval = KeepAliveInterval;
                 socket.Options.KeepAliveTimeout = KeepAliveTimeout;
                 socket.Options.HttpVersion = HttpVersion.Version11;
+                if (compress)
+                {
+                    socket.Options.DangerousDeflateOptions = new WebSocketDeflateOptions
+                    {
+                        ClientContextTakeover = false,
+                        ServerContextTakeover = false
+                    };
+                }
                 foreach (var (name, value) in headers)
                     socket.Options.SetRequestHeader(name, value);
 
@@ -119,7 +135,9 @@ namespace MultiUserEdit.Networking
                     throw;
                 }
 
-                receiveTask = ReceiveLoopAsync(socket, source, myGeneration);
+                var incoming = Channel.CreateUnbounded<string>(new UnboundedChannelOptions { SingleReader = true, SingleWriter = true });
+                readTask = Task.Run(() => ReadMessagesAsync(socket, incoming.Writer, source.Token));
+                receiveTask = ReceiveLoopAsync(incoming.Reader, source.Token, myGeneration);
             }
             finally
             {
@@ -150,6 +168,12 @@ namespace MultiUserEdit.Networking
             {
                 try { await receiveTask; } catch { }
                 receiveTask = null;
+            }
+
+            if (readTask != null)
+            {
+                await readTask;
+                readTask = null;
             }
 
             if (webSocket != null)
@@ -186,6 +210,44 @@ namespace MultiUserEdit.Networking
 
             var item = new Outgoing(data, targetId, targetIds, Volatile.Read(ref generation), coalesce && IsCoalescible(data));
             return outgoing.Writer.TryWrite(item) ? item.Done.Task : Task.CompletedTask;
+        }
+
+        public Task SendPointerAsync(object data)
+        {
+            if (webSocket?.State == WebSocketState.Open)
+                latestPointer.Writer.TryWrite(new Outgoing(data, null, null, Volatile.Read(ref generation), false));
+
+            return Task.CompletedTask;
+        }
+
+        private async Task WritePointerLoopAsync()
+        {
+            await foreach (var item in latestPointer.Reader.ReadAllAsync())
+            {
+                if (item.Generation != Volatile.Read(ref generation) || webSocket is not { State: WebSocketState.Open } socket) continue;
+
+                try
+                {
+                    await WriteToSocketAsync(socket, Serialize(item.Data, null, null));
+                }
+                catch (Exception ex) when (ex is WebSocketException or InvalidOperationException or OperationCanceledException) { }
+            }
+        }
+
+        private async Task WriteToSocketAsync(ClientWebSocket socket, byte[] message)
+        {
+            var flags = WebSocketMessageFlags.EndOfMessage;
+            if (message.Length < MinCompressedBytes) flags |= WebSocketMessageFlags.DisableCompression;
+
+            await socketLock.WaitAsync();
+            try
+            {
+                await socket.SendAsync(message.AsMemory(), WebSocketMessageType.Text, flags, CancellationToken.None);
+            }
+            finally
+            {
+                socketLock.Release();
+            }
         }
 
         private static bool IsCoalescible(object data) =>
@@ -273,12 +335,12 @@ namespace MultiUserEdit.Networking
                     : 0;
                 if (projectEdits > 0) Interlocked.Add(ref unackedEdits, projectEdits);
 
-                await socket.SendAsync(message, WebSocketMessageType.Text, true, CancellationToken.None);
+                await WriteToSocketAsync(socket, message);
                 start = end;
             }
 
             if (cursor != null)
-                await socket.SendAsync(Serialize(cursor.Data, cursor.TargetId, cursor.TargetIds), WebSocketMessageType.Text, true, CancellationToken.None);
+                await WriteToSocketAsync(socket, Serialize(cursor.Data, cursor.TargetId, cursor.TargetIds));
         }
 
         private static (List<Outgoing> Edits, Outgoing? Cursor) Condense(List<Outgoing> batch)
@@ -316,7 +378,7 @@ namespace MultiUserEdit.Networking
         private byte[] BuildBatch(Outgoing route, List<byte[]> payloads, int start, int end)
         {
             var buffer = new ArrayBufferWriter<byte>(payloads.Skip(start).Take(end - start).Sum(p => p.Length) + 256);
-            using (var writer = new Utf8JsonWriter(buffer))
+            using (var writer = new Utf8JsonWriter(buffer, WireJson.WriterOptions))
             {
                 writer.WriteStartObject();
                 writer.WriteString("senderId", userId);
@@ -350,7 +412,7 @@ namespace MultiUserEdit.Networking
 
         private void WritePayload(IBufferWriter<byte> target, object data, string? targetId, IReadOnlyList<string>? targetIds)
         {
-            using var writer = new Utf8JsonWriter(target);
+            using var writer = new Utf8JsonWriter(target, WireJson.WriterOptions);
 
             writer.WriteStartObject();
             writer.WriteString("senderId", userId);
@@ -371,22 +433,15 @@ namespace MultiUserEdit.Networking
 
             writer.WritePropertyName("data");
 
-            if (data is EditEvent editEvent) JsonSerializer.Serialize(writer, editEvent);
-            else JsonSerializer.Serialize(writer, data, data.GetType());
+            if (data is EditEvent editEvent) JsonSerializer.Serialize(writer, editEvent, WireJson.Options);
+            else JsonSerializer.Serialize(writer, data, data.GetType(), WireJson.Options);
 
             writer.WriteEndObject();
         }
 
-        private async Task ReceiveLoopAsync(ClientWebSocket socket, CancellationTokenSource source, int myGeneration)
+        private static async Task ReadMessagesAsync(ClientWebSocket socket, ChannelWriter<string> incoming, CancellationToken token)
         {
-            var token = source.Token;
             var buffer = new byte[64 * 1024];
-            bool serverDisconnected = false;
-            bool roomNotFound = false;
-            string? roomNotFoundReason = null;
-            string? roomNotFoundLatestVersion = null;
-
-            bool IsCurrent() => Volatile.Read(ref generation) == myGeneration;
 
             try
             {
@@ -400,11 +455,7 @@ namespace MultiUserEdit.Networking
                     {
                         result = await socket.ReceiveAsync(new ArraySegment<byte>(buffer), token);
 
-                        if (result.MessageType == WebSocketMessageType.Close)
-                        {
-                            serverDisconnected = true;
-                            return;
-                        }
+                        if (result.MessageType == WebSocketMessageType.Close) return;
 
                         if (result.MessageType != WebSocketMessageType.Text) continue;
 
@@ -421,14 +472,35 @@ namespace MultiUserEdit.Networking
 
                     } while (!result.EndOfMessage);
 
+                    if (!oversized) incoming.TryWrite(Encoding.UTF8.GetString(ms.GetBuffer(), 0, (int)ms.Length));
+                }
+            }
+            catch (OperationCanceledException) { }
+            catch (ObjectDisposedException) { }
+            catch (WebSocketException) { }
+            catch (Exception ex)
+            {
+                Commons.PluginLog.Error("the connection stopped unexpectedly", ex);
+            }
+            finally
+            {
+                incoming.TryComplete();
+            }
+        }
+
+        private async Task ReceiveLoopAsync(ChannelReader<string> incoming, CancellationToken token, int myGeneration)
+        {
+            bool roomNotFound = false;
+            string? roomNotFoundReason = null;
+            string? roomNotFoundLatestVersion = null;
+
+            bool IsCurrent() => Volatile.Read(ref generation) == myGeneration;
+
+            try
+            {
+                await foreach (var json in incoming.ReadAllAsync(token))
+                {
                     if (!IsCurrent()) return;
-
-                    if (oversized)
-                    {
-                        continue;
-                    }
-
-                    var json = Encoding.UTF8.GetString(ms.ToArray());
 
                     try
                     {
@@ -443,10 +515,9 @@ namespace MultiUserEdit.Networking
                 }
             }
             catch (OperationCanceledException) { }
-            catch (ObjectDisposedException) { }
-            catch (WebSocketException)
+            catch (Exception ex)
             {
-                serverDisconnected = true;
+                Commons.PluginLog.Error("the connection stopped unexpectedly", ex);
             }
             finally
             {
@@ -456,7 +527,7 @@ namespace MultiUserEdit.Networking
                     {
                         RoomNotFound?.Invoke(roomNotFoundReason, roomNotFoundLatestVersion);
                     }
-                    else if (serverDisconnected)
+                    else
                     {
                         Disconnected?.Invoke();
                     }
@@ -495,7 +566,7 @@ namespace MultiUserEdit.Networking
                 if (sender != "server")
                 {
                     if (!item.TryGetProperty("senderId", out var inner) || inner.GetString() != sender) continue;
-                    if (IsBatch(item, out _, out _)) continue;
+                    if (IsReplay(item) || IsBatch(item, out _, out _)) continue;
                 }
 
                 if (HandleEnvelope(item, depth + 1, ref roomNotFound, ref roomNotFoundReason, ref roomNotFoundLatestVersion)) return true;
@@ -606,7 +677,7 @@ namespace MultiUserEdit.Networking
                     ResyncRequired?.Invoke();
                     return false;
                 }
-                if (senderId == "server" && typeStr is "system:history" or "system:restored" or "system:restore_failed" or "system:log_discarded" or "system:snapshot_ticket" or "system:snapshot_download")
+                if (senderId == "server" && typeStr is "system:history" or "system:restored" or "system:restore_failed" or "system:overwritten" or "system:log_discarded" or "system:snapshot_ticket" or "system:snapshot_download")
                 {
                     KeptRoomNotice?.Invoke(typeStr, dataProp.GetRawText());
                     return false;
@@ -639,7 +710,7 @@ namespace MultiUserEdit.Networking
                             editEvent = editEvent with { ExecutorId = executorGuid };
                         }
 
-                        EventReceived?.Invoke(this, isReplay ? new ReplayedEvent(editEvent) : editEvent);
+                        EventReceived?.Invoke(this, isReplay ? new ReplayedEvent(editEvent, IsFromServer: true) : editEvent);
                     }
                 }
                 catch (Exception ex)

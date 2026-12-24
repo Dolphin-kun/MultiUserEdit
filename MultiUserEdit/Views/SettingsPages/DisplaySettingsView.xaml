@@ -26,8 +26,15 @@
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="8" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
                     <Label Content="{x:Static loc:Texts.ShowOperatorName}" ToolTip="{x:Static loc:Texts.ShowOperatorNameHint}" VerticalAlignment="Center" Padding="0" Margin="0,0,8,0" />
                     <ymm:ToggleSlider Grid.Column="1" VerticalAlignment="Center" Value="{Binding Source={x:Static settings:MultiUserEditSettings.Default}, Path=ShowOperatorNames}" />
+                    <Label Grid.Row="2" Content="{x:Static loc:Texts.SharePointer}" ToolTip="{x:Static loc:Texts.SharePointerHint}" VerticalAlignment="Center" Padding="0" Margin="0,0,8,0" />
+                    <ymm:ToggleSlider Grid.Row="2" Grid.Column="1" VerticalAlignment="Center" Value="{Binding Source={x:Static settings:MultiUserEditSettings.Default}, Path=SharePointer}" />
                 </Grid>
             </GroupBox>
         </StackPanel>

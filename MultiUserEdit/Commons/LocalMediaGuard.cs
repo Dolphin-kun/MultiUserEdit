@@ -11,7 +11,7 @@ namespace MultiUserEdit.Commons
 
     internal static class LocalMediaGuard
     {
-        private const string VoiceCacheProperty = "VoiceCache";
+        internal const string VoiceCacheProperty = "VoiceCache";
 
         private static readonly HashSet<string> PathPropertyNames =
             new(MediaFileResolver.PropertyNames, StringComparer.OrdinalIgnoreCase);
@@ -23,21 +23,24 @@ namespace MultiUserEdit.Commons
             try
             {
                 var root = JObject.Parse(itemJson);
-                var found = root.Descendants()
-                    .OfType<JProperty>()
-                    .Where(property => property.Name == VoiceCacheProperty)
-                    .ToList();
-
-                if (found.Count == 0) return itemJson;
-
-                foreach (var property in found) property.Remove();
-
-                return root.ToString(Newtonsoft.Json.Formatting.None);
+                return StripVoiceCache(root) ? root.ToString(Newtonsoft.Json.Formatting.None) : itemJson;
             }
             catch
             {
                 return itemJson;
             }
+        }
+
+        public static bool StripVoiceCache(JObject root)
+        {
+            var found = root.Descendants()
+                .OfType<JProperty>()
+                .Where(property => property.Name == VoiceCacheProperty)
+                .ToList();
+
+            foreach (var property in found) property.Remove();
+
+            return found.Count > 0;
         }
 
         public static LocalMediaState Capture(IItem? item)

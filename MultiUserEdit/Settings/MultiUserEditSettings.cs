@@ -47,13 +47,6 @@ namespace MultiUserEdit.Settings
             set => Set(ref useDirectTransfer, value);
         }
 
-        private bool directTransferAsked;
-        public bool DirectTransferAsked
-        {
-            get => directTransferAsked;
-            set => Set(ref directTransferAsked, value);
-        }
-
         private bool confirmBeforeFileSend = true;
         public bool ConfirmBeforeFileSend
         {
@@ -73,6 +66,13 @@ namespace MultiUserEdit.Settings
         {
             get => showOperatorNames;
             set => Set(ref showOperatorNames, value);
+        }
+
+        private bool sharePointer = true;
+        public bool SharePointer
+        {
+            get => sharePointer;
+            set => Set(ref sharePointer, value);
         }
 
         private double sidebarWidth = 124;
@@ -101,6 +101,20 @@ namespace MultiUserEdit.Settings
         {
             get => largeFileConfirmMegaBytes;
             set => Set(ref largeFileConfirmMegaBytes, Math.Clamp(value, 1, 100000));
+        }
+
+        private int receiveLimitGigaBytes = 32;
+        public int ReceiveLimitGigaBytes
+        {
+            get => receiveLimitGigaBytes;
+            set => Set(ref receiveLimitGigaBytes, Math.Clamp(value, 1, 512));
+        }
+
+        private int relayLimitGigaBytes = 1;
+        public int RelayLimitGigaBytes
+        {
+            get => relayLimitGigaBytes;
+            set => Set(ref relayLimitGigaBytes, Math.Clamp(value, 1, 512));
         }
 
         private string allowedExtensions = Commons.Models.FileExtensionCatalog.DefaultCsv;

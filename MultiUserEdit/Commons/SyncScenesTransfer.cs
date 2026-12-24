@@ -1,8 +1,10 @@
 ﻿using MultiUserEdit.Commons.Events;
 using MultiUserEdit.Commons.Models;
+using MultiUserEdit.Networking;
 using System.Collections.Concurrent;
 using System.IO;
 using System.IO.Compression;
+using System.Security.Cryptography;
 using System.Text.Json;
 
 namespace MultiUserEdit.Commons
@@ -11,9 +13,14 @@ namespace MultiUserEdit.Commons
     {
         private const int ChunkSize = 256 * 1024;
         private const long MaxTotalBytes = 1024L * 1024 * 1024;
+        private const int MaxChunks = 1 << 16;
+        private const int BrotliQuality = 5;
         private const int MaxHeldEvents = 20000;
         private static readonly TimeSpan Lifetime = TimeSpan.FromMinutes(10);
         private static readonly TimeSpan HoldLifetime = TimeSpan.FromMinutes(3);
+
+        private static ReadOnlySpan<byte> BrotliMark => "MUEB"u8;
+        private static int BrotliHeaderSize => BrotliMark.Length + SHA256.HashSizeInBytes;
 
         private sealed class Pending
         {
@@ -31,9 +38,10 @@ namespace MultiUserEdit.Commons
         private Guid holdingSyncId;
         private DateTime holdingSince;
 
-        public static IReadOnlyList<SyncScenesChunkEvent> Split(Guid syncId, OnlineScenes scenes, bool isManual)
+        public static IReadOnlyList<SyncScenesChunkEvent> Split(Guid syncId, OnlineScenes scenes, bool isManual, bool useBrotli)
         {
-            var payload = Compress(JsonSerializer.SerializeToUtf8Bytes(scenes));
+            var json = JsonSerializer.SerializeToUtf8Bytes(scenes, WireJson.Options);
+            var payload = useBrotli ? CompressWithBrotli(json) : CompressWithGzip(json);
             var totalChunks = Math.Max(1, (int)Math.Ceiling((double)payload.Length / ChunkSize));
 
             var chunks = new List<SyncScenesChunkEvent>(totalChunks);
@@ -49,25 +57,57 @@ namespace MultiUserEdit.Commons
             return chunks;
         }
 
-        private static byte[] Compress(byte[] payload)
+        private static byte[] CompressWithGzip(byte[] payload)
         {
             using var output = new MemoryStream();
             using (var gzip = new GZipStream(output, CompressionLevel.Optimal)) gzip.Write(payload);
             return output.ToArray();
         }
 
+        private static byte[] CompressWithBrotli(byte[] payload)
+        {
+            using var output = new MemoryStream();
+            output.Write(new byte[BrotliHeaderSize]);
+            using (var brotli = new BrotliStream(output, new BrotliCompressionOptions { Quality = BrotliQuality }, leaveOpen: true)) brotli.Write(payload);
+
+            var result = output.ToArray();
+            BrotliMark.CopyTo(result);
+            SHA256.HashData(result.AsSpan(BrotliHeaderSize), result.AsSpan(BrotliMark.Length, SHA256.HashSizeInBytes));
+            return result;
+        }
+
         private static byte[] Decompress(byte[] payload)
         {
-            if (payload.Length < 2 || payload[0] != 0x1f || payload[1] != 0x8b) return payload;
-            using var input = new GZipStream(new MemoryStream(payload), CompressionMode.Decompress);
+            if (payload.AsSpan().StartsWith(BrotliMark)) return Inflate(OpenBrotli(payload));
+            if (payload is [0x1f, 0x8b, ..]) return Inflate(new GZipStream(new MemoryStream(payload), CompressionMode.Decompress));
+            return payload;
+        }
+
+        private static BrotliStream OpenBrotli(byte[] payload)
+        {
+            if (payload.Length < BrotliHeaderSize || !SHA256.HashData(payload.AsSpan(BrotliHeaderSize)).AsSpan().SequenceEqual(payload.AsSpan(BrotliMark.Length, SHA256.HashSizeInBytes)))
+                throw new InvalidDataException("the synced project is damaged");
+
+            return new BrotliStream(new MemoryStream(payload, BrotliHeaderSize, payload.Length - BrotliHeaderSize), CompressionMode.Decompress);
+        }
+
+        private static byte[] Inflate(Stream compressed)
+        {
+            using var input = compressed;
             using var output = new MemoryStream();
-            input.CopyTo(output);
+            var buffer = new byte[81920];
+            int read;
+            while ((read = input.Read(buffer)) > 0)
+            {
+                if (output.Length + read > MaxTotalBytes) throw new InvalidDataException("the synced project is too large");
+                output.Write(buffer, 0, read);
+            }
             return output.ToArray();
         }
 
         public static bool IsProjectEdit(EditEvent editEvent) => editEvent
             is ItemAddedEvent or ItemRemovedEvent or ItemMovedEvent or ItemUpdatedEvent
-            or SceneAddedEvent or SceneRemovedEvent or SceneRenamedEvent or VideoInfoUpdatedEvent;
+            or SceneAddedEvent or SceneRemovedEvent or SceneMovedEvent or SceneRenamedEvent or VideoInfoUpdatedEvent;
 
         public static bool IsUserActivity(EditEvent editEvent) => editEvent switch
         {
@@ -125,13 +165,13 @@ namespace MultiUserEdit.Commons
             }
         }
 
-        public bool Hold(EditEvent editEvent)
+        public bool Hold(EditEvent editEvent, bool unlimited)
         {
             if (!IsProjectEdit(editEvent) && editEvent is not SequenceMarkerEvent) return false;
 
             lock (held)
             {
-                if (holdingSyncId == Guid.Empty || held.Count >= MaxHeldEvents) return false;
+                if (holdingSyncId == Guid.Empty || (!unlimited && held.Count >= MaxHeldEvents)) return false;
 
                 held.Add(editEvent);
                 return true;
@@ -155,7 +195,7 @@ namespace MultiUserEdit.Commons
         {
             DropExpired();
 
-            if (evt.TotalChunks <= 0 || evt.ChunkIndex < 0 || evt.ChunkIndex >= evt.TotalChunks) return null;
+            if (evt.TotalChunks is <= 0 or > MaxChunks || evt.ChunkIndex < 0 || evt.ChunkIndex >= evt.TotalChunks) return null;
 
             var entry = pending.GetOrAdd(evt.SyncId, _ => new Pending { Chunks = new byte[evt.TotalChunks][] });
 

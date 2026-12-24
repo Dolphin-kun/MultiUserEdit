@@ -1,11 +1,15 @@
-﻿using YukkuriMovieMaker.Project;
+﻿using System.Runtime.CompilerServices;
+using YukkuriMovieMaker.Project;
 using YukkuriMovieMaker.Project.Items;
 
 namespace MultiUserEdit.Commons
 {
     internal static class CharacterResolver
     {
+        private sealed record SharedName(string Shared, string Local);
+
         private static readonly Dictionary<string, string> nameMapping = new(StringComparer.Ordinal);
+        private static readonly ConditionalWeakTable<IItem, SharedName> sharedNames = [];
 
         public static void SetMapping(string remoteName, string localName)
         {
@@ -52,6 +56,19 @@ namespace MultiUserEdit.Commons
             if (character != null)
             {
                 setCharacterAction(character);
+                if (character.Name != targetName) sharedNames.AddOrUpdate(item, new SharedName(targetName, character.Name));
+            }
+        }
+
+        public static string? GetSharedName(IItem item)
+        {
+            if (GetCharacter(item)?.Name is not { } localName) return null;
+            if (sharedNames.TryGetValue(item, out var known) && known.Local == localName) return known.Shared;
+
+            lock (nameMapping)
+            {
+                var shared = nameMapping.Where(pair => pair.Value == localName).Select(pair => pair.Key).Take(2).ToList();
+                return shared.Count == 1 ? shared[0] : localName;
             }
         }
 

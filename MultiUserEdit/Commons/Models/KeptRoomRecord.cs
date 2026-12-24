@@ -13,7 +13,7 @@ namespace MultiUserEdit.Commons.Models
             get
             {
                 var name = string.IsNullOrEmpty(ProjectPath) ? Texts.UntitledProject : Path.GetFileNameWithoutExtension(ProjectPath);
-                return $"{name}  ({LastUsedAt.ToLocalTime():M/d HH:mm})";
+                return $"{name} ({LastUsedAt.ToLocalTime():M/d HH:mm})";
             }
         }
     }

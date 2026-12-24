@@ -7,7 +7,6 @@ Unknown,,不明,Unknown,未知,未知,알 수 없음,Desconocido,غير معرو
 DefaultUserName,,ユーザー,User,用户,使用者,사용자,Usuario,مستخدم,Pengguna,
 Collaborator,,共同編集相手,Collaborator,协作者,協作者,공동 편집자,Colaborador,المتعاون,Kolaborator,
 OtherParticipant,,ほかの参加者,Another participant,其他参与者,其他參與者,다른 참가자,Otro participante,مشارك آخر,Peserta lain,
-ThisUser,,指定ユーザー,This user,该用户,該使用者,해당 사용자,Este usuario,هذا المستخدم,Pengguna ini,
 Me,,自分,Me,我,我,나,Yo,أنا,Saya,
 Honorific,0: user name,{0} さん,{0},{0},{0},{0} 님,{0},{0},{0},
 ListSeparator,,、,", ",、,、,", ",", ","، ",", ",
@@ -17,11 +16,8 @@ Allowed,,許可,Allowed,允许,允許,허용,Permitido,مسموح,Diizinkan,
 Restricted,,制限中,Restricted,受限,受限,제한됨,Restringido,مقيّد,Dibatasi,
 On,,オン,On,开,開,켜짐,Activado,تشغيل,Aktif,
 Off,,オフ,Off,关,關,꺼짐,Desactivado,إيقاف,Nonaktif,
-OK,,決定,OK,确定,確定,확인,Aceptar,موافق,OK,
+OK,,OK,OK,确定,確定,확인,Aceptar,موافق,OK,
 Apply,,適用,Apply,应用,套用,적용,Aplicar,تطبيق,Terapkan,
-Cancel,,キャンセル,Cancel,取消,取消,취소,Cancelar,إلغاء,Batal,
-Yes,,はい,Yes,是,是,예,Sí,نعم,Ya,
-No,,いいえ,No,否,否,아니요,No,لا,Tidak,
 Close,,閉じる,Close,关闭,關閉,닫기,Cerrar,إغلاق,Tutup,
 Add,,追加,Add,添加,新增,추가,Añadir,إضافة,Tambah,
 Delete,,削除,Delete,删除,刪除,삭제,Eliminar,حذف,Hapus,
@@ -29,6 +25,7 @@ Edit,,編集,Edit,编辑,編輯,편집,Editar,تحرير,Edit,
 Refresh,,更新,Refresh,刷新,重新整理,새로 고침,Actualizar,تحديث,Muat ulang,
 StatusOnline,,オンライン,Online,在线,線上,온라인,En línea,متصل,Daring,
 StatusAway,,離席中,Away,离开,離開,자리 비움,Ausente,بعيد,Sedang pergi,
+StatusMerging,,プロジェクト統合中,Merging a project,正在合并项目,正在合併專案,프로젝트 병합 중,Combinando un proyecto,يدمج مشروعًا,Menggabungkan proyek,
 StatusDisconnected,,接続切れ,Disconnected,已断开,已中斷,연결 끊김,Desconectado,منقطع,Terputus,
 StatusOffline,,オフライン,Offline,离线,離線,오프라인,Sin conexión,غير متصل,Luring,
 UserAway,0: user name,{0} (離席中),{0} (Away),{0}（离开）,{0}（離開）,{0} (자리 비움),{0} (Ausente),{0} (بعيد),{0} (Sedang pergi),
@@ -54,22 +51,143 @@ NormalRoomTip,,ホストが閉じるまで使える部屋で、最大100人ま�
 KeptRoomLabel,,常設部屋,Persistent room,常驻房间,常駐房間,상설 방,Sala permanente,غرفة دائمة,Ruang permanen,
 KeptRoomTip,,ホストがいなくても続けられる部屋で、最後に使われてから30日で削除されます（1人3部屋まで）,A room that keeps going without the host and is deleted 30 days after it was last used (up to 3 per person),即使房主不在也能继续的房间，最后一次使用 30 天后删除（每人最多 3 个）,即使房主不在也能繼續的房間，最後一次使用 30 天後刪除（每人最多 3 個）,"호스트가 없어도 계속할 수 있는 방으로, 마지막 사용 후 30일이 지나면 삭제됩니다(1인당 3개까지)",Una sala que sigue sin el anfitrión y se elimina 30 días después del último uso (hasta 3 por persona),غرفة تستمر دون المضيف وتُحذف بعد 30 يومًا من آخر استخدام (حتى 3 لكل شخص),Ruang yang tetap berjalan tanpa host dan dihapus 30 hari setelah terakhir digunakan (maksimal 3 per orang),
 DeleteKeptRoom,,常設部屋を削除,Delete persistent room,删除常驻房间,刪除常駐房間,상설 방 삭제,Eliminar sala permanente,حذف الغرفة الدائمة,Hapus ruang permanen,
-DeleteKeptRoomConfirm,,この常設部屋を削除します。サーバーに保存された内容は消え、参加中の人も退出になります。よろしいですか？,This persistent room will be deleted. Its contents saved on the server will be removed and everyone in it will leave. Continue?,将删除此常驻房间。保存在服务器上的内容将被清除，房间内的人也会退出。确定吗？,將刪除此常駐房間。儲存在伺服器上的內容將被清除，房間內的人也會退出。確定嗎？,이 상설 방을 삭제합니다. 서버에 저장된 내용이 지워지고 참가 중인 사람도 퇴장합니다. 계속하시겠습니까?,Se eliminará esta sala permanente. Se borrará su contenido guardado en el servidor y todos los que estén dentro saldrán. ¿Continuar?,سيتم حذف هذه الغرفة الدائمة. سيُحذف محتواها المحفوظ على الخادم وسيغادرها جميع الموجودين فيها. هل تريد المتابعة؟,Ruang permanen ini akan dihapus. Isinya yang tersimpan di server akan hilang dan semua orang di dalamnya akan keluar. Lanjutkan?,
+DeleteKeptRoomConfirm,,"この常設部屋を削除します。
+サーバーに保存された内容は消え、参加中の人も退出になります。
+
+よろしいですか？","This persistent room will be deleted.
+Its contents saved on the server will be removed and everyone in it will leave.
+
+Continue?","将删除此常驻房间。
+保存在服务器上的内容将被清除，房间内的人也会退出。
+
+确定吗？","將刪除此常駐房間。
+儲存在伺服器上的內容將被清除，房間內的人也會退出。
+
+確定嗎？","이 상설 방을 삭제합니다.
+서버에 저장된 내용이 지워지고 참가 중인 사람도 퇴장합니다.
+
+계속하시겠습니까?","Se eliminará esta sala permanente.
+Se borrará su contenido guardado en el servidor y todos los que estén dentro saldrán.
+
+¿Continuar?","سيتم حذف هذه الغرفة الدائمة.
+سيُحذف محتواها المحفوظ على الخادم وسيغادرها جميع الموجودين فيها.
+
+هل تريد المتابعة؟","Ruang permanen ini akan dihapus.
+Isinya yang tersimpan di server akan hilang dan semua orang di dalamnya akan keluar.
+
+Lanjutkan?",
 UntitledProject,,無題のプロジェクト,Untitled project,未命名项目,未命名專案,제목 없는 프로젝트,Proyecto sin título,مشروع بلا عنوان,Proyek tanpa judul,
 KeptRoomHistoryTip,,参加したことのある常設部屋から選んで参加します,Pick a persistent room you joined before,从加入过的常驻房间中选择并加入,從加入過的常駐房間中選擇並加入,참가한 적 있는 상설 방을 골라 참가합니다,Elige una sala permanente en la que ya estuviste,اختر غرفة دائمة انضممت إليها من قبل,Pilih ruang permanen yang pernah diikuti,
 NoKeptRoomHistory,,参加したことのある常設部屋はまだありません,No persistent rooms joined yet,还没有加入过常驻房间,還沒有加入過常駐房間,아직 참가한 상설 방이 없습니다,Aún no te has unido a ninguna sala permanente,لم تنضم إلى أي غرفة دائمة بعد,Belum pernah bergabung ke ruang permanen,
 KeptRoomMenuTip,,常設部屋を以前の状態に戻したり、削除したりします,Restore the persistent room to an earlier state or delete it,将常驻房间恢复到之前的状态或删除,將常駐房間還原到之前的狀態或刪除,상설 방을 이전 상태로 되돌리거나 삭제합니다,Restaura la sala permanente a un estado anterior o la elimina,يعيد الغرفة الدائمة إلى حالة سابقة أو يحذفها,Mengembalikan ruang permanen ke keadaan sebelumnya atau menghapusnya,
+OverwriteRoom,,自分の状態で部屋を上書き,Overwrite the room with my state,用我的状态覆盖房间,用我的狀態覆寫房間,내 상태로 방 덮어쓰기,Sobrescribir la sala con mi estado,استبدال محتوى الغرفة بحالتي,Timpa ruang dengan keadaan saya,
+OverwriteRoomTip,,ほかの人と表示がずれたときに、部屋の内容を自分の状態に揃えます,Makes the room match your timeline when others see something different,当与其他人看到的内容不一致时，使房间与您的状态一致,與其他人看到的內容不一致時，使房間與您的狀態一致,다른 사람과 화면이 다를 때 방의 내용을 내 상태에 맞춥니다,Iguala la sala a tu estado cuando los demás ven algo distinto,يجعل الغرفة مطابقة لحالتك عندما يرى الآخرون شيئًا مختلفًا,Menyamakan ruang dengan keadaan Anda saat orang lain melihat hal yang berbeda,
+OverwriteRoomConfirm,,"部屋の内容を、自分のタイムラインの状態で上書きします。
+参加中の全員の内容も置き換わります。
+自分の画面にないほかの人の編集は消えます。
+
+実行してもよろしいですか？","The room will be overwritten with your timeline.
+Everyone in the room will get your state.
+Edits by others that you do not see will be lost.
+
+Continue?","将用您的时间轴状态覆盖房间的内容。
+房间内所有人的内容也会被替换。
+您的画面上没有的他人编辑将会丢失。
+
+确定要执行吗？","將用您的時間軸狀態覆寫房間的內容。
+房間內所有人的內容也會被替換。
+您的畫面上沒有的他人編輯將會遺失。
+
+確定要執行嗎？","방의 내용을 내 타임라인 상태로 덮어씁니다.
+참가 중인 모든 사람의 내용도 바뀝니다.
+내 화면에 없는 다른 사람의 편집은 사라집니다.
+
+실행하시겠습니까?","La sala se sobrescribirá con tu línea de tiempo.
+Todos en la sala recibirán tu estado.
+Se perderán las ediciones de otros que no ves.
+
+¿Continuar?","سيُستبدل محتوى الغرفة بحالة خطك الزمني.
+سيحصل كل من في الغرفة على حالتك.
+ستُفقد تعديلات الآخرين التي لا تراها.
+
+هل تريد المتابعة؟","Isi ruang akan ditimpa dengan timeline Anda.
+Semua orang di ruang akan mendapatkan keadaan Anda.
+Editan orang lain yang tidak Anda lihat akan hilang.
+
+Lanjutkan?",
+RoomOverwritten,,部屋の内容を自分の状態で上書きしました。,The room now matches your state.,已用您的状态覆盖房间的内容。,已用您的狀態覆寫房間的內容。,방의 내용을 내 상태로 덮어썼습니다.,La sala ahora coincide con tu estado.,أصبحت الغرفة مطابقة لحالتك.,Ruang kini sama dengan keadaan Anda.,
+OverwriteRoomFailed,,"部屋の内容を上書きできませんでした。
+少し待ってからもう一度お試しください。","Could not overwrite the room.
+Please wait a moment and try again.","无法覆盖房间的内容。
+请稍后再试。","無法覆寫房間的內容。
+請稍後再試。","방의 내용을 덮어쓰지 못했습니다.
+잠시 후 다시 시도하세요.","No se pudo sobrescribir la sala.
+Espera un momento e inténtalo de nuevo.","تعذّر استبدال محتوى الغرفة.
+انتظر قليلاً ثم حاول مرة أخرى.","Tidak dapat menimpa ruang.
+Tunggu sebentar lalu coba lagi.",
+RoomOverwrittenByHost,,ホストが部屋の内容を自分の状態に揃えました。,The host made the room match their state.,房主已将房间的内容与其状态保持一致。,房主已將房間的內容與其狀態保持一致。,호스트가 방의 내용을 자신의 상태에 맞췄습니다.,El anfitrión igualó la sala a su estado.,جعل المضيف الغرفة مطابقة لحالته.,Host menyamakan ruang dengan keadaannya.,
 RestoreKeptRoom,,以前の状態に戻す,Restore an earlier state,恢复到之前的状态,還原到之前的狀態,이전 상태로 되돌리기,Volver a un estado anterior,الرجوع إلى حالة سابقة,Kembalikan ke kondisi sebelumnya,
-RestoreKeptRoomConfirm,,プロジェクトを {0} の状態に戻します。参加中の全員の内容も置き換わります。今の状態も履歴に残るので、あとで元に戻せます。よろしいですか？,"The project will go back to how it was at {0}, for everyone in the room. The current state is kept in the history, so you can undo this later. Continue?",项目将恢复到 {0} 时的状态，房间内所有人的内容都会被替换。当前状态也会保留在历史中，之后可以撤销。确定吗？,專案將還原到 {0} 時的狀態，房間內所有人的內容都會被替換。目前的狀態也會保留在歷史中，之後可以復原。確定嗎？,프로젝트를 {0} 시점의 상태로 되돌립니다. 참가 중인 모두의 내용도 바뀝니다. 현재 상태도 기록에 남으므로 나중에 되돌릴 수 있습니다. 계속하시겠습니까?,"El proyecto volverá a como estaba el {0} para todos en la sala. El estado actual se guarda en el historial, así que podrás deshacerlo. ¿Continuar?",سيعود المشروع إلى حالته في {0} لجميع من في الغرفة. تُحفظ الحالة الحالية في السجل، لذا يمكنك التراجع لاحقًا. هل تريد المتابعة؟,Proyek akan kembali ke kondisi pada {0} untuk semua orang di ruang. Kondisi saat ini disimpan di riwayat sehingga bisa dibatalkan nanti. Lanjutkan?,
+RestoreKeptRoomConfirm,,"プロジェクトを {0} の状態に戻します。
+参加中の全員の内容も置き換わります。
+今の状態も履歴に残るので、あとで元に戻せます。
+
+よろしいですか？","The project will go back to how it was at {0}, for everyone in the room.
+The current state is kept in the history, so you can undo this later.
+
+Continue?","项目将恢复到 {0} 时的状态，房间内所有人的内容都会被替换。
+当前状态也会保留在历史中，之后可以撤销。
+
+确定吗？","專案將還原到 {0} 時的狀態，房間內所有人的內容都會被替換。
+目前的狀態也會保留在歷史中，之後可以復原。
+
+確定嗎？","프로젝트를 {0} 시점의 상태로 되돌립니다.
+참가 중인 모두의 내용도 바뀝니다.
+현재 상태도 기록에 남으므로 나중에 되돌릴 수 있습니다.
+
+계속하시겠습니까?","El proyecto volverá a como estaba el {0} para todos en la sala.
+El estado actual se guarda en el historial, así que podrás deshacerlo.
+
+¿Continuar?","سيعود المشروع إلى حالته في {0} لجميع من في الغرفة.
+تُحفظ الحالة الحالية في السجل، لذا يمكنك التراجع لاحقًا.
+
+هل تريد المتابعة؟","Proyek akan kembali ke kondisi pada {0} untuk semua orang di ruang.
+Kondisi saat ini disimpan di riwayat sehingga bisa dibatalkan nanti.
+
+Lanjutkan?",
 NoKeptRoomSnapshots,,戻せる以前の状態はまだありません,There is no earlier state to go back to yet,还没有可以恢复的状态,還沒有可以還原的狀態,아직 되돌릴 수 있는 이전 상태가 없습니다,Todavía no hay un estado anterior al que volver,لا توجد حالة سابقة بعد,Belum ada kondisi sebelumnya,
 KeptRoomRestored,,持ち主がプロジェクトを {0} の状態に戻しました。,The owner restored the project to how it was at {0}.,房主已将项目恢复到 {0} 时的状态。,房主已將專案還原到 {0} 時的狀態。,소유자가 프로젝트를 {0} 시점의 상태로 되돌렸습니다.,El propietario volvió el proyecto a como estaba el {0}.,أعاد المالك المشروع إلى حالته في {0}.,Pemilik mengembalikan proyek ke kondisi pada {0}.,
-RestoreFailed,,以前の状態に戻せませんでした。少し待ってからもう一度お試しください。,Could not restore the earlier state. Please wait a moment and try again.,无法恢复到之前的状态。请稍后再试。,無法還原到之前的狀態。請稍後再試。,이전 상태로 되돌리지 못했습니다. 잠시 후 다시 시도하세요.,No se pudo volver al estado anterior. Espera un momento e inténtalo de nuevo.,تعذّر الرجوع إلى الحالة السابقة. انتظر قليلاً ثم حاول مرة أخرى.,Tidak dapat mengembalikan kondisi sebelumnya. Tunggu sebentar lalu coba lagi.,
-RoomKeptLimit,,常設部屋は1人3部屋までです。使わなくなった常設部屋に入って「常設部屋を削除」を押してから作成してください。最後に使われてから30日たった常設部屋は自動で削除されます。,"You can have up to 3 persistent rooms. Join one you no longer use and press ""Delete persistent room"" before creating a new one. Persistent rooms are deleted automatically 30 days after they were last used.",每人最多可拥有 3 个常驻房间。请进入不再使用的常驻房间并点击“删除常驻房间”后再创建。最后一次使用 30 天后的常驻房间会自动删除。,每人最多可擁有 3 個常駐房間。請進入不再使用的常駐房間並點擊「刪除常駐房間」後再建立。最後一次使用 30 天後的常駐房間會自動刪除。,"상설 방은 1인당 3개까지입니다. 더 이상 사용하지 않는 상설 방에 들어가 ""상설 방 삭제""를 누른 뒤 만드세요. 마지막 사용 후 30일이 지난 상설 방은 자동으로 삭제됩니다.","Puedes tener hasta 3 salas permanentes. Entra en una que ya no uses y pulsa ""Eliminar sala permanente"" antes de crear otra. Las salas permanentes se eliminan automáticamente 30 días después del último uso.","يمكنك امتلاك 3 غرف دائمة كحد أقصى. ادخل إلى غرفة لم تعد تستخدمها واضغط ""حذف الغرفة الدائمة"" قبل إنشاء غرفة جديدة. تُحذف الغرف الدائمة تلقائيًا بعد 30 يومًا من آخر استخدام.","Anda dapat memiliki hingga 3 ruang permanen. Masuk ke ruang yang tidak lagi dipakai dan tekan ""Hapus ruang permanen"" sebelum membuat yang baru. Ruang permanen dihapus otomatis 30 hari setelah terakhir digunakan.",
+RestoreFailed,,"以前の状態に戻せませんでした。
+少し待ってからもう一度お試しください。","Could not restore the earlier state.
+Please wait a moment and try again.","无法恢复到之前的状态。
+请稍后再试。","無法還原到之前的狀態。
+請稍後再試。","이전 상태로 되돌리지 못했습니다.
+잠시 후 다시 시도하세요.","No se pudo volver al estado anterior.
+Espera un momento e inténtalo de nuevo.","تعذّر الرجوع إلى الحالة السابقة.
+انتظر قليلاً ثم حاول مرة أخرى.","Tidak dapat mengembalikan kondisi sebelumnya.
+Tunggu sebentar lalu coba lagi.",
+RoomKeptLimit,,"常設部屋は1人3部屋までです。
+使わなくなった常設部屋に入って「常設部屋を削除」を押してから作成してください。
+最後に使われてから30日たった常設部屋は自動で削除されます。","You can have up to 3 persistent rooms.
+Join one you no longer use and press ""Delete persistent room"" before creating a new one.
+Persistent rooms are deleted automatically 30 days after they were last used.","每人最多可拥有 3 个常驻房间。
+请进入不再使用的常驻房间并点击“删除常驻房间”后再创建。
+最后一次使用 30 天后的常驻房间会自动删除。","每人最多可擁有 3 個常駐房間。
+請進入不再使用的常駐房間並點擊「刪除常駐房間」後再建立。
+最後一次使用 30 天後的常駐房間會自動刪除。","상설 방은 1인당 3개까지입니다.
+더 이상 사용하지 않는 상설 방에 들어가 ""상설 방 삭제""를 누른 뒤 만드세요.
+마지막 사용 후 30일이 지난 상설 방은 자동으로 삭제됩니다.","Puedes tener hasta 3 salas permanentes.
+Entra en una que ya no uses y pulsa ""Eliminar sala permanente"" antes de crear otra.
+Las salas permanentes se eliminan automáticamente 30 días después del último uso.","يمكنك امتلاك 3 غرف دائمة كحد أقصى.
+ادخل إلى غرفة لم تعد تستخدمها واضغط ""حذف الغرفة الدائمة"" قبل إنشاء غرفة جديدة.
+تُحذف الغرف الدائمة تلقائيًا بعد 30 يومًا من آخر استخدام.","Anda dapat memiliki hingga 3 ruang permanen.
+Masuk ke ruang yang tidak lagi dipakai dan tekan ""Hapus ruang permanen"" sebelum membuat yang baru.
+Ruang permanen dihapus otomatis 30 hari setelah terakhir digunakan.",
 CreateRoom,,部屋を作成,Create room,创建房间,建立房間,방 만들기,Crear sala,إنشاء غرفة,Buat ruang,
 JoinExistingRoom,,既存の部屋に参加,Join an existing room,加入现有房间,加入現有房間,기존 방에 참가,Unirse a una sala existente,الانضمام إلى غرفة موجودة,Gabung ke ruang yang ada,
 JoinFromClipboard,,クリップボードのリンクから参加,Join from the link in the clipboard,通过剪贴板中的链接加入,透過剪貼簿中的連結加入,클립보드의 링크로 참가,Unirse con el enlace del portapapeles,الانضمام عبر الرابط في الحافظة,Gabung dari tautan di papan klip,
 Join,,参加,Join,加入,加入,참가,Unirse,انضمام,Gabung,
 SyncDataTip,,タイムラインの内容をホストの状態に揃え直します,Makes your timeline match the host's again,将时间轴内容重新与房主保持一致,將時間軸內容重新與房主保持一致,타임라인 내용을 호스트 상태에 다시 맞춥니다,Vuelve a igualar tu línea de tiempo con la del anfitrión,يعيد مطابقة مخططك الزمني مع المضيف,Menyamakan kembali isi timeline dengan milik host,
+ReconnectingNotice,,再接続中…つながるまで編集はほかの人に届きません,Reconnecting… Others will not receive your edits until the connection is back,正在重新连接…连接恢复前，其他人不会收到你的编辑,正在重新連線…連線恢復前，其他人不會收到你的編輯,다시 연결 중… 연결될 때까지 편집 내용이 다른 사람에게 전달되지 않습니다,Reconectando… Los demás no recibirán tus ediciones hasta que vuelva la conexión,جارٍ إعادة الاتصال… لن تصل تعديلاتك إلى الآخرين حتى يعود الاتصال,Menghubungkan kembali… Orang lain tidak akan menerima editan Anda sampai koneksi pulih,
 SyncingNotice,,同期中…,Syncing…,同步中…,同步中…,동기화 중…,Sincronizando…,جارٍ المزامنة…,Menyinkronkan…,
 UnloadableItemLabel,,読み込めないアイテム,Unloadable item,无法读取的项目,無法讀取的項目,읽을 수 없는 아이템,Elemento no legible,عنصر تعذّر تحميله,Item tidak dapat dimuat,
 Disconnect,,退出する,Leave,退出,退出,나가기,Salir,مغادرة,Keluar,
@@ -97,6 +215,7 @@ ColumnType,,種別,Type,类型,類型,종류,Tipo,النوع,Jenis,
 ColumnSender,,送信者,Sender,发送者,傳送者,보낸 사람,Remitente,المُرسِل,Pengirim,
 ColumnFileName,,ファイル名,File name,文件名,檔案名稱,파일 이름,Nombre de archivo,اسم الملف,Nama file,
 ColumnSize,,サイズ,Size,大小,大小,크기,Tamaño,الحجم,Ukuran,
+ColumnRecipients,,受け取った人,Received by,已接收的人,已接收的人,받은 사람,Recibido por,استلمه,Diterima oleh,
 ColumnAction,,操作,Action,操作,操作,작업,Acción,إجراء,Aksi,
 DeleteFile,,ファイルを削除,Delete file,删除文件,刪除檔案,파일 삭제,Eliminar archivo,حذف الملف,Hapus file,
 OperationRules,,操作ルール,Editing rules,操作规则,操作規則,조작 규칙,Reglas de edición,قواعد التحرير,Aturan pengeditan,
@@ -132,10 +251,6 @@ SelfIntroduction,,自己紹介,About me,自我介绍,自我介紹,자기소개,S
 CannotEditOthersProfile,,他の参加者のプロフィールは編集できません。,You cannot edit other participants' profiles.,无法编辑其他参与者的个人资料。,無法編輯其他參與者的個人資料。,다른 참가자의 프로필은 편집할 수 없습니다.,No puedes editar el perfil de otros participantes.,لا يمكنك تعديل الملفات الشخصية للمشاركين الآخرين.,Anda tidak dapat mengedit profil peserta lain.,
 Permission,,権限,Permissions,权限,權限,권한,Permisos,الصلاحيات,Izin,
 PermissionPreset,,権限プリセット,Permission preset,权限预设,權限預設,권한 프리셋,Preajuste de permisos,إعداد الصلاحيات المسبق,Preset izin,
-FullEditDetail,,フル編集 (全操作を許可),Full editing (everything allowed),完全编辑（允许所有操作）,完整編輯（允許所有操作）,전체 편집(모든 조작 허용),Edición completa (todo permitido),تحرير كامل (كل العمليات مسموحة),Edit penuh (semua diizinkan),
-StandardEditDetail,,標準編集 (シーン削除等の操作制限),Standard editing (scene deletion and similar restricted),标准编辑（限制删除场景等操作）,標準編輯（限制刪除場景等操作）,표준 편집(장면 삭제 등 조작 제한),Edición estándar (eliminar escenas y similares restringido),تحرير قياسي (حذف المشاهد وما شابه مقيّد),Edit standar (hapus adegan dan sejenisnya dibatasi),
-ReadOnlyDetail,,閲覧専用 (編集不可・閲覧のみ),View only (no editing),仅查看（不可编辑）,僅檢視（不可編輯）,보기 전용(편집 불가),Solo lectura (sin edición),عرض فقط (بدون تحرير),Hanya lihat (tidak bisa mengedit),
-LiveMirrorDetail,,ライブミラーリング (ホスト画面・再生完全同期),Live mirroring (fully synced with the host's view and playback),实时镜像（与房主画面和播放完全同步）,即時鏡像（與房主畫面和播放完全同步）,라이브 미러링(호스트 화면・재생 완전 동기화),Duplicado en vivo (sincronizado con la vista y reproducción del anfitrión),النسخ المباشر (مزامنة كاملة مع عرض المضيف وتشغيله),Pencerminan langsung (sinkron penuh dengan layar dan pemutaran host),
 CustomizeRules,,詳細ルールのカスタマイズ,Customize rules,自定义详细规则,自訂詳細規則,세부 규칙 사용자 지정,Personalizar reglas,تخصيص القواعد,Sesuaikan aturan,
 AllowAddItems,,アイテムの追加を許可,Allow adding items,允许添加项目,允許新增項目,아이템 추가 허용,Permitir añadir elementos,السماح بإضافة العناصر,Izinkan menambah item,
 AllowDeleteItems,,アイテムの削除を許可,Allow deleting items,允许删除项目,允許刪除項目,아이템 삭제 허용,Permitir eliminar elementos,السماح بحذف العناصر,Izinkan menghapus item,
@@ -145,7 +260,6 @@ AllowEditItems,,アイテムの編集を許可,Allow editing items,允许编辑�
 AllowAddScenes,,シーン（タイムライン）の追加を許可,Allow adding scenes (timelines),允许添加场景（时间轴）,允許新增場景（時間軸）,장면(타임라인) 추가 허용,Permitir añadir escenas (líneas de tiempo),السماح بإضافة المشاهد (المخططات الزمنية),Izinkan menambah adegan (timeline),
 AllowDeleteScenes,,シーン（タイムライン）の削除を許可,Allow deleting scenes (timelines),允许删除场景（时间轴）,允許刪除場景（時間軸）,장면(타임라인) 삭제 허용,Permitir eliminar escenas (líneas de tiempo),السماح بحذف المشاهد (المخططات الزمنية),Izinkan menghapus adegan (timeline),
 AllowSendFiles,,素材ファイルの送信を許可,Allow sending asset files,允许发送素材文件,允許傳送素材檔案,소재 파일 송신 허용,Permitir enviar archivos de recursos,السماح بإرسال ملفات المواد,Izinkan mengirim file materi,
-AutoFollowHost,,ホストのシーク位置・画面に自動追従する,Automatically follow the host's seek position and view,自动跟随房主的定位位置和画面,自動跟隨房主的定位位置和畫面,호스트의 탐색 위치・화면을 자동으로 따라가기,Seguir automáticamente la posición y vista del anfitrión,متابعة موضع المضيف وعرضه تلقائيًا,Otomatis mengikuti posisi dan tampilan host,
 Kick,,キック,Kick,踢出,踢出,강퇴,Expulsar,طرد,Keluarkan,
 SyncFromThisUser,,この人の状態で同期,Sync to this person's state,同步为此人的状态,同步為此人的狀態,이 사람의 상태로 동기화,Sincronizar con el estado de esta persona,المزامنة مع حالة هذا الشخص,Sinkronkan ke kondisi orang ini,
 KickConfirmProfile,0: user name,「{0}」を部屋から退出させますか？,"Remove ""{0}"" from the room?",要将“{0}”移出房间吗？,要將「{0}」移出房間嗎？,'{0}' 님을 방에서 내보내시겠습니까?,¿Sacar a «{0}» de la sala?,هل تريد إخراج «{0}» من الغرفة؟,"Keluarkan ""{0}"" dari ruang?",
@@ -160,6 +274,8 @@ CopyrightNotice,,転送・共有される素材（画像・動画・音声等）
 Timeline,,タイムライン,Timeline,时间轴,時間軸,타임라인,Línea de tiempo,المخطط الزمني,Timeline,
 ShowOperatorName,,操作中のアイテムに名前を表示する,Show names on items being edited,在正在操作的项目上显示名称,在正在操作的項目上顯示名稱,조작 중인 아이템에 이름 표시,Mostrar nombres en los elementos que se están editando,إظهار الأسماء على العناصر قيد التحرير,Tampilkan nama pada item yang sedang diedit,
 ShowOperatorNameHint,,オフにするとほかの参加者が操作中のアイテムを枠の色だけで示します,"When off, items other participants are editing are shown only by their frame color",关闭后其他参与者正在操作的项目仅以边框颜色表示,關閉後其他參與者正在操作的項目僅以外框顏色表示,끄면 다른 참가자가 조작 중인 아이템을 테두리 색으로만 표시합니다,"Si se desactiva, los elementos que editan otros participantes solo se indican con el color del marco",عند الإيقاف تُعرض العناصر التي يحررها مشاركون آخرون بلون الإطار فقط,"Jika dinonaktifkan, item yang sedang diedit peserta lain hanya ditandai dengan warna bingkai",
+SharePointer,,タイムラインのカーソルを共有する,Share pointers on the timeline,共享时间轴上的光标,共享時間軸上的游標,타임라인의 커서 공유,Compartir punteros en la línea de tiempo,مشاركة المؤشرات على المخطط الزمني,Bagikan penunjuk di linimasa,
+SharePointerHint,,オフにすると自分のカーソルを送らず、ほかの参加者のカーソルも表示しません,"When off, your pointer is not sent and other participants' pointers are not shown",关闭后不会发送自己的光标，也不会显示其他参与者的光标,關閉後不會傳送自己的游標，也不會顯示其他參與者的游標,끄면 내 커서를 보내지 않고 다른 참가자의 커서도 표시하지 않습니다,"Si se desactiva, no se envía tu puntero ni se muestran los de otros participantes",عند الإيقاف لا يُرسل مؤشرك ولا تظهر مؤشرات المشاركين الآخرين,"Jika dinonaktifkan, penunjuk Anda tidak dikirim dan penunjuk peserta lain tidak ditampilkan",
 FileSharingCache,,ファイル共有・キャッシュ,File sharing and cache,文件共享・缓存,檔案共享・快取,파일 공유・캐시,Uso compartido de archivos y caché,مشاركة الملفات وذاكرة التخزين المؤقت,Berbagi file dan cache,
 ReceivedFileStorage,,受信ファイルの保存形式,How received files are kept,接收文件的保存方式,接收檔案的保存方式,수신 파일 저장 방식,Cómo se guardan los archivos recibidos,طريقة حفظ الملفات المستلمة,Cara menyimpan file yang diterima,
 TemporaryStorage,,セッション中一時保存 (終了時に自動消去),Keep only during the session (deleted on exit),会话期间临时保存（退出时自动清除）,工作階段期間暫存（結束時自動清除）,세션 중 임시 저장(종료 시 자동 삭제),Guardar solo durante la sesión (se borra al salir),حفظ مؤقت أثناء الجلسة (يُحذف عند الخروج),Simpan sementara selama sesi (dihapus saat keluar),
@@ -170,88 +286,57 @@ ConfirmLargeReceive,,サイズの大きい素材ファイルを受け取る前�
 ConfirmLargeReceiveTip,,大きいファイルが送られてきたとき、受け取るかどうかを先に確認します,"When a large file is sent to you, asks first whether to receive it",收到大文件时，先确认是否接收,收到大型檔案時，先確認是否接收,큰 파일이 전송되면 받을지 먼저 확인합니다,"Cuando te envían un archivo grande, pregunta primero si quieres recibirlo",عند إرسال ملف كبير إليك، يسأل أولًا عما إذا كنت تريد استلامه,"Saat file besar dikirim, tanyakan dulu apakah akan diterima",
 ConfirmSize,,確認するサイズ,Ask from,确认的大小,確認的大小,확인할 크기,Preguntar a partir de,السؤال ابتداءً من,Tanyakan mulai,
 MBOrMore,,MB 以上,MB or more,MB 以上,MB 以上,MB 이상,MB o más,ميغابايت أو أكثر,MB atau lebih,
+GBOrMore,,GB 以上,GB or more,GB 以上,GB 以上,GB 이상,GB o más,غيغابايت أو أكثر,GB atau lebih,
+ReceiveLimitLabel,,受け取る前に必ず確認するサイズ,Always ask before receiving files from,接收前始终确认的大小,接收前一律確認的大小,받기 전에 항상 확인할 크기,Preguntar siempre antes de recibir a partir de,السؤال دائمًا قبل الاستلام ابتداءً من,Selalu tanyakan sebelum menerima mulai,
+ReceiveLimitTip,,上の確認がオフでも、このサイズ以上のファイルは受け取る前に確認します,Asks before receiving files of this size or larger even when the option above is off,即使上方的确认已关闭，接收达到此大小的文件前也会确认,即使上方的確認已關閉，接收達到此大小的檔案前也會確認,위의 확인이 꺼져 있어도 이 크기 이상의 파일은 받기 전에 확인합니다,Pregunta antes de recibir archivos de este tamaño o mayores aunque la opción anterior esté desactivada,يسأل قبل استلام الملفات بهذا الحجم أو أكبر حتى عند إيقاف الخيار أعلاه,Menanyakan sebelum menerima file berukuran ini atau lebih meskipun opsi di atas nonaktif,
+RelayLimitLabel,,中継サーバー経由で送る前に確認するサイズ,Ask before sending through the relay server from,经由中继服务器发送前确认的大小,經由中繼伺服器傳送前確認的大小,중계 서버를 통해 보내기 전에 확인할 크기,Preguntar antes de enviar por el servidor de retransmisión a partir de,السؤال قبل الإرسال عبر خادم الترحيل ابتداءً من,Tanyakan sebelum mengirim lewat server relay mulai,
+RelayLimitTip,,直接送信できないとき、このサイズ以上のファイルは中継サーバー経由で送ってよいか確認します,Asks whether files of this size or larger may go through the relay server when direct sending is not available,无法直接发送时，确认是否经由中继服务器发送达到此大小的文件,無法直接傳送時，確認是否經由中繼伺服器傳送達到此大小的檔案,직접 보낼 수 없을 때 이 크기 이상의 파일을 중계 서버로 보낼지 확인합니다,Pregunta si los archivos de este tamaño o mayores pueden enviarse por el servidor de retransmisión cuando no es posible el envío directo,يسأل عمّا إذا كان يمكن إرسال الملفات بهذا الحجم أو أكبر عبر خادم الترحيل عند تعذر الإرسال المباشر,Menanyakan apakah file berukuran ini atau lebih boleh dikirim lewat server relay saat pengiriman langsung tidak tersedia,
 SendLimits,,送信の制限,Sending,发送限制,傳送限制,송신 제한,Envío,الإرسال,Pengiriman,
 ConfirmBeforeSend,,素材ファイルを送信する前に確認メッセージを表示する,Ask before sending asset files,发送素材文件前显示确认消息,傳送素材檔案前顯示確認訊息,소재 파일을 보내기 전에 확인 메시지 표시,Preguntar antes de enviar archivos de recursos,السؤال قبل إرسال ملفات المواد,Tanyakan sebelum mengirim file materi,
 ConfirmBeforeSendTip,,他のユーザーに動画・画像・音声等のファイルが自動送信される前に確認ダイアログを表示します,"Shows a confirmation before videos, images, audio and other files are sent to other users automatically",在视频・图片・音频等文件自动发送给其他用户前显示确认对话框,在影片・圖片・音訊等檔案自動傳送給其他使用者前顯示確認對話方塊,동영상・이미지・음성 등의 파일이 다른 사용자에게 자동 송신되기 전에 확인 대화 상자를 표시합니다,"Muestra una confirmación antes de que se envíen automáticamente vídeos, imágenes, audio y otros archivos a otros usuarios",يعرض تأكيدًا قبل إرسال ملفات الفيديو والصور والصوت وغيرها تلقائيًا إلى المستخدمين الآخرين,"Menampilkan konfirmasi sebelum video, gambar, audio, dan file lain dikirim otomatis ke pengguna lain",
 UseDirectTransfer,,大きいファイルは参加者どうしで直接送る（WebRTC）,Send large files directly between participants (WebRTC),大文件在参与者之间直接发送（WebRTC）,大型檔案在參與者之間直接傳送（WebRTC）,큰 파일은 참가자끼리 직접 보내기 (WebRTC),Enviar archivos grandes directamente entre participantes (WebRTC),إرسال الملفات الكبيرة مباشرة بين المشاركين (WebRTC),Kirim file besar langsung antarpeserta (WebRTC),
 UseDirectTransferTip,,4MB以上のファイルを中継サーバーを通さずに直接送ります（相手にIPアドレスが伝わります）,Sends files of 4 MB or more directly instead of through the relay server (your IP address is shared with the other participant),4MB 以上的文件不经过中继服务器直接发送（对方会得知你的 IP 地址）,4MB 以上的檔案不經過中繼伺服器直接傳送（對方會得知你的 IP 位址）,4MB 이상의 파일을 중계 서버를 거치지 않고 직접 보냅니다(상대방에게 IP 주소가 전달됩니다),Envía directamente los archivos de 4 MB o más sin pasar por el servidor de retransmisión (tu dirección IP se comparte con el otro participante),يرسل الملفات بحجم 4 ميغابايت أو أكثر مباشرةً دون خادم الترحيل (يُشارك عنوان IP الخاص بك مع المشارك الآخر),Mengirim file 4 MB atau lebih secara langsung tanpa server relay (alamat IP Anda dibagikan ke peserta lain),
-DirectTransferAskTitle,,ファイルの送り方,How to send files,文件发送方式,檔案傳送方式,파일 보내는 방법,Cómo enviar archivos,طريقة إرسال الملفات,Cara mengirim file,
-DirectTransferAskMessage,,"大きいファイル（4MB以上）を参加者どうしで直接送りますか？
+LargeFileRelayConfirm,"0: file name, 1: size","「{0}」（{1}）は大きいファイルですが、直接送信を使えません。
 
-はい（おすすめ）：直接送信（WebRTC）
-速く送れて、中継サーバーの負担も減ります。直接送るため、相手にあなたのIPアドレスが伝わります。
-直接つながらない場合は自動で中継サーバー経由になります（1GB以上のファイルを除く）。
+中継サーバー経由でも送れます。
+時間がかかり、その間はほかの通信も遅くなることがあります。
 
-いいえ：すべて中継サーバー経由
-IPアドレスは相手に伝わりませんが、大きいファイルは時間がかかります。1GB以上のファイルは送受信できなくなります。
+中継サーバー経由で送りますか？","""{0}"" ({1}) is a large file, but direct sending cannot be used.
 
-あとから「設定」→「ファイル」で変更できます。","Send large files (4 MB or more) directly between participants?
+It can still be sent through the relay server.
+This takes time and may slow down other communication meanwhile.
 
-Yes (recommended): Direct sending (WebRTC)
-Files arrive faster and the relay server is less loaded. Because files are sent directly, the other participant can see your IP address.
-If a direct connection is not possible, the relay server is used automatically (except for files of 1 GB or more).
+Send it through the relay server?","“{0}”（{1}）是大文件，但无法使用直接发送。
 
-No: Always use the relay server
-Your IP address is not shared, but large files take longer. Files of 1 GB or more can no longer be sent or received.
+也可以经由中继服务器发送。
+这需要较长时间，期间其他通信也可能变慢。
 
-You can change this later in Settings > Files.","是否在参与者之间直接发送大文件（4MB以上）？
+要经由中继服务器发送吗？","「{0}」（{1}）是大型檔案，但無法使用直接傳送。
 
-是（推荐）：直接发送（WebRTC）
-发送更快，也能减轻中继服务器的负担。由于是直接发送，对方会得知你的IP地址。
-无法直接连接时会自动改用中继服务器（1GB以上的文件除外）。
+也可以經由中繼伺服器傳送。
+這需要較長時間，期間其他通訊也可能變慢。
 
-否：全部经由中继服务器
-对方不会得知你的IP地址，但大文件需要更长时间。将无法收发1GB以上的文件。
+要經由中繼伺服器傳送嗎？","‘{0}’({1})은(는) 큰 파일이지만 직접 보내기를 사용할 수 없습니다.
 
-之后可以在“设置”→“文件”中更改。","是否在參與者之間直接傳送大型檔案（4MB以上）？
+중계 서버를 통해서도 보낼 수 있습니다.
+시간이 걸리며 그동안 다른 통신도 느려질 수 있습니다.
 
-是（建議）：直接傳送（WebRTC）
-傳送更快，也能減輕中繼伺服器的負擔。由於是直接傳送，對方會得知你的IP位址。
-無法直接連線時會自動改用中繼伺服器（1GB以上的檔案除外）。
+중계 서버를 통해 보내시겠습니까?","«{0}» ({1}) es un archivo grande, pero no se puede usar el envío directo.
 
-否：全部經由中繼伺服器
-對方不會得知你的IP位址，但大型檔案需要更長時間。將無法收發1GB以上的檔案。
+También se puede enviar a través del servidor de retransmisión.
+Tardará más y, mientras tanto, las demás comunicaciones pueden ralentizarse.
 
-之後可以在「設定」→「檔案」中變更。","큰 파일(4MB 이상)을 참가자끼리 직접 보낼까요?
+¿Enviarlo a través del servidor de retransmisión?","الملف «{0}» ({1}) كبير، لكن لا يمكن استخدام الإرسال المباشر.
 
-예(권장): 직접 보내기(WebRTC)
-더 빠르게 보낼 수 있고 중계 서버의 부담도 줄어듭니다. 직접 보내기 때문에 상대방에게 IP 주소가 전달됩니다.
-직접 연결할 수 없으면 자동으로 중계 서버를 사용합니다(1GB 이상의 파일 제외).
+يمكن إرساله أيضًا عبر خادم الترحيل.
+سيستغرق ذلك وقتًا، وقد تتباطأ الاتصالات الأخرى في أثنائه.
 
-아니요: 모두 중계 서버를 통해 보내기
-IP 주소는 전달되지 않지만 큰 파일은 시간이 더 걸립니다. 1GB 이상의 파일은 주고받을 수 없게 됩니다.
+هل تريد إرساله عبر خادم الترحيل؟","""{0}"" ({1}) adalah file besar, tetapi pengiriman langsung tidak dapat digunakan.
 
-나중에 [설정] → [파일]에서 바꿀 수 있습니다.","¿Enviar los archivos grandes (4 MB o más) directamente entre participantes?
+File ini tetap dapat dikirim melalui server relay.
+Pengiriman memerlukan waktu dan komunikasi lain mungkin melambat selama itu.
 
-Sí (recomendado): Envío directo (WebRTC)
-Los archivos llegan más rápido y se reduce la carga del servidor de retransmisión. Como se envían directamente, el otro participante puede ver tu dirección IP.
-Si no es posible conectar directamente, se usa el servidor de retransmisión automáticamente (excepto para archivos de 1 GB o más).
-
-No: Usar siempre el servidor de retransmisión
-Tu dirección IP no se comparte, pero los archivos grandes tardan más. Ya no podrás enviar ni recibir archivos de 1 GB o más.
-
-Puedes cambiarlo más tarde en Ajustes > Archivos.","هل تريد إرسال الملفات الكبيرة (4 ميغابايت أو أكثر) مباشرةً بين المشاركين؟
-
-نعم (موصى به): الإرسال المباشر (WebRTC)
-تصل الملفات أسرع ويقل الحمل على خادم الترحيل. لأن الملفات تُرسل مباشرةً، يمكن للمشارك الآخر رؤية عنوان IP الخاص بك.
-إذا تعذّر الاتصال المباشر، يُستخدم خادم الترحيل تلقائيًا (باستثناء الملفات التي حجمها 1 غيغابايت أو أكثر).
-
-لا: استخدام خادم الترحيل دائمًا
-لا تتم مشاركة عنوان IP الخاص بك، لكن الملفات الكبيرة تستغرق وقتًا أطول. لن يمكنك إرسال أو استقبال الملفات التي حجمها 1 غيغابايت أو أكثر.
-
-يمكنك تغيير ذلك لاحقًا من الإعدادات > الملفات.","Kirim file besar (4 MB atau lebih) langsung antarpeserta?
-
-Ya (disarankan): Pengiriman langsung (WebRTC)
-File sampai lebih cepat dan beban server relay berkurang. Karena dikirim langsung, peserta lain dapat melihat alamat IP Anda.
-Jika koneksi langsung tidak memungkinkan, server relay digunakan secara otomatis (kecuali file berukuran 1 GB atau lebih).
-
-Tidak: Selalu gunakan server relay
-Alamat IP Anda tidak dibagikan, tetapi file besar membutuhkan waktu lebih lama. File berukuran 1 GB atau lebih tidak dapat dikirim atau diterima.
-
-Anda dapat mengubahnya nanti di Pengaturan > File.",
-LargeFileNoDirectPeer,,1GB以上のファイルは直接送信でのみ送ります。次の素材は、直接送信を使えない参加者には送れませんでした（相手が直接送信をオフにしているか、古いバージョンを使っている可能性があります）。,Files of 1 GB or more are sent only by direct sending. The following asset could not be sent to participants who cannot use direct sending (they may have turned it off or be using an older version).,1GB以上的文件仅通过直接发送传送。以下素材未能发送给无法使用直接发送的参与者（对方可能关闭了直接发送，或正在使用旧版本）。,1GB以上的檔案僅透過直接傳送。以下素材未能傳送給無法使用直接傳送的參與者（對方可能關閉了直接傳送，或正在使用舊版本）。,1GB 이상의 파일은 직접 보내기로만 보냅니다. 다음 소재는 직접 보내기를 사용할 수 없는 참가자에게 보내지 못했습니다(상대방이 직접 보내기를 껐거나 이전 버전을 사용 중일 수 있습니다).,Los archivos de 1 GB o más solo se envían mediante envío directo. El siguiente recurso no se pudo enviar a los participantes que no pueden usar el envío directo (puede que lo tengan desactivado o usen una versión anterior).,تُرسل الملفات التي حجمها 1 غيغابايت أو أكثر بالإرسال المباشر فقط. تعذّر إرسال المورد التالي إلى المشاركين الذين لا يمكنهم استخدام الإرسال المباشر (ربما أوقفوه أو يستخدمون إصدارًا أقدم).,File berukuran 1 GB atau lebih hanya dikirim melalui pengiriman langsung. Aset berikut tidak dapat dikirim ke peserta yang tidak dapat menggunakan pengiriman langsung (mungkin mereka menonaktifkannya atau memakai versi lama).,
-LargeFileDirectDisabled,,1GB以上のファイルは直接送信でのみ送れます。次の素材を送るには、「設定」→「ファイル」で直接送信をオンにして、部屋に入り直してください。,"Files of 1 GB or more can only be sent by direct sending. To send the following asset, turn on direct sending in Settings > Files and join the room again.",1GB以上的文件只能通过直接发送传送。要发送以下素材，请在“设置”→“文件”中开启直接发送，然后重新进入房间。,1GB以上的檔案只能透過直接傳送。要傳送以下素材，請在「設定」→「檔案」中開啟直接傳送，然後重新進入房間。,1GB 이상의 파일은 직접 보내기로만 보낼 수 있습니다. 다음 소재를 보내려면 [설정] → [파일]에서 직접 보내기를 켜고 방에 다시 들어가세요.,"Los archivos de 1 GB o más solo se pueden enviar mediante envío directo. Para enviar el siguiente recurso, activa el envío directo en Ajustes > Archivos y vuelve a entrar en la sala.",لا يمكن إرسال الملفات التي حجمها 1 غيغابايت أو أكثر إلا بالإرسال المباشر. لإرسال المورد التالي، شغّل الإرسال المباشر من الإعدادات > الملفات ثم ادخل الغرفة مرة أخرى.,"File berukuran 1 GB atau lebih hanya dapat dikirim melalui pengiriman langsung. Untuk mengirim aset berikut, aktifkan pengiriman langsung di Pengaturan > File lalu masuk ke ruang lagi.",
-LargeFileDirectFailed,,1GB以上のファイルのため直接送信を試みましたが、相手とつながらなかったか途中で切れたため、送信できませんでした。,"Direct sending was tried because the file is 1 GB or more, but it could not be sent because the connection could not be made or was lost.",由于文件为1GB以上，已尝试直接发送，但因无法与对方连接或连接中断，未能发送。,由於檔案為1GB以上，已嘗試直接傳送，但因無法與對方連線或連線中斷，未能傳送。,"1GB 이상의 파일이라 직접 보내기를 시도했지만, 상대방과 연결되지 않았거나 도중에 끊겨서 보내지 못했습니다.","Se intentó el envío directo porque el archivo es de 1 GB o más, pero no se pudo enviar porque no se logró la conexión o se perdió.",تمت محاولة الإرسال المباشر لأن حجم الملف 1 غيغابايت أو أكثر، لكن تعذّر الإرسال لأنه لم يمكن الاتصال أو انقطع الاتصال.,"Pengiriman langsung dicoba karena ukuran file 1 GB atau lebih, tetapi file tidak dapat dikirim karena koneksi gagal dibuat atau terputus.",
+Kirim melalui server relay?",
 ShareableExtensions,,共有可能な拡張子,Shareable extensions,可共享的扩展名,可共享的副檔名,공유 가능한 확장자,Extensiones compartibles,الامتدادات القابلة للمشاركة,Ekstensi yang dapat dibagikan,
 SelectAll,,すべて選択,Select all,全选,全選,모두 선택,Seleccionar todo,تحديد الكل,Pilih semua,
 DeselectAll,,すべて解除,Deselect all,全部取消,全部取消,모두 해제,Deseleccionar todo,إلغاء تحديد الكل,Batalkan semua,
@@ -289,72 +374,143 @@ FilesReceiving,0: count,受信中 ({0}件),Receiving ({0}),接收中（{0} 个�
 FilesIdle,,送受信はありません,Nothing is being transferred,没有正在收发的文件,沒有正在收發的檔案,송수신 중인 파일이 없습니다,No hay transferencias,لا توجد عمليات نقل,Tidak ada transfer,
 MoreItems,0: count,（ほか {0} 件）,(and {0} more),（另有 {0} 个）,（另有 {0} 個）,(외 {0}건),(y {0} más),(و{0} أخرى),(dan {0} lainnya),
 CancelReceiveConfirm,0: file name,"「{0}」の受け取りを中止します。
+
 よろしいですか？","Stop receiving ""{0}"".
+
 Are you sure?","将停止接收“{0}”。
+
 确定吗？","將停止接收「{0}」。
+
 確定嗎？","'{0}' 수신을 중지합니다.
+
 계속하시겠습니까?","Se detendrá la recepción de «{0}».
+
 ¿Continuar?","سيتم إيقاف استلام «{0}».
+
 هل أنت متأكد؟","Penerimaan ""{0}"" akan dihentikan.
+
 Lanjutkan?",
 CancelReceiveTitle,,受け取りの中止,Stop receiving,停止接收,停止接收,수신 중지,Detener la recepción,إيقاف الاستلام,Hentikan penerimaan,
 ClearAllConfirm,,"受信した素材ファイルをすべて削除します。
+
 よろしいですか？","All received asset files will be deleted.
+
 Are you sure?","将删除所有已接收的素材文件。
+
 确定吗？","將刪除所有已接收的素材檔案。
+
 確定嗎？","수신한 소재 파일을 모두 삭제합니다.
+
 계속하시겠습니까?","Se eliminarán todos los archivos de recursos recibidos.
+
 ¿Continuar?","سيتم حذف جميع ملفات المواد المستلمة.
+
 هل أنت متأكد؟","Semua file materi yang diterima akan dihapus.
+
 Lanjutkan?",
 ClearAllTitle,,全消去の確認,Clear all,确认全部清除,確認全部清除,모두 지우기 확인,Borrar todo,تأكيد مسح الكل,Konfirmasi hapus semua,
 CannotChangeItemTitle,,アイテムを変更できません,Cannot change the item,无法更改项目,無法變更項目,아이템을 변경할 수 없습니다,No se puede cambiar el elemento,لا يمكن تغيير العنصر,Item tidak dapat diubah,
-CannotChangeItemMessage,,"ホストの設定により、この部屋ではアイテムの移動や編集ができません。
-変更はホストの状態に戻されます。","The host's settings do not allow moving or editing items in this room.
-Your change will be reverted to the host's state.","根据房主的设置，此房间内不能移动或编辑项目。
-更改将恢复为房主的状态。","依房主的設定，此房間內不能移動或編輯項目。
-變更將還原為房主的狀態。","호스트 설정에 따라 이 방에서는 아이템을 이동하거나 편집할 수 없습니다.
-변경 사항은 호스트 상태로 되돌려집니다.","La configuración del anfitrión no permite mover ni editar elementos en esta sala.
-El cambio se revertirá al estado del anfitrión.","لا تسمح إعدادات المضيف بنقل العناصر أو تحريرها في هذه الغرفة.
-سيُعاد التغيير إلى حالة المضيف.","Pengaturan host tidak mengizinkan memindah atau mengedit item di ruang ini.
+CannotChangeItemMessage,,"この変更は、ホストの設定で許可されていません。
+変更はホストの状態に戻されます。","The host's settings do not allow this change.
+Your change will be reverted to the host's state.","房主的设置不允许此更改。
+更改将恢复为房主的状态。","房主的設定不允許此變更。
+變更將還原為房主的狀態。","호스트 설정에서 이 변경을 허용하지 않습니다.
+변경 사항은 호스트 상태로 되돌려집니다.","La configuración del anfitrión no permite este cambio.
+El cambio se revertirá al estado del anfitrión.","لا تسمح إعدادات المضيف بهذا التغيير.
+سيُعاد التغيير إلى حالة المضيف.","Pengaturan host tidak mengizinkan perubahan ini.
 Perubahan akan dikembalikan ke kondisi host.",
 SyncAllConfirm,,"参加者全員のタイムラインを、自分のタイムラインの状態で上書きします。
+
 実行してもよろしいですか？","Every participant's timeline will be overwritten with yours.
+
 Continue?","将用你的时间轴覆盖所有参与者的时间轴。
+
 确定要执行吗？","將用你的時間軸覆寫所有參與者的時間軸。
+
 確定要執行嗎？","모든 참가자의 타임라인을 내 타임라인 상태로 덮어씁니다.
+
 실행하시겠습니까?","La línea de tiempo de todos los participantes se sobrescribirá con la tuya.
+
 ¿Continuar?","سيتم استبدال المخطط الزمني لجميع المشاركين بمخططك.
+
 هل تريد المتابعة؟","Timeline semua peserta akan ditimpa dengan milik Anda.
+
 Lanjutkan?",
 DeepLinkRegistered,,Webディープリンク (ymm4-multi-user-edit://) をWindowsに登録しました。,The web deep link (ymm4-multi-user-edit://) was registered with Windows.,已将 Web 深度链接（ymm4-multi-user-edit://）注册到 Windows。,已將 Web 深層連結（ymm4-multi-user-edit://）註冊到 Windows。,웹 딥 링크(ymm4-multi-user-edit://)를 Windows에 등록했습니다.,Se registró el enlace profundo web (ymm4-multi-user-edit://) en Windows.,تم تسجيل رابط الويب العميق (ymm4-multi-user-edit://) في Windows.,Tautan dalam web (ymm4-multi-user-edit://) telah didaftarkan ke Windows.,
 RegisterDone,,登録完了,Registered,注册完成,註冊完成,등록 완료,Registro completado,اكتمل التسجيل,Pendaftaran selesai,
 DeepLinkUnregistered,,Webディープリンク (ymm4-multi-user-edit://) の登録を解除しました。,The web deep link (ymm4-multi-user-edit://) was unregistered.,已解除 Web 深度链接（ymm4-multi-user-edit://）的注册。,已解除 Web 深層連結（ymm4-multi-user-edit://）的註冊。,웹 딥 링크(ymm4-multi-user-edit://) 등록을 해제했습니다.,Se anuló el registro del enlace profundo web (ymm4-multi-user-edit://).,تم إلغاء تسجيل رابط الويب العميق (ymm4-multi-user-edit://).,Pendaftaran tautan dalam web (ymm4-multi-user-edit://) telah dibatalkan.,
 UnregisterDone,,解除完了,Unregistered,解除完成,解除完成,해제 완료,Registro anulado,تم إلغاء التسجيل,Pembatalan selesai,
-KickConfirm,0: user name,{0} を部屋からキックしてもよろしいですか？,Kick {0} from the room?,确定要将 {0} 踢出房间吗？,確定要將 {0} 踢出房間嗎？,{0} 님을 방에서 강퇴하시겠습니까?,¿Expulsar a {0} de la sala?,هل تريد طرد {0} من الغرفة؟,Keluarkan {0} dari ruang?,
-KickConfirmTitle,,キックの確認,Kick,确认踢出,確認踢出,강퇴 확인,Expulsar,تأكيد الطرد,Konfirmasi keluarkan,
 SceneUnavailableTitle,,シーンを用意できませんでした,Could not prepare a scene,无法准备场景,無法準備場景,장면을 준비하지 못했습니다,No se pudo preparar una escena,تعذّر تجهيز مشهد,Adegan tidak dapat disiapkan,
 SceneUnavailableLead,,以下のシーンを、この環境に用意できませんでした。,The following scene could not be prepared on this PC.,无法在此环境中准备以下场景。,無法在此環境中準備以下場景。,다음 장면을 이 환경에서 준비하지 못했습니다.,No se pudo preparar la siguiente escena en este equipo.,تعذّر تجهيز المشهد التالي على هذا الجهاز.,Adegan berikut tidak dapat disiapkan di PC ini.,
 SceneUnavailableNote,,そのシーンの内容は表示されません。,Its contents will not be shown.,该场景的内容将不会显示。,該場景的內容將不會顯示。,해당 장면의 내용은 표시되지 않습니다.,Su contenido no se mostrará.,لن يُعرض محتواه.,Isinya tidak akan ditampilkan.,
 SyncFromConfirm,0: user name,"現在のタイムライン上のアイテムをすべて削除して、{0} の状態と同期します。
+
 よろしいですか？","All items on your current timeline will be deleted and synced to {0}'s state.
+
 Continue?","将删除当前时间轴上的所有项目，并与 {0} 的状态同步。
+
 确定吗？","將刪除目前時間軸上的所有項目，並與 {0} 的狀態同步。
+
 確定嗎？","현재 타임라인의 아이템을 모두 삭제하고 {0} 님의 상태와 동기화합니다.
+
 계속하시겠습니까?","Se eliminarán todos los elementos de tu línea de tiempo actual y se sincronizará con el estado de {0}.
+
 ¿Continuar?","سيتم حذف جميع العناصر في مخططك الزمني الحالي ومزامنته مع حالة {0}.
+
 هل تريد المتابعة؟","Semua item di timeline saat ini akan dihapus dan disinkronkan ke kondisi {0}.
+
 Lanjutkan?",
 PeerSyncedData,0: user name,{0} がデータの同期を実行しました。,{0} synced the data.,{0} 执行了数据同步。,{0} 執行了資料同步。,{0} 님이 데이터 동기화를 실행했습니다.,{0} sincronizó los datos.,قام {0} بمزامنة البيانات.,{0} menjalankan sinkronisasi data.,
-InitialSyncConfirm,,"部屋に参加するため、現在のタイムライン上のアイテムをすべて削除してホストの状態と同期します。
-削除して同期を開始してもよろしいですか？","To join the room, all items on your current timeline will be deleted and synced to the host's state.
-Delete them and start syncing?","为加入房间，将删除当前时间轴上的所有项目并与房主的状态同步。
-确定删除并开始同步吗？","為加入房間，將刪除目前時間軸上的所有項目並與房主的狀態同步。
-確定刪除並開始同步嗎？","방에 참가하기 위해 현재 타임라인의 아이템을 모두 삭제하고 호스트 상태와 동기화합니다.
-삭제하고 동기화를 시작하시겠습니까?","Para unirte a la sala, se eliminarán todos los elementos de tu línea de tiempo actual y se sincronizará con el anfitrión.
-¿Eliminarlos y empezar a sincronizar?","للانضمام إلى الغرفة، سيتم حذف جميع العناصر في مخططك الزمني الحالي ومزامنته مع حالة المضيف.
-هل تريد الحذف وبدء المزامنة؟","Untuk bergabung ke ruang, semua item di timeline saat ini akan dihapus dan disinkronkan ke kondisi host.
-Hapus dan mulai sinkronisasi?",
+InitialSyncConfirm,,"部屋に参加すると、ホストの状態と同期します。
+現在のタイムライン上のアイテムはすべて削除されます。
+
+同期を開始しますか？","Joining the room syncs you to the host's state.
+All items on your current timeline will be deleted.
+
+Start syncing?","加入房间后，将与房主的状态同步。
+当前时间轴上的所有项目都会被删除。
+
+要开始同步吗？","加入房間後，將與房主的狀態同步。
+目前時間軸上的所有項目都會被刪除。
+
+要開始同步嗎？","방에 참가하면 호스트의 상태와 동기화합니다.
+현재 타임라인의 모든 아이템이 삭제됩니다.
+
+동기화를 시작하시겠습니까?","Al unirte a la sala te sincronizas con el estado del anfitrión.
+Se eliminarán todos los elementos de tu línea de tiempo actual.
+
+¿Iniciar la sincronización?","عند الانضمام إلى الغرفة تتم مزامنتك مع حالة المضيف.
+ستُحذف كل العناصر في خطك الزمني الحالي.
+
+هل تريد بدء المزامنة؟","Bergabung ke ruang akan menyinkronkan Anda dengan keadaan host.
+Semua item di timeline Anda saat ini akan dihapus.
+
+Mulai sinkronisasi?",
+KeptRoomSyncConfirm,,"部屋に保存されている最新の内容を受け取り直します。
+現在のタイムラインは、その内容に置き換わります。
+
+同期を開始しますか？","The latest content saved in the room will be loaded again.
+Your current timeline will be replaced with it.
+
+Start syncing?","将重新接收房间中保存的最新内容。
+当前时间轴会被替换为该内容。
+
+要开始同步吗？","將重新接收房間中儲存的最新內容。
+目前的時間軸會被取代為該內容。
+
+要開始同步嗎？","방에 저장된 최신 내용을 다시 받습니다.
+현재 타임라인은 그 내용으로 바뀝니다.
+
+동기화를 시작하시겠습니까?","Se volverá a cargar el contenido más reciente guardado en la sala.
+Tu línea de tiempo actual se reemplazará por ese contenido.
+
+¿Iniciar la sincronización?","سيُعاد تحميل أحدث محتوى محفوظ في الغرفة.
+سيُستبدل خطك الزمني الحالي بهذا المحتوى.
+
+هل تريد بدء المزامنة؟","Konten terbaru yang tersimpan di ruang akan dimuat ulang.
+Timeline Anda saat ini akan diganti dengan konten tersebut.
+
+Mulai sinkronisasi?",
 InitialSyncTitle,,初期同期の確認,Initial sync,确认初始同步,確認初始同步,초기 동기화 확인,Sincronización inicial,تأكيد المزامنة الأولية,Konfirmasi sinkronisasi awal,
 SceneDefaultName,0: number,シーン{0},Scene {0},场景{0},場景{0},장면{0},Escena {0},المشهد {0},Adegan {0},
 MediaNotReceivedTitle,,動画・音声ファイルを受信できませんでした,Could not receive video or audio files,未能接收视频・音频文件,未能接收影片・音訊檔案,동영상・음성 파일을 수신하지 못했습니다,No se pudieron recibir archivos de vídeo o audio,تعذّر استلام ملفات الفيديو أو الصوت,File video/audio tidak dapat diterima,
@@ -483,6 +639,34 @@ Crea una sala nueva.","لا يمكنك الاتصال بهذه الغرفة بص
 Silakan buat ruang baru.",
 RoomNotFound,,部屋が存在しません。部屋IDを確認してください。,The room does not exist. Check the room ID.,房间不存在。请检查房间 ID。,房間不存在。請檢查房間 ID。,방이 존재하지 않습니다. 방 ID를 확인하세요.,La sala no existe. Comprueba el ID de la sala.,الغرفة غير موجودة. تحقق من معرّف الغرفة.,Ruang tidak ada. Periksa ID ruang.,
 KickedMessage,,ホストによって部屋からキックされたため、接続が切断されました。,You were kicked from the room by the host and have been disconnected.,你已被房主踢出房间，连接已断开。,你已被房主踢出房間，連線已中斷。,호스트에 의해 방에서 강퇴되어 연결이 끊어졌습니다.,El anfitrión te expulsó de la sala y se cortó la conexión.,طردك المضيف من الغرفة وتم قطع الاتصال.,Anda dikeluarkan dari ruang oleh host dan koneksi diputus.,
+HostAbsentOnJoinTitle,,部屋に参加できませんでした,Could not join the room,未能加入房间,未能加入房間,방에 참가하지 못했습니다,No se pudo entrar en la sala,تعذّر الانضمام إلى الغرفة,Tidak dapat bergabung ke ruang,
+HostAbsentOnJoin,,"ホストの接続が切れているため、部屋の内容を受け取れませんでした。
+
+ホストが戻ってから、もう一度参加してください。","The host is disconnected, so the room's content could not be received.
+
+Please join again after the host returns.","房主的连接已断开，因此无法接收房间内容。
+
+请在房主恢复连接后再次加入。","房主的連線已中斷，因此無法接收房間內容。
+
+請在房主恢復連線後再次加入。","호스트의 연결이 끊어져 방의 내용을 받지 못했습니다.
+
+호스트가 돌아온 뒤 다시 참가해 주세요.","El anfitrión está desconectado, así que no se pudo recibir el contenido de la sala.
+
+Vuelve a entrar cuando el anfitrión regrese.","انقطع اتصال المضيف، لذا تعذّر استلام محتوى الغرفة.
+
+يُرجى الانضمام مرة أخرى بعد عودة المضيف.","Host terputus, sehingga konten ruang tidak dapat diterima.
+
+Silakan bergabung lagi setelah host kembali.",
+LeftForAnotherProjectTitle,,部屋から退出しました,Left the room,已退出房间,已退出房間,방에서 나갔습니다,Has salido de la sala,تمت مغادرة الغرفة,Anda keluar dari ruang,
+LeftForAnotherProject,,"別のプロジェクトを開いたため、部屋から退出しました。
+部屋の内容は変わっていません。","You left the room because another project was opened.
+The contents of the room have not changed.","由于打开了其他项目，已退出房间。
+房间的内容没有变化。","由於開啟了其他專案，已退出房間。
+房間的內容沒有變化。","다른 프로젝트를 열어 방에서 나갔습니다.
+방의 내용은 바뀌지 않았습니다.","Has salido de la sala porque se abrió otro proyecto.
+El contenido de la sala no ha cambiado.","تمت مغادرة الغرفة لأنه تم فتح مشروع آخر.
+لم يتغير محتوى الغرفة.","Anda keluar dari ruang karena proyek lain dibuka.
+Isi ruang tidak berubah.",
 KickedTitle,,キック通知,Kicked,踢出通知,踢出通知,강퇴 알림,Expulsado,إشعار الطرد,Dikeluarkan,
 HostNoResponse,"0: host name, 1: minutes","{0} との接続が切れたまま約{1:0}分が経過し、応答がありません。
 YMM4が落ちたか、通信が途切れている可能性があります。
@@ -524,35 +708,35 @@ KeepTimelineQuestion,0: reason,"{0}
 
 共同編集で作ったタイムラインを、このプロジェクトに残しますか？
 「はい」　： そのまま残して編集を続けます。
-「いいえ」： 共同編集で追加されたアイテムをすべて削除します。","{0}
+「いいえ」： タイムラインのアイテムをすべて削除します。元に戻せません。","{0}
 
 Keep the timeline you made together in this project?
 Yes: keep it and continue editing.
-No: delete every item added during collaborative editing.","{0}
+No: delete every item on the timeline. This cannot be undone.","{0}
 
 要将协同编辑制作的时间轴保留在此项目中吗？
 “是”：保留并继续编辑。
-“否”：删除协同编辑中添加的所有项目。","{0}
+“否”：删除时间轴上的所有项目，且无法撤销。","{0}
 
 要將協同編輯製作的時間軸保留在此專案中嗎？
 「是」：保留並繼續編輯。
-「否」：刪除協同編輯中新增的所有項目。","{0}
+「否」：刪除時間軸上的所有項目，且無法復原。","{0}
 
 공동 편집으로 만든 타임라인을 이 프로젝트에 남기시겠습니까?
 '예': 그대로 남기고 편집을 계속합니다.
-'아니요': 공동 편집으로 추가된 아이템을 모두 삭제합니다.","{0}
+'아니요': 타임라인의 모든 아이템을 삭제합니다. 되돌릴 수 없습니다.","{0}
 
 ¿Conservar en este proyecto la línea de tiempo creada en colaboración?
 Sí: conservarla y seguir editando.
-No: eliminar todos los elementos añadidos durante la edición colaborativa.","{0}
+No: eliminar todos los elementos de la línea de tiempo. No se puede deshacer.","{0}
 
 هل تريد الاحتفاظ بالمخطط الزمني الذي أنشأتموه معًا في هذا المشروع؟
 نعم: الاحتفاظ به ومواصلة التحرير.
-لا: حذف كل العناصر التي أُضيفت أثناء التحرير التعاوني.","{0}
+لا: حذف كل العناصر في المخطط الزمني. لا يمكن التراجع عن ذلك.","{0}
 
 Simpan timeline yang dibuat bersama di proyek ini?
 Ya: simpan dan lanjutkan mengedit.
-Tidak: hapus semua item yang ditambahkan selama pengeditan bersama.",
+Tidak: hapus semua item di timeline. Tindakan ini tidak dapat dibatalkan.",
 RoomEndedTitle,,部屋を終了しました,The room has ended,房间已结束,房間已結束,방이 종료되었습니다,La sala terminó,انتهت الغرفة,Ruang telah berakhir,
 SendBlockedAll,,ホストの設定により、この部屋では素材ファイルを送信できません。,The host's settings do not allow sending asset files in this room.,根据房主的设置，此房间内不能发送素材文件。,依房主的設定，此房間內不能傳送素材檔案。,호스트 설정에 따라 이 방에서는 소재 파일을 보낼 수 없습니다.,La configuración del anfitrión no permite enviar archivos de recursos en esta sala.,لا تسمح إعدادات المضيف بإرسال ملفات المواد في هذه الغرفة.,Pengaturan host tidak mengizinkan pengiriman file materi di ruang ini.,
 SendBlockedVideo,,ホストの設定により、この部屋では動画ファイルを送信できません。,The host's settings do not allow sending video files in this room.,根据房主的设置，此房间内不能发送视频文件。,依房主的設定，此房間內不能傳送影片檔案。,호스트 설정에 따라 이 방에서는 동영상 파일을 보낼 수 없습니다.,La configuración del anfitrión no permite enviar archivos de vídeo en esta sala.,لا تسمح إعدادات المضيف بإرسال ملفات الفيديو في هذه الغرفة.,Pengaturan host tidak mengizinkan pengiriman file video di ruang ini.,
@@ -587,6 +771,16 @@ The added items were removed.","根据房主的设置，此房间内不能添加
 Se quitaron los elementos añadidos.","لا تسمح إعدادات المضيف بإضافة العناصر في هذه الغرفة.
 تمت إزالة العناصر المضافة.","Pengaturan host tidak mengizinkan penambahan item di ruang ini.
 Item yang ditambahkan telah dibatalkan.",
+CannotChangeSceneTitle,,シーンを変更できません,Cannot change the scenes,无法更改场景,無法變更場景,장면을 변경할 수 없습니다,No se pueden cambiar las escenas,لا يمكن تغيير المشاهد,Adegan tidak dapat diubah,
+SceneChangeNotAllowed,,"ホストの設定により、この部屋ではシーンの追加・並び替え・削除が制限されています。
+シーンは元に戻されました。","The host's settings restrict adding, reordering or deleting scenes in this room.
+The scenes were restored.","根据房主的设置，此房间内限制添加、重新排序或删除场景。
+场景已恢复。","依房主的設定，此房間內限制新增、重新排序或刪除場景。
+場景已還原。","호스트 설정에 따라 이 방에서는 장면 추가, 순서 변경, 삭제가 제한되어 있습니다.
+장면은 원래대로 되돌렸습니다.","La configuración del anfitrión restringe añadir, reordenar o eliminar escenas en esta sala.
+Se restauraron las escenas.","تقيّد إعدادات المضيف إضافة المشاهد أو إعادة ترتيبها أو حذفها في هذه الغرفة.
+تمت استعادة المشاهد.","Pengaturan host membatasi penambahan, pengurutan ulang, atau penghapusan adegan di ruang ini.
+Adegan telah dikembalikan.",
 CustomVoiceAsk,0: character name,"キャラクター「{0}」はカスタムボイスを使用しています。
 音声ファイルは共有されないため、お使いの環境にある音声フォルダを指定してください。
 
@@ -738,14 +932,54 @@ DiskFullLead,,空き容量が足りないため、以下のファイルを受信
 CorruptedTitle,,ファイルが正しく届きませんでした,A file did not arrive correctly,文件未能正确送达,檔案未能正確送達,파일이 올바르게 도착하지 않았습니다,Un archivo no llegó correctamente,لم يصل ملف بشكل صحيح,File tidak sampai dengan benar,
 CorruptedLead,,以下のファイルは、中身が送り主のものと一致しなかったため破棄しました。,The following file was discarded because its contents did not match the sender's.,以下文件的内容与发送者的不一致，因此已丢弃。,以下檔案的內容與傳送者的不一致，因此已捨棄。,다음 파일은 내용이 보낸 사람의 것과 일치하지 않아 폐기했습니다.,Se descartó el siguiente archivo porque su contenido no coincidía con el del remitente.,تم تجاهل الملف التالي لأن محتواه لم يطابق ما لدى المُرسِل.,File berikut dibuang karena isinya tidak sama dengan milik pengirim.,
 NetHttpStatus,0: status code,サーバーが HTTP {0} を返しました。,The server returned HTTP {0}.,服务器返回了 HTTP {0}。,伺服器傳回了 HTTP {0}。,서버가 HTTP {0}을(를) 반환했습니다.,El servidor devolvió HTTP {0}.,أعاد الخادم HTTP {0}.,Server mengembalikan HTTP {0}.,
-NetTls,,暗号化通信の確認に失敗しました。セキュリティソフトの通信検査やプロキシが原因の可能性があります。,Could not verify the encrypted connection. Traffic inspection by security software or a proxy may be the cause.,加密通信验证失败。可能是安全软件的通信检查或代理导致的。,加密通訊驗證失敗。可能是安全軟體的通訊檢查或 Proxy 導致的。,암호화 통신 확인에 실패했습니다. 보안 소프트웨어의 통신 검사나 프록시가 원인일 수 있습니다.,No se pudo verificar la conexión cifrada. Puede deberse a la inspección del tráfico de un software de seguridad o a un proxy.,تعذّر التحقق من الاتصال المشفّر. قد يكون السبب فحص حركة المرور من برنامج الحماية أو وكيل.,Koneksi terenkripsi tidak dapat diverifikasi. Penyebabnya mungkin pemeriksaan lalu lintas oleh perangkat lunak keamanan atau proxy.,
+NetTls,,"暗号化通信の確認に失敗しました。
+セキュリティソフトの通信検査やプロキシが原因の可能性があります。","Could not verify the encrypted connection.
+Traffic inspection by security software or a proxy may be the cause.","加密通信验证失败。
+可能是安全软件的通信检查或代理导致的。","加密通訊驗證失敗。
+可能是安全軟體的通訊檢查或 Proxy 導致的。","암호화 통신 확인에 실패했습니다.
+보안 소프트웨어의 통신 검사나 프록시가 원인일 수 있습니다.","No se pudo verificar la conexión cifrada.
+Puede deberse a la inspección del tráfico de un software de seguridad o a un proxy.","تعذّر التحقق من الاتصال المشفّر.
+قد يكون السبب فحص حركة المرور من برنامج الحماية أو وكيل.","Koneksi terenkripsi tidak dapat diverifikasi.
+Penyebabnya mungkin pemeriksaan lalu lintas oleh perangkat lunak keamanan atau proxy.",
 NetWebSocket,0: error code,接続を確立できませんでした（{0}）。,Could not establish the connection ({0}).,无法建立连接（{0}）。,無法建立連線（{0}）。,연결을 설정하지 못했습니다({0}).,No se pudo establecer la conexión ({0}).,تعذّر إنشاء الاتصال ({0}).,Koneksi tidak dapat dibuat ({0}).,
 NetTimeout,,サーバーの応答がありませんでした（タイムアウト）。,The server did not respond (timeout).,服务器没有响应（超时）。,伺服器沒有回應（逾時）。,서버의 응답이 없었습니다(시간 초과).,El servidor no respondió (tiempo de espera agotado).,لم يستجب الخادم (انتهت المهلة).,Server tidak merespons (waktu habis).,
-NetDns,,サーバー名を解決できませんでした（DNS）。別の DNS（例: 1.1.1.1）に変えると直ることがあります。,Could not resolve the server name (DNS). Switching to another DNS (e.g. 1.1.1.1) may fix it.,无法解析服务器名称（DNS）。更换为其他 DNS（例如 1.1.1.1）可能会解决。,無法解析伺服器名稱（DNS）。更換為其他 DNS（例如 1.1.1.1）可能會解決。,서버 이름을 확인하지 못했습니다(DNS). 다른 DNS(예: 1.1.1.1)로 바꾸면 해결될 수 있습니다.,"No se pudo resolver el nombre del servidor (DNS). Cambiar a otro DNS (p. ej., 1.1.1.1) puede solucionarlo.",تعذّر تحليل اسم الخادم (DNS). قد يحل التغيير إلى DNS آخر (مثل 1.1.1.1) المشكلة.,Nama server tidak dapat diselesaikan (DNS). Mengganti ke DNS lain (mis. 1.1.1.1) mungkin dapat memperbaikinya.,
-NetNoResponse,,サーバーに接続できませんでした（応答なし）。セキュリティソフトやルーターが 443 番の通信を止めている可能性があります。,Could not connect to the server (no response). Security software or a router may be blocking port 443.,无法连接到服务器（无响应）。安全软件或路由器可能阻止了 443 端口的通信。,無法連線到伺服器（無回應）。安全軟體或路由器可能封鎖了 443 連接埠的通訊。,서버에 연결하지 못했습니다(응답 없음). 보안 소프트웨어나 라우터가 443번 포트 통신을 막고 있을 수 있습니다.,No se pudo conectar al servidor (sin respuesta). Puede que un software de seguridad o el router estén bloqueando el puerto 443.,تعذّر الاتصال بالخادم (لا استجابة). قد يكون برنامج الحماية أو الموجّه يحظر المنفذ 443.,Tidak dapat terhubung ke server (tidak ada respons). Perangkat lunak keamanan atau router mungkin memblokir port 443.,
+NetDns,,"サーバー名を解決できませんでした（DNS）。
+別の DNS（例: 1.1.1.1）に変えると直ることがあります。","Could not resolve the server name (DNS).
+Switching to another DNS (e.g. 1.1.1.1) may fix it.","无法解析服务器名称（DNS）。
+更换为其他 DNS（例如 1.1.1.1）可能会解决。","無法解析伺服器名稱（DNS）。
+更換為其他 DNS（例如 1.1.1.1）可能會解決。","서버 이름을 확인하지 못했습니다(DNS).
+다른 DNS(예: 1.1.1.1)로 바꾸면 해결될 수 있습니다.","No se pudo resolver el nombre del servidor (DNS).
+Cambiar a otro DNS (p. ej., 1.1.1.1) puede solucionarlo.","تعذّر تحليل اسم الخادم (DNS).
+قد يحل التغيير إلى DNS آخر (مثل 1.1.1.1) المشكلة.","Nama server tidak dapat diselesaikan (DNS).
+Mengganti ke DNS lain (mis. 1.1.1.1) mungkin dapat memperbaikinya.",
+NetNoResponse,,"サーバーに接続できませんでした（応答なし）。
+セキュリティソフトやルーターが 443 番の通信を止めている可能性があります。","Could not connect to the server (no response).
+Security software or a router may be blocking port 443.","无法连接到服务器（无响应）。
+安全软件或路由器可能阻止了 443 端口的通信。","無法連線到伺服器（無回應）。
+安全軟體或路由器可能封鎖了 443 連接埠的通訊。","서버에 연결하지 못했습니다(응답 없음).
+보안 소프트웨어나 라우터가 443번 포트 통신을 막고 있을 수 있습니다.","No se pudo conectar al servidor (sin respuesta).
+Puede que un software de seguridad o el router estén bloqueando el puerto 443.","تعذّر الاتصال بالخادم (لا استجابة).
+قد يكون برنامج الحماية أو الموجّه يحظر المنفذ 443.","Tidak dapat terhubung ke server (tidak ada respons).
+Perangkat lunak keamanan atau router mungkin memblokir port 443.",
 NetRefused,,サーバーに接続を拒否されました。,The server refused the connection.,服务器拒绝了连接。,伺服器拒絕了連線。,서버가 연결을 거부했습니다.,El servidor rechazó la conexión.,رفض الخادم الاتصال.,Server menolak koneksi.,
-NetUnreachable,,サーバーまでの経路がありません。IPv4 で接続できない回線の可能性があります。,There is no route to the server. Your connection may not support IPv4.,没有到达服务器的路由。你的网络可能无法使用 IPv4 连接。,沒有到達伺服器的路由。你的網路可能無法使用 IPv4 連線。,서버까지의 경로가 없습니다. IPv4로 연결할 수 없는 회선일 수 있습니다.,No hay ruta hasta el servidor. Puede que tu conexión no admita IPv4.,لا يوجد مسار إلى الخادم. ربما لا يدعم اتصالك IPv4.,Tidak ada rute ke server. Koneksi Anda mungkin tidak mendukung IPv4.,
-NetBlocked,,通信がブロックされました。セキュリティソフトの設定を確認してください。,The connection was blocked. Check your security software settings.,通信被拦截。请检查安全软件的设置。,通訊被封鎖。請檢查安全軟體的設定。,통신이 차단되었습니다. 보안 소프트웨어 설정을 확인하세요.,Se bloqueó la conexión. Revisa la configuración de tu software de seguridad.,تم حظر الاتصال. تحقق من إعدادات برنامج الحماية.,Koneksi diblokir. Periksa pengaturan perangkat lunak keamanan Anda.,
+NetUnreachable,,"サーバーまでの経路がありません。
+IPv4 で接続できない回線の可能性があります。","There is no route to the server.
+Your connection may not support IPv4.","没有到达服务器的路由。
+你的网络可能无法使用 IPv4 连接。","沒有到達伺服器的路由。
+你的網路可能無法使用 IPv4 連線。","서버까지의 경로가 없습니다.
+IPv4로 연결할 수 없는 회선일 수 있습니다.","No hay ruta hasta el servidor.
+Puede que tu conexión no admita IPv4.","لا يوجد مسار إلى الخادم.
+ربما لا يدعم اتصالك IPv4.","Tidak ada rute ke server.
+Koneksi Anda mungkin tidak mendukung IPv4.",
+NetBlocked,,"通信がブロックされました。
+セキュリティソフトの設定を確認してください。","The connection was blocked.
+Check your security software settings.","通信被拦截。
+请检查安全软件的设置。","通訊被封鎖。
+請檢查安全軟體的設定。","통신이 차단되었습니다.
+보안 소프트웨어 설정을 확인하세요.","Se bloqueó la conexión.
+Revisa la configuración de tu software de seguridad.","تم حظر الاتصال.
+تحقق من إعدادات برنامج الحماية.","Koneksi diblokir.
+Periksa pengaturan perangkat lunak keamanan Anda.",
 NetFailed,0: error,通信に失敗しました（{0}）。,Communication failed ({0}).,通信失败（{0}）。,通訊失敗（{0}）。,통신에 실패했습니다({0}).,Falló la comunicación ({0}).,فشل الاتصال ({0}).,Komunikasi gagal ({0}).,
 MissingHereTitle,,プラグイン・フォントが見つかりません,Missing plugins or fonts,找不到插件・字体,找不到外掛・字型,플러그인・글꼴을 찾을 수 없습니다,Faltan complementos o fuentes,إضافات أو خطوط مفقودة,Plugin atau font tidak ditemukan,
 MissingThereTitle,,相手の環境にないものがあります,Something is missing on the other side,对方环境中缺少某些内容,對方環境中缺少某些內容,상대 환경에 없는 것이 있습니다,Al otro participante le falta algo,يوجد ما ينقص لدى الطرف الآخر,Ada yang tidak tersedia di pihak lain,
@@ -787,35 +1021,272 @@ Pastikan Anda berdua memakai versi MultiUserEdit yang sama.",
 Scripts,,台本,Scripts,台本,台本,대본,Guiones,النصوص,Naskah,
 ScriptAddToTimeline,,タイムラインに追加,Add to timeline,添加到时间线,新增到時間軸,타임라인에 추가,Añadir a la línea de tiempo,إضافة إلى المخطط الزمني,Tambahkan ke timeline,
 ScriptDelete,,削除,Delete,删除,刪除,삭제,Eliminar,حذف,Hapus,
-ScriptCharacterMissing,0: character name,キャラクター「{0}」がこの PC の YMM4 にありません。キャラクター設定を確認してください。,"The character ""{0}"" is not set up in YMM4 on this PC. Check the character settings.",这台电脑的 YMM4 中没有角色“{0}”。请检查角色设置。,這台電腦的 YMM4 中沒有角色「{0}」。請檢查角色設定。,"이 PC의 YMM4에 캐릭터 ""{0}""이(가) 없습니다. 캐릭터 설정을 확인하세요.","El personaje ""{0}"" no está configurado en YMM4 en este PC. Revisa la configuración de personajes.","الشخصية ""{0}"" غير موجودة في YMM4 على هذا الجهاز. تحقق من إعدادات الشخصيات.","Karakter ""{0}"" tidak ada di YMM4 pada PC ini. Periksa pengaturan karakter.",
-ScriptGenerateFailed,,ボイスアイテムを追加できませんでした。YMM4 が別の処理をしている可能性があります。少し待ってからもう一度お試しください。,Could not add the voice item. YMM4 may be busy with another task. Please wait a moment and try again.,无法添加语音项目。YMM4 可能正在处理其他操作。请稍后再试。,無法新增語音項目。YMM4 可能正在處理其他操作。請稍後再試。,보이스 아이템을 추가하지 못했습니다. YMM4가 다른 작업 중일 수 있습니다. 잠시 후 다시 시도하세요.,No se pudo añadir el elemento de voz. Es posible que YMM4 esté ocupado con otra tarea. Espera un momento e inténtalo de nuevo.,تعذّرت إضافة العنصر الصوتي. ربما يكون YMM4 مشغولاً بمهمة أخرى. انتظر قليلاً ثم حاول مرة أخرى.,Tidak dapat menambahkan item suara. YMM4 mungkin sedang sibuk. Tunggu sebentar lalu coba lagi.,
-RoomIdentityRejected,,同じユーザーで別の接続がすでに部屋に入っているため、参加できませんでした。少し待ってからもう一度お試しください。,"Could not join because another connection with the same user is already in the room. Please wait a moment and try again.",由于同一用户的其他连接已在房间中，无法加入。请稍后再试。,由於同一使用者的其他連線已在房間中，無法加入。請稍後再試。,같은 사용자의 다른 연결이 이미 방에 있어 참여할 수 없습니다. 잠시 후 다시 시도하세요.,"No se pudo unir porque otra conexión del mismo usuario ya está en la sala. Espera un momento e inténtalo de nuevo.",تعذّر الانضمام لأن اتصالاً آخر للمستخدم نفسه موجود بالفعل في الغرفة. انتظر قليلاً ثم حاول مرة أخرى.,"Tidak dapat bergabung karena koneksi lain dari pengguna yang sama sudah ada di ruang. Tunggu sebentar lalu coba lagi.",
-RoomRateLimited,,短い時間に部屋を作りすぎたため、作成できませんでした。しばらく待ってからもう一度お試しください。,"Too many rooms were created in a short time. Please wait a while and try again.",短时间内创建的房间过多，无法创建。请稍后再试。,短時間內建立的房間過多，無法建立。請稍後再試。,짧은 시간에 방을 너무 많이 만들어 만들 수 없습니다. 잠시 후 다시 시도하세요.,"Se crearon demasiadas salas en poco tiempo. Espera un rato e inténtalo de nuevo.",تم إنشاء عدد كبير جدًا من الغرف في وقت قصير. انتظر قليلاً ثم حاول مرة أخرى.,"Terlalu banyak ruang dibuat dalam waktu singkat. Tunggu sebentar lalu coba lagi.",
-RoomJoinRateLimited,,短い時間に何度も参加を試したため、参加できませんでした。しばらく待ってからもう一度お試しください。,"Too many join attempts in a short time. Please wait a while and try again.",短时间内尝试加入的次数过多，无法加入。请稍后再试。,短時間內嘗試加入的次數過多，無法加入。請稍後再試。,짧은 시간에 너무 많이 참가를 시도하여 참가할 수 없습니다. 잠시 후 다시 시도하세요.,"Demasiados intentos de unirse en poco tiempo. Espera un rato e inténtalo de nuevo.",محاولات انضمام كثيرة جدًا في وقت قصير. انتظر قليلاً ثم حاول مرة أخرى.,"Terlalu banyak percobaan bergabung dalam waktu singkat. Tunggu sebentar lalu coba lagi.",
+ScriptCharacterMissing,0: character name,"キャラクター「{0}」がこの PC の YMM4 にありません。
+キャラクター設定を確認してください。","The character ""{0}"" is not set up in YMM4 on this PC.
+Check the character settings.","这台电脑的 YMM4 中没有角色“{0}”。
+请检查角色设置。","這台電腦的 YMM4 中沒有角色「{0}」。
+請檢查角色設定。","이 PC의 YMM4에 캐릭터 ""{0}""이(가) 없습니다.
+캐릭터 설정을 확인하세요.","El personaje ""{0}"" no está configurado en YMM4 en este PC.
+Revisa la configuración de personajes.","الشخصية ""{0}"" غير موجودة في YMM4 على هذا الجهاز.
+تحقق من إعدادات الشخصيات.","Karakter ""{0}"" tidak ada di YMM4 pada PC ini.
+Periksa pengaturan karakter.",
+ScriptGenerateFailed,,"ボイスアイテムを追加できませんでした。
+YMM4 が別の処理をしている可能性があります。
+少し待ってからもう一度お試しください。","Could not add the voice item.
+YMM4 may be busy with another task.
+Please wait a moment and try again.","无法添加语音项目。
+YMM4 可能正在处理其他操作。
+请稍后再试。","無法新增語音項目。
+YMM4 可能正在處理其他操作。
+請稍後再試。","보이스 아이템을 추가하지 못했습니다.
+YMM4가 다른 작업 중일 수 있습니다.
+잠시 후 다시 시도하세요.","No se pudo añadir el elemento de voz.
+Es posible que YMM4 esté ocupado con otra tarea.
+Espera un momento e inténtalo de nuevo.","تعذّرت إضافة العنصر الصوتي.
+ربما يكون YMM4 مشغولاً بمهمة أخرى.
+انتظر قليلاً ثم حاول مرة أخرى.","Tidak dapat menambahkan item suara.
+YMM4 mungkin sedang sibuk.
+Tunggu sebentar lalu coba lagi.",
+RoomIdentityRejected,,"同じユーザーで別の接続がすでに部屋に入っているため、参加できませんでした。
+少し待ってからもう一度お試しください。","Could not join because another connection with the same user is already in the room.
+Please wait a moment and try again.","由于同一用户的其他连接已在房间中，无法加入。
+请稍后再试。","由於同一使用者的其他連線已在房間中，無法加入。
+請稍後再試。","같은 사용자의 다른 연결이 이미 방에 있어 참여할 수 없습니다.
+잠시 후 다시 시도하세요.","No se pudo unir porque otra conexión del mismo usuario ya está en la sala.
+Espera un momento e inténtalo de nuevo.","تعذّر الانضمام لأن اتصالاً آخر للمستخدم نفسه موجود بالفعل في الغرفة.
+انتظر قليلاً ثم حاول مرة أخرى.","Tidak dapat bergabung karena koneksi lain dari pengguna yang sama sudah ada di ruang.
+Tunggu sebentar lalu coba lagi.",
+RoomRateLimited,,"短い時間に部屋を作りすぎたため、作成できませんでした。
+しばらく待ってからもう一度お試しください。","Too many rooms were created in a short time.
+Please wait a while and try again.","短时间内创建的房间过多，无法创建。
+请稍后再试。","短時間內建立的房間過多，無法建立。
+請稍後再試。","짧은 시간에 방을 너무 많이 만들어 만들 수 없습니다.
+잠시 후 다시 시도하세요.","Se crearon demasiadas salas en poco tiempo.
+Espera un rato e inténtalo de nuevo.","تم إنشاء عدد كبير جدًا من الغرف في وقت قصير.
+انتظر قليلاً ثم حاول مرة أخرى.","Terlalu banyak ruang dibuat dalam waktu singkat.
+Tunggu sebentar lalu coba lagi.",
+RoomJoinRateLimited,,"短い時間に何度も参加を試したため、参加できませんでした。
+しばらく待ってからもう一度お試しください。","Too many join attempts in a short time.
+Please wait a while and try again.","短时间内尝试加入的次数过多，无法加入。
+请稍后再试。","短時間內嘗試加入的次數過多，無法加入。
+請稍後再試。","짧은 시간에 너무 많이 참가를 시도하여 참가할 수 없습니다.
+잠시 후 다시 시도하세요.","Demasiados intentos de unirse en poco tiempo.
+Espera un rato e inténtalo de nuevo.","محاولات انضمام كثيرة جدًا في وقت قصير.
+انتظر قليلاً ثم حاول مرة أخرى.","Terlalu banyak percobaan bergabung dalam waktu singkat.
+Tunggu sebentar lalu coba lagi.",
 KeptRoomTooLargeQuestion,,"この常設部屋は保存された編集の記録が大きくなりすぎたため読み込めません。
-最後に保存された状態に戻して再開しますか？それ以降の編集は失われます。
+最後に保存された状態に戻して再開しますか？
+それ以降の編集は失われます。
 
 「いいえ」を選ぶと部屋から退出します。","This persistent room cannot be loaded because its saved edit history has grown too large.
-Resume from the last saved state? Edits made after it will be lost.
+Resume from the last saved state?
+Edits made after it will be lost.
 
 Choose ""No"" to leave the room.","此常驻房间保存的编辑记录过大，无法读取。
-要恢复到最后保存的状态并继续吗？之后的编辑将会丢失。
+要恢复到最后保存的状态并继续吗？
+之后的编辑将会丢失。
 
 选择“否”将离开房间。","此常駐房間儲存的編輯紀錄過大，無法讀取。
-要還原到最後儲存的狀態並繼續嗎？之後的編輯將會遺失。
+要還原到最後儲存的狀態並繼續嗎？
+之後的編輯將會遺失。
 
 選擇「否」將離開房間。","이 상설 방은 저장된 편집 기록이 너무 커져서 불러올 수 없습니다.
-마지막으로 저장된 상태로 되돌려 다시 시작할까요? 그 이후의 편집은 사라집니다.
+마지막으로 저장된 상태로 되돌려 다시 시작할까요?
+그 이후의 편집은 사라집니다.
 
 ""아니요""를 선택하면 방에서 나갑니다.","Esta sala permanente no se puede cargar porque su historial de ediciones guardado es demasiado grande.
-¿Reanudar desde el último estado guardado? Se perderán las ediciones posteriores.
+¿Reanudar desde el último estado guardado?
+Se perderán las ediciones posteriores.
 
 Elige ""No"" para salir de la sala.","لا يمكن تحميل هذه الغرفة الدائمة لأن سجل التعديلات المحفوظ أصبح كبيرًا جدًا.
-هل تريد المتابعة من آخر حالة محفوظة؟ ستُفقد التعديلات التي تمت بعدها.
+هل تريد المتابعة من آخر حالة محفوظة؟
+ستُفقد التعديلات التي تمت بعدها.
 
 اختر ""لا"" لمغادرة الغرفة.","Ruang permanen ini tidak dapat dimuat karena riwayat suntingan yang tersimpan sudah terlalu besar.
-Lanjutkan dari kondisi terakhir yang tersimpan? Suntingan setelahnya akan hilang.
+Lanjutkan dari kondisi terakhir yang tersimpan?
+Suntingan setelahnya akan hilang.
 
 Pilih ""Tidak"" untuk keluar dari ruang.",
-KeptRoomDiscardFailed,,常設部屋を最後に保存された状態に戻せませんでした。少し待ってからもう一度お試しください。,Could not return the persistent room to its last saved state. Please wait a moment and try again.,无法将常驻房间恢复到最后保存的状态。请稍后再试。,無法將常駐房間還原到最後儲存的狀態。請稍後再試。,상설 방을 마지막으로 저장된 상태로 되돌리지 못했습니다. 잠시 후 다시 시도하세요.,No se pudo devolver la sala permanente a su último estado guardado. Espera un momento e inténtalo de nuevo.,تعذّر إرجاع الغرفة الدائمة إلى آخر حالة محفوظة. انتظر قليلاً ثم حاول مرة أخرى.,Tidak dapat mengembalikan ruang permanen ke kondisi terakhir yang tersimpan. Tunggu sebentar lalu coba lagi.,
-RoomTooLarge,,この常設部屋は保存された編集の記録が大きくなりすぎたため参加できません。部屋の作成者が参加して元に戻すまでお待ちください。,You cannot join this persistent room because its saved edit history has grown too large. Wait until the room's creator joins and restores it.,此常驻房间保存的编辑记录过大，无法加入。请等待房间创建者加入并恢复。,此常駐房間儲存的編輯紀錄過大，無法加入。請等待房間建立者加入並還原。,이 상설 방은 저장된 편집 기록이 너무 커져서 참가할 수 없습니다. 방을 만든 사람이 참가해 되돌릴 때까지 기다려 주세요.,No puedes unirte a esta sala permanente porque su historial de ediciones guardado es demasiado grande. Espera a que su creador entre y la restaure.,لا يمكنك الانضمام إلى هذه الغرفة الدائمة لأن سجل التعديلات المحفوظ أصبح كبيرًا جدًا. انتظر حتى ينضم منشئ الغرفة ويستعيدها.,Anda tidak dapat bergabung ke ruang permanen ini karena riwayat suntingan yang tersimpan sudah terlalu besar. Tunggu sampai pembuat ruang bergabung dan memulihkannya.,
+KeptRoomDiscardFailed,,"常設部屋を最後に保存された状態に戻せませんでした。
+少し待ってからもう一度お試しください。","Could not return the persistent room to its last saved state.
+Please wait a moment and try again.","无法将常驻房间恢复到最后保存的状态。
+请稍后再试。","無法將常駐房間還原到最後儲存的狀態。
+請稍後再試。","상설 방을 마지막으로 저장된 상태로 되돌리지 못했습니다.
+잠시 후 다시 시도하세요.","No se pudo devolver la sala permanente a su último estado guardado.
+Espera un momento e inténtalo de nuevo.","تعذّر إرجاع الغرفة الدائمة إلى آخر حالة محفوظة.
+انتظر قليلاً ثم حاول مرة أخرى.","Tidak dapat mengembalikan ruang permanen ke kondisi terakhir yang tersimpan.
+Tunggu sebentar lalu coba lagi.",
+RoomTooLarge,,"この常設部屋は保存された編集の記録が大きくなりすぎたため参加できません。
+部屋の作成者が参加して元に戻すまでお待ちください。","You cannot join this persistent room because its saved edit history has grown too large.
+Wait until the room's creator joins and restores it.","此常驻房间保存的编辑记录过大，无法加入。
+请等待房间创建者加入并恢复。","此常駐房間儲存的編輯紀錄過大，無法加入。
+請等待房間建立者加入並還原。","이 상설 방은 저장된 편집 기록이 너무 커져서 참가할 수 없습니다.
+방을 만든 사람이 참가해 되돌릴 때까지 기다려 주세요.","No puedes unirte a esta sala permanente porque su historial de ediciones guardado es demasiado grande.
+Espera a que su creador entre y la restaure.","لا يمكنك الانضمام إلى هذه الغرفة الدائمة لأن سجل التعديلات المحفوظ أصبح كبيرًا جدًا.
+انتظر حتى ينضم منشئ الغرفة ويستعيدها.","Anda tidak dapat bergabung ke ruang permanen ini karena riwayat suntingan yang tersimpan sudah terlalu besar.
+Tunggu sampai pembuat ruang bergabung dan memulihkannya.",
+SnapshotDownloadFailed,,"部屋の内容を受け取れなかったため退出しました。
+時間をおいてからもう一度参加してください。","Left the room because its contents could not be received.
+Please wait a while and join again.","由于无法接收房间内容，已退出房间。
+请稍后再重新加入。","由於無法接收房間內容，已離開房間。
+請稍後再重新加入。","방의 내용을 받을 수 없어 퇴장했습니다.
+잠시 후 다시 참가하세요.","Se salió de la sala porque no se pudo recibir su contenido.
+Espera un rato y vuelve a unirte.","تمت مغادرة الغرفة لتعذّر استلام محتواها.
+انتظر قليلاً ثم انضم مرة أخرى.","Keluar dari ruang karena isinya tidak dapat diterima.
+Tunggu sebentar lalu bergabung lagi.",
+CopyFailed,,"ほかのアプリがクリップボードを使用しているためコピーできませんでした。
+もう一度お試しください。","Could not copy because another app is using the clipboard.
+Please try again.","由于其他应用正在使用剪贴板，无法复制。
+请重试。","由於其他應用程式正在使用剪貼簿，無法複製。
+請再試一次。","다른 앱이 클립보드를 사용 중이어서 복사할 수 없습니다.
+다시 시도하세요.","No se pudo copiar porque otra aplicación está usando el portapapeles.
+Inténtalo de nuevo.","تعذّر النسخ لأن تطبيقًا آخر يستخدم الحافظة.
+حاول مرة أخرى.","Tidak dapat menyalin karena aplikasi lain sedang memakai papan klip.
+Coba lagi.",
+RecipientReceived,,済,Received,已接收,已接收,완료,Recibido,تم,Diterima,
+RecipientWaiting,,まだ,Waiting,未接收,未接收,대기,Pendiente,لم يستلم,Belum,
+ToggleRecipients,,誰が受け取ったかを表示・非表示にします,Show or hide who has received the file,显示或隐藏已接收的成员,顯示或隱藏已接收的成員,누가 받았는지 표시하거나 숨깁니다,Muestra u oculta quién ha recibido el archivo,إظهار أو إخفاء من استلم الملف,Tampilkan atau sembunyikan siapa yang sudah menerima file,
+LinkProject,,紐づける,Link,关联,連結,연결,Vincular,ربط,Tautkan,
+LinkProjectTip,,部屋の内容をプロジェクトファイルに保存し、次に参加したときも同じファイルを使います,Saves the room to a project file and uses the same file the next time you join,将房间内容保存到项目文件，下次加入时继续使用该文件,將房間內容儲存至專案檔，下次加入時繼續使用該檔案,방 내용을 프로젝트 파일에 저장하고 다음에 참가할 때도 같은 파일을 사용합니다,Guarda la sala en un archivo de proyecto y usa el mismo archivo la próxima vez que te unas,يحفظ محتوى الغرفة في ملف مشروع ويستخدم الملف نفسه عند الانضمام لاحقًا,Menyimpan isi ruang ke file proyek dan memakai file yang sama saat bergabung lagi,
+LinkedProjectLabel,,プロジェクト,Project,项目,專案,프로젝트,Proyecto,المشروع,Proyek,
+NoLinkedProject,,紐づけなし,Not linked,未关联,未連結,연결 안 됨,Sin vincular,غير مرتبط,Belum ditautkan,
+LinkProjectConfirm,0: file name,"「{0}」に部屋の今の内容を上書き保存して紐づけます。
+
+よろしいですか？","""{0}"" will be overwritten with the current contents of the room and linked.
+
+Continue?","将用房间的当前内容覆盖“{0}”并进行关联。
+
+是否继续？","將以房間目前的內容覆寫「{0}」並進行連結。
+
+是否繼續？","""{0}""에 방의 현재 내용을 덮어써서 저장하고 연결합니다.
+
+계속하시겠습니까?","Se sobrescribirá ""{0}"" con el contenido actual de la sala y se vinculará.
+
+¿Continuar?","سيتم استبدال محتوى ""{0}"" بالمحتوى الحالي للغرفة وربطه.
+
+هل تريد المتابعة؟","""{0}"" akan ditimpa dengan isi ruang saat ini lalu ditautkan.
+
+Lanjutkan?",
+LinkAfterSync,,同期が終わってからもう一度お試しください。,Please try again after syncing finishes.,请在同步完成后重试。,請在同步完成後再試一次。,동기화가 끝난 후 다시 시도해 주세요.,Inténtalo de nuevo cuando termine la sincronización.,يرجى المحاولة مرة أخرى بعد انتهاء المزامنة.,Silakan coba lagi setelah sinkronisasi selesai.,
+LinkProjectFailed,,"プロジェクトファイルに保存できなかったため、紐づけできませんでした。
+保存先を確認してください。","Could not link because the project file could not be saved.
+Please check the save location.","无法保存项目文件，因此未能关联。
+请检查保存位置。","無法儲存專案檔，因此未能連結。
+請檢查儲存位置。","프로젝트 파일을 저장할 수 없어 연결하지 못했습니다.
+저장 위치를 확인해 주세요.","No se pudo vincular porque no se pudo guardar el archivo de proyecto.
+Comprueba la ubicación.","تعذر الربط لأنه لم يمكن حفظ ملف المشروع.
+يرجى التحقق من موقع الحفظ.","Tidak dapat menautkan karena file proyek tidak bisa disimpan.
+Periksa lokasi penyimpanan.",
+ProjectFileFilter,,YMM4プロジェクト (*.ymmp)|*.ymmp,YMM4 project (*.ymmp)|*.ymmp,YMM4项目 (*.ymmp)|*.ymmp,YMM4專案 (*.ymmp)|*.ymmp,YMM4 프로젝트 (*.ymmp)|*.ymmp,Proyecto de YMM4 (*.ymmp)|*.ymmp,مشروع YMM4 (*.ymmp)|*.ymmp,Proyek YMM4 (*.ymmp)|*.ymmp,
+LinkedSyncConfirm,,"部屋の内容を読み込み、今のタイムラインと置き換えます。
+違いがあれば、読み込んだあとに見比べて自分の変更を残せます。
+
+よろしいですか？","The room will be loaded and replace the current timeline.
+If there are differences, you can compare them afterward and keep your changes.
+
+Continue?","将加载房间内容并替换当前时间轴。
+如有差异，加载后可以进行比较并保留自己的更改。
+
+是否继续？","將載入房間內容並取代目前的時間軸。
+如有差異，載入後可以比較並保留自己的變更。
+
+是否繼續？","방 내용을 불러와 현재 타임라인과 바꿉니다.
+차이가 있으면 불러온 뒤 비교하여 내 변경을 남길 수 있습니다.
+
+계속하시겠습니까?","Se cargará la sala y reemplazará la línea de tiempo actual.
+Si hay diferencias, podrás compararlas después y conservar tus cambios.
+
+¿Continuar?","سيتم تحميل الغرفة واستبدال المخطط الزمني الحالي.
+إذا وُجدت اختلافات فيمكنك مقارنتها بعد ذلك والاحتفاظ بتغييراتك.
+
+هل تريد المتابعة؟","Isi ruang akan dimuat dan menggantikan linimasa saat ini.
+Jika ada perbedaan, Anda bisa membandingkannya setelah itu dan mempertahankan perubahan Anda.
+
+Lanjutkan?",
+JoinMergeConfirm,,"今のタイムラインのアイテムを、部屋の内容に統合しますか？
+
+統合しない場合は、今のアイテムがすべて削除されます。
+タイムラインは部屋の内容に置き換わります。
+
+キャンセルすると、部屋には入りません。","Merge the items on your current timeline into the room?
+
+If you do not merge, all of your current items will be deleted.
+The timeline will be replaced with the room's contents.
+
+If you cancel, you will not join the room.","要将当前时间轴上的项目合并到房间中吗？
+
+如果不合并，当前的所有项目都会被删除。
+时间轴将替换为房间的内容。
+
+如果取消，则不会加入房间。","要將目前時間軸上的項目合併到房間中嗎？
+
+如果不合併，目前的所有項目都會被刪除。
+時間軸將取代為房間的內容。
+
+如果取消，則不會加入房間。","현재 타임라인의 아이템을 방에 병합하시겠습니까?
+
+병합하지 않으면 현재 아이템이 모두 삭제됩니다.
+타임라인은 방의 내용으로 바뀝니다.
+
+취소하면 방에 들어가지 않습니다.","¿Combinar los elementos de tu línea de tiempo actual con la sala?
+
+Si no los combinas, se eliminarán todos tus elementos actuales.
+La línea de tiempo se reemplazará por el contenido de la sala.
+
+Si cancelas, no entrarás en la sala.","هل تريد دمج عناصر المخطط الزمني الحالي في الغرفة؟
+
+إذا لم تدمجها، فستُحذف كل عناصرك الحالية.
+وسيُستبدل المخطط الزمني بمحتوى الغرفة.
+
+إذا ألغيت، فلن تنضم إلى الغرفة.","Gabungkan item di timeline Anda saat ini ke ruang?
+
+Jika tidak digabungkan, semua item Anda saat ini akan dihapus.
+Timeline akan diganti dengan isi ruang.
+
+Jika dibatalkan, Anda tidak akan masuk ke ruang.",
+MergeNothing,,統合できる違いはありませんでした。,There were no differences to merge.,没有可以合并的差异。,沒有可以合併的差異。,병합할 차이가 없습니다.,No había diferencias que combinar.,لا توجد اختلافات يمكن دمجها.,Tidak ada perbedaan yang dapat digabungkan.,
+MergeTitle,,プロジェクト統合,Project merge,项目合并,專案合併,프로젝트 병합,Combinación de proyectos,دمج المشروع,Penggabungan proyek,
+MergeSummary,"0: from mine, 1: from room, 2: conflicts",自分 {0}件・部屋 {1}件（競合 {2}件）,"Mine {0}, room {1} (conflicts {2})",我的 {0} 项・房间 {1} 项（冲突 {2} 项）,我的 {0} 項・房間 {1} 項（衝突 {2} 項）,내 것 {0}개・방 {1}개 (충돌 {2}개),"Míos {0}, sala {1} (conflictos {2})",لي {0}، الغرفة {1} (تعارضات {2}),"Milik saya {0}, ruang {1} (konflik {2})",
+MergeMine,,自分,Mine,我的,我的,내 것,Mío,لي,Milik saya,
+MergeRoom,,部屋,Room,房间,房間,방,Sala,الغرفة,Ruang,
+MergeAllMine,,すべて自分のものを使います,Uses all of mine,全部使用我的,全部使用我的,모두 내 것을 사용합니다,Usa todo lo mío,يستخدم كل ما لدي,Memakai semua milik saya,
+MergeAllRoom,,すべて部屋のものを使います,Uses everything from the room,全部使用房间的,全部使用房間的,모두 방의 것을 사용합니다,Usa todo lo de la sala,يستخدم كل ما في الغرفة,Memakai semua dari ruang,
+MergeItem,,アイテム,Item,项目,項目,아이템,Elemento,العنصر,Item,
+MergeNone,,なし,None,无,無,없음,Ninguno,لا شيء,Tidak ada,
+MergeOn,,オン,On,开,開,켬,Activado,تشغيل,Aktif,
+MergeOff,,オフ,Off,关,關,끔,Desactivado,إيقاف,Nonaktif,
+MergeCount,0: count,{0}個,{0} items,{0}个,{0}個,{0}개,{0} elementos,{0} عناصر,{0} item,
+MergeDetails,,詳細設定,Detailed settings,详细设置,詳細設定,상세 설정,Ajustes detallados,إعدادات تفصيلية,Pengaturan rinci,
+MergeContentDiffers,,中身が違う,Contents differ,内容不同,內容不同,내용이 다름,Contenido distinto,المحتوى مختلف,Isi berbeda,
+MergeNotAllowed,,この部屋では権限がないため選べません,You do not have permission for this in this room,您在此房间没有权限，无法选择,您在此房間沒有權限，無法選擇,이 방에서는 권한이 없어 선택할 수 없습니다,No tienes permiso para esto en esta sala,ليس لديك إذن لذلك في هذه الغرفة,Anda tidak punya izin untuk ini di ruang ini,
+MergeCloseConfirm,,"自分の変更を部屋に入れずに閉じます。
+
+よろしいですか？",Close without bringing your changes into the room?,"将不把自己的更改带入房间并关闭。
+
+是否继续？","將不把自己的變更帶入房間並關閉。
+
+是否繼續？","내 변경을 방에 반영하지 않고 닫습니다.
+
+계속하시겠습니까?",¿Cerrar sin llevar tus cambios a la sala?,هل تريد الإغلاق دون نقل تغييراتك إلى الغرفة؟,Tutup tanpa membawa perubahan Anda ke ruang?,
+MergeSkipped,0: count,{0}件は、ほかの人が編集中か、すでに削除されているため反映できませんでした。,{0} changes could not be applied because someone is editing the item or it was already deleted.,有 {0} 项因他人正在编辑或已被删除而无法应用。,有 {0} 項因他人正在編輯或已被刪除而無法套用。,{0}개는 다른 사람이 편집 중이거나 이미 삭제되어 반영하지 못했습니다.,No se pudieron aplicar {0} cambios porque alguien está editando el elemento o ya se eliminó.,تعذر تطبيق {0} من التغييرات لأن شخصًا ما يحرر العنصر أو لأنه حُذف بالفعل.,{0} perubahan tidak dapat diterapkan karena item sedang diedit orang lain atau sudah dihapus.,
+MergeAfterSync,,"部屋と同期しているところです。
+終わってからもう一度適用してください。","Still syncing with the room.
+Apply again when it finishes.","正在与房间同步。
+请在完成后重新应用。","正在與房間同步。
+請在完成後重新套用。","방과 동기화 중입니다.
+끝난 뒤 다시 적용해 주세요.","Aún se está sincronizando con la sala.
+Vuelve a aplicar cuando termine.","ما زالت المزامنة مع الغرفة جارية.
+طبّق مرة أخرى بعد انتهائها.","Masih menyinkronkan dengan ruang.
+Terapkan lagi setelah selesai.",
+MergeRoomChanged,0: count,"確認している間に部屋の内容が変わりました。
+{0}件をもう一度確認してください。","The room changed while you were reviewing.
+Please check {0} items again.","确认期间房间内容已更改。
+请重新确认 {0} 项。","確認期間房間內容已變更。
+請重新確認 {0} 項。","확인하는 동안 방의 내용이 바뀌었습니다.
+{0}개를 다시 확인해 주세요.","La sala cambió mientras revisabas.
+Vuelve a comprobar {0} elementos.","تغيرت الغرفة أثناء المراجعة.
+يرجى التحقق من {0} من العناصر مرة أخرى.","Ruang berubah saat Anda meninjau.
+Periksa lagi {0} item.",
+MergeFailed,,部屋に反映できませんでした。,Could not apply the changes to the room.,无法将更改应用到房间。,無法將變更套用到房間。,방에 반영하지 못했습니다.,No se pudieron aplicar los cambios a la sala.,تعذر تطبيق التغييرات على الغرفة.,Perubahan tidak dapat diterapkan ke ruang.,
+MergePrevious,,前の違いへ移ります,Goes to the previous difference,转到上一处差异,移至上一處差異,이전 차이로 이동합니다,Va a la diferencia anterior,ينتقل إلى الاختلاف السابق,Pindah ke perbedaan sebelumnya,
+MergeNext,,次の違いへ移ります,Goes to the next difference,转到下一处差异,移至下一處差異,다음 차이로 이동합니다,Va a la diferencia siguiente,ينتقل إلى الاختلاف التالي,Pindah ke perbedaan berikutnya,

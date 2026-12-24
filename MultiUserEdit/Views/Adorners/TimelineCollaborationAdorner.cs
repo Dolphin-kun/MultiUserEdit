@@ -1,6 +1,5 @@
 ﻿using MultiUserEdit.Commons;
 using MultiUserEdit.Commons.Models;
-using System.Globalization;
 using System.Windows;
 using System.Windows.Documents;
 using System.Windows.Media;
@@ -29,7 +28,6 @@ namespace MultiUserEdit.Views.Adorners
 
         private readonly CollaborationSession _session;
         private readonly DispatcherTimer _refreshTimer;
-        private readonly Typeface _typeface = new("Yu Gothic UI");
 
         public TimelineCollaborationAdorner(UIElement adornedElement, CollaborationSession session)
             : base(adornedElement)
@@ -107,13 +105,6 @@ namespace MultiUserEdit.Views.Adorners
             InvalidateVisual();
         }
 
-        private sealed class ChangeObserver<T>(Action onChanged) : IObserver<T>
-        {
-            public void OnCompleted() { }
-            public void OnError(Exception error) { }
-            public void OnNext(T value) => onChanged();
-        }
-
         private TimelineViewModel? subscribedViewModel;
         private IDisposable? zoomSubscription;
         private IDisposable? viewportSubscription;
@@ -162,9 +153,9 @@ namespace MultiUserEdit.Views.Adorners
 
             if (_session.Scenes == null) return;
 
-            var timelineViewModel = FindTimelineViewModel();
+            var timelineViewModel = DisplayedTimeline.FindViewModel(AdornedElement);
             SubscribeViewportChanges(timelineViewModel);
-            var displayedTimelineIndex = GetDisplayedTimelineIndex(timelineViewModel);
+            var displayedTimelineIndex = DisplayedTimeline.GetIndex(_session, timelineViewModel);
             if (displayedTimelineIndex < 0) return;
 
             var dpi = VisualTreeHelper.GetDpi(this).PixelsPerDip;
@@ -191,21 +182,21 @@ namespace MultiUserEdit.Views.Adorners
             {
                 if (participant.UserId == localUserId) continue;
                 if (participant.Status == UserStatus.Disconnected) continue;
-                if (displayedTimelineIndex != AnyTimelineIndex && participant.CurrentTimelineIndex != displayedTimelineIndex) continue;
+                if (participant.CurrentTimelineIndex != displayedTimelineIndex) continue;
 
                 var frame = GetDisplayFrame(participant, participant.CurrentTimelineIndex);
                 var x = frame * zoom / 100.0 - scrollX;
                 if (x < 0 || x > RenderSize.Width) continue;
 
                 var opacity = participant.Status == UserStatus.Away ? AwayOpacity : 1.0;
-                var brush = CreateBrush(participant.ThemeColor, opacity);
+                var brush = AdornerDrawing.CreateBrush(participant.ThemeColor, opacity);
                 var pen = new Pen(brush, 2);
                 pen.Freeze();
 
                 drawingContext.DrawLine(pen, new Point(x, 0), new Point(x, RenderSize.Height));
 
                 var label = participant.Status == UserStatus.Away ? string.Format(Texts.UserAway, participant.UserName) : participant.UserName;
-                drawingContext.DrawText(CreateText(label, 12, brush, dpi), new Point(x + 4, 4));
+                drawingContext.DrawText(AdornerDrawing.CreateText(label, 12, brush, dpi), new Point(x + 4, 4));
             }
         }
 
@@ -342,7 +333,7 @@ namespace MultiUserEdit.Views.Adorners
 
             foreach (var (owner, rects) in byOwner)
             {
-                var brush = CreateBrush(owner.ThemeColor, 1.0);
+                var brush = AdornerDrawing.CreateBrush(owner.ThemeColor, 1.0);
                 var pen = new Pen(brush, 2);
                 pen.Freeze();
 
@@ -355,7 +346,7 @@ namespace MultiUserEdit.Views.Adorners
                     var top = group.Min(r => r.Top);
                     var left = group.Where(r => r.Top <= top + 0.5).Min(r => r.Left);
 
-                    var text = CreateText(string.Format(Texts.UserOperating, owner.UserName), 11, GetReadableForeground(owner.ThemeColor), dpi);
+                    var text = AdornerDrawing.CreateText(string.Format(Texts.UserOperating, owner.UserName), 11, AdornerDrawing.GetReadableForeground(owner.ThemeColor), dpi);
                     var tagHeight = text.Height + 2;
                     var tagTop = top - tagHeight >= 0 ? top - tagHeight : top;
                     var tag = new Rect(left, tagTop, text.Width + 8, tagHeight);
@@ -475,51 +466,5 @@ namespace MultiUserEdit.Views.Adorners
             }
         }
 
-        private TimelineViewModel? FindTimelineViewModel()
-        {
-            DependencyObject? current = AdornedElement;
-            while (current != null)
-            {
-                if (current is FrameworkElement { DataContext: TimelineViewModel timelineViewModel }) return timelineViewModel;
-                current = VisualTreeHelper.GetParent(current);
-            }
-            return null;
-        }
-
-        private const int AnyTimelineIndex = int.MaxValue;
-
-        private int GetDisplayedTimelineIndex(TimelineViewModel? timelineViewModel)
-        {
-            var timelines = _session.Scenes?.Timelines;
-            if (timelines == null) return -1;
-
-            var shownItem = timelineViewModel?.Items.FirstOrDefault()?.Item;
-            if (shownItem != null)
-            {
-                for (var i = 0; i < timelines.Count; i++)
-                {
-                    if (timelines[i].Items.Contains(shownItem)) return i;
-                }
-            }
-
-            var emptyIndexes = Enumerable.Range(0, timelines.Count).Where(i => timelines[i].Items.Count == 0).Take(2).ToList();
-            return emptyIndexes.Count == 1 ? emptyIndexes[0] : AnyTimelineIndex;
-        }
-
-        private FormattedText CreateText(string text, double size, Brush brush, double dpi) =>
-            new(text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, _typeface, size, brush, dpi);
-
-        private static SolidColorBrush CreateBrush(Color color, double opacity)
-        {
-            var brush = new SolidColorBrush(color) { Opacity = opacity };
-            brush.Freeze();
-            return brush;
-        }
-
-        private static SolidColorBrush GetReadableForeground(Color background)
-        {
-            var luminance = (0.299 * background.R + 0.587 * background.G + 0.114 * background.B) / 255.0;
-            return luminance > 0.6 ? Brushes.Black : Brushes.White;
-        }
     }
 }

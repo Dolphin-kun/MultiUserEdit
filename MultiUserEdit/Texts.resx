@@ -67,7 +67,6 @@
 <data name="DefaultUserName" xml:space="preserve"><value>ユーザー</value></data>
 <data name="Collaborator" xml:space="preserve"><value>共同編集相手</value></data>
 <data name="OtherParticipant" xml:space="preserve"><value>ほかの参加者</value></data>
-<data name="ThisUser" xml:space="preserve"><value>指定ユーザー</value></data>
 <data name="Me" xml:space="preserve"><value>自分</value></data>
 <data name="Honorific" xml:space="preserve"><value>{0} さん</value></data>
 <data name="ListSeparator" xml:space="preserve"><value>、</value></data>
@@ -77,11 +76,8 @@
 <data name="Restricted" xml:space="preserve"><value>制限中</value></data>
 <data name="On" xml:space="preserve"><value>オン</value></data>
 <data name="Off" xml:space="preserve"><value>オフ</value></data>
-<data name="OK" xml:space="preserve"><value>決定</value></data>
+<data name="OK" xml:space="preserve"><value>OK</value></data>
 <data name="Apply" xml:space="preserve"><value>適用</value></data>
-<data name="Cancel" xml:space="preserve"><value>キャンセル</value></data>
-<data name="Yes" xml:space="preserve"><value>はい</value></data>
-<data name="No" xml:space="preserve"><value>いいえ</value></data>
 <data name="Close" xml:space="preserve"><value>閉じる</value></data>
 <data name="Add" xml:space="preserve"><value>追加</value></data>
 <data name="Delete" xml:space="preserve"><value>削除</value></data>
@@ -89,6 +85,7 @@
 <data name="Refresh" xml:space="preserve"><value>更新</value></data>
 <data name="StatusOnline" xml:space="preserve"><value>オンライン</value></data>
 <data name="StatusAway" xml:space="preserve"><value>離席中</value></data>
+<data name="StatusMerging" xml:space="preserve"><value>プロジェクト統合中</value></data>
 <data name="StatusDisconnected" xml:space="preserve"><value>接続切れ</value></data>
 <data name="StatusOffline" xml:space="preserve"><value>オフライン</value></data>
 <data name="UserAway" xml:space="preserve"><value>{0} (離席中)</value></data>
@@ -114,22 +111,44 @@
 <data name="KeptRoomLabel" xml:space="preserve"><value>常設部屋</value></data>
 <data name="KeptRoomTip" xml:space="preserve"><value>ホストがいなくても続けられる部屋で、最後に使われてから30日で削除されます（1人3部屋まで）</value></data>
 <data name="DeleteKeptRoom" xml:space="preserve"><value>常設部屋を削除</value></data>
-<data name="DeleteKeptRoomConfirm" xml:space="preserve"><value>この常設部屋を削除します。サーバーに保存された内容は消え、参加中の人も退出になります。よろしいですか？</value></data>
+<data name="DeleteKeptRoomConfirm" xml:space="preserve"><value>この常設部屋を削除します。
+サーバーに保存された内容は消え、参加中の人も退出になります。
+
+よろしいですか？</value></data>
 <data name="UntitledProject" xml:space="preserve"><value>無題のプロジェクト</value></data>
 <data name="KeptRoomHistoryTip" xml:space="preserve"><value>参加したことのある常設部屋から選んで参加します</value></data>
 <data name="NoKeptRoomHistory" xml:space="preserve"><value>参加したことのある常設部屋はまだありません</value></data>
 <data name="KeptRoomMenuTip" xml:space="preserve"><value>常設部屋を以前の状態に戻したり、削除したりします</value></data>
+<data name="OverwriteRoom" xml:space="preserve"><value>自分の状態で部屋を上書き</value></data>
+<data name="OverwriteRoomTip" xml:space="preserve"><value>ほかの人と表示がずれたときに、部屋の内容を自分の状態に揃えます</value></data>
+<data name="OverwriteRoomConfirm" xml:space="preserve"><value>部屋の内容を、自分のタイムラインの状態で上書きします。
+参加中の全員の内容も置き換わります。
+自分の画面にないほかの人の編集は消えます。
+
+実行してもよろしいですか？</value></data>
+<data name="RoomOverwritten" xml:space="preserve"><value>部屋の内容を自分の状態で上書きしました。</value></data>
+<data name="OverwriteRoomFailed" xml:space="preserve"><value>部屋の内容を上書きできませんでした。
+少し待ってからもう一度お試しください。</value></data>
+<data name="RoomOverwrittenByHost" xml:space="preserve"><value>ホストが部屋の内容を自分の状態に揃えました。</value></data>
 <data name="RestoreKeptRoom" xml:space="preserve"><value>以前の状態に戻す</value></data>
-<data name="RestoreKeptRoomConfirm" xml:space="preserve"><value>プロジェクトを {0} の状態に戻します。参加中の全員の内容も置き換わります。今の状態も履歴に残るので、あとで元に戻せます。よろしいですか？</value></data>
+<data name="RestoreKeptRoomConfirm" xml:space="preserve"><value>プロジェクトを {0} の状態に戻します。
+参加中の全員の内容も置き換わります。
+今の状態も履歴に残るので、あとで元に戻せます。
+
+よろしいですか？</value></data>
 <data name="NoKeptRoomSnapshots" xml:space="preserve"><value>戻せる以前の状態はまだありません</value></data>
 <data name="KeptRoomRestored" xml:space="preserve"><value>持ち主がプロジェクトを {0} の状態に戻しました。</value></data>
-<data name="RestoreFailed" xml:space="preserve"><value>以前の状態に戻せませんでした。少し待ってからもう一度お試しください。</value></data>
-<data name="RoomKeptLimit" xml:space="preserve"><value>常設部屋は1人3部屋までです。使わなくなった常設部屋に入って「常設部屋を削除」を押してから作成してください。最後に使われてから30日たった常設部屋は自動で削除されます。</value></data>
+<data name="RestoreFailed" xml:space="preserve"><value>以前の状態に戻せませんでした。
+少し待ってからもう一度お試しください。</value></data>
+<data name="RoomKeptLimit" xml:space="preserve"><value>常設部屋は1人3部屋までです。
+使わなくなった常設部屋に入って「常設部屋を削除」を押してから作成してください。
+最後に使われてから30日たった常設部屋は自動で削除されます。</value></data>
 <data name="CreateRoom" xml:space="preserve"><value>部屋を作成</value></data>
 <data name="JoinExistingRoom" xml:space="preserve"><value>既存の部屋に参加</value></data>
 <data name="JoinFromClipboard" xml:space="preserve"><value>クリップボードのリンクから参加</value></data>
 <data name="Join" xml:space="preserve"><value>参加</value></data>
 <data name="SyncDataTip" xml:space="preserve"><value>タイムラインの内容をホストの状態に揃え直します</value></data>
+<data name="ReconnectingNotice" xml:space="preserve"><value>再接続中…つながるまで編集はほかの人に届きません</value></data>
 <data name="SyncingNotice" xml:space="preserve"><value>同期中…</value></data>
 <data name="UnloadableItemLabel" xml:space="preserve"><value>読み込めないアイテム</value></data>
 <data name="Disconnect" xml:space="preserve"><value>退出する</value></data>
@@ -157,6 +176,7 @@
 <data name="ColumnSender" xml:space="preserve"><value>送信者</value></data>
 <data name="ColumnFileName" xml:space="preserve"><value>ファイル名</value></data>
 <data name="ColumnSize" xml:space="preserve"><value>サイズ</value></data>
+<data name="ColumnRecipients" xml:space="preserve"><value>受け取った人</value></data>
 <data name="ColumnAction" xml:space="preserve"><value>操作</value></data>
 <data name="DeleteFile" xml:space="preserve"><value>ファイルを削除</value></data>
 <data name="OperationRules" xml:space="preserve"><value>操作ルール</value></data>
@@ -192,10 +212,6 @@
 <data name="CannotEditOthersProfile" xml:space="preserve"><value>他の参加者のプロフィールは編集できません。</value></data>
 <data name="Permission" xml:space="preserve"><value>権限</value></data>
 <data name="PermissionPreset" xml:space="preserve"><value>権限プリセット</value></data>
-<data name="FullEditDetail" xml:space="preserve"><value>フル編集 (全操作を許可)</value></data>
-<data name="StandardEditDetail" xml:space="preserve"><value>標準編集 (シーン削除等の操作制限)</value></data>
-<data name="ReadOnlyDetail" xml:space="preserve"><value>閲覧専用 (編集不可・閲覧のみ)</value></data>
-<data name="LiveMirrorDetail" xml:space="preserve"><value>ライブミラーリング (ホスト画面・再生完全同期)</value></data>
 <data name="CustomizeRules" xml:space="preserve"><value>詳細ルールのカスタマイズ</value></data>
 <data name="AllowAddItems" xml:space="preserve"><value>アイテムの追加を許可</value></data>
 <data name="AllowDeleteItems" xml:space="preserve"><value>アイテムの削除を許可</value></data>
@@ -205,7 +221,6 @@
 <data name="AllowAddScenes" xml:space="preserve"><value>シーン（タイムライン）の追加を許可</value></data>
 <data name="AllowDeleteScenes" xml:space="preserve"><value>シーン（タイムライン）の削除を許可</value></data>
 <data name="AllowSendFiles" xml:space="preserve"><value>素材ファイルの送信を許可</value></data>
-<data name="AutoFollowHost" xml:space="preserve"><value>ホストのシーク位置・画面に自動追従する</value></data>
 <data name="Kick" xml:space="preserve"><value>キック</value></data>
 <data name="SyncFromThisUser" xml:space="preserve"><value>この人の状態で同期</value></data>
 <data name="KickConfirmProfile" xml:space="preserve"><value>「{0}」を部屋から退出させますか？</value></data>
@@ -220,6 +235,8 @@
 <data name="Timeline" xml:space="preserve"><value>タイムライン</value></data>
 <data name="ShowOperatorName" xml:space="preserve"><value>操作中のアイテムに名前を表示する</value></data>
 <data name="ShowOperatorNameHint" xml:space="preserve"><value>オフにするとほかの参加者が操作中のアイテムを枠の色だけで示します</value></data>
+<data name="SharePointer" xml:space="preserve"><value>タイムラインのカーソルを共有する</value></data>
+<data name="SharePointerHint" xml:space="preserve"><value>オフにすると自分のカーソルを送らず、ほかの参加者のカーソルも表示しません</value></data>
 <data name="FileSharingCache" xml:space="preserve"><value>ファイル共有・キャッシュ</value></data>
 <data name="ReceivedFileStorage" xml:space="preserve"><value>受信ファイルの保存形式</value></data>
 <data name="TemporaryStorage" xml:space="preserve"><value>セッション中一時保存 (終了時に自動消去)</value></data>
@@ -230,25 +247,22 @@
 <data name="ConfirmLargeReceiveTip" xml:space="preserve"><value>大きいファイルが送られてきたとき、受け取るかどうかを先に確認します</value></data>
 <data name="ConfirmSize" xml:space="preserve"><value>確認するサイズ</value></data>
 <data name="MBOrMore" xml:space="preserve"><value>MB 以上</value></data>
+<data name="GBOrMore" xml:space="preserve"><value>GB 以上</value></data>
+<data name="ReceiveLimitLabel" xml:space="preserve"><value>受け取る前に必ず確認するサイズ</value></data>
+<data name="ReceiveLimitTip" xml:space="preserve"><value>上の確認がオフでも、このサイズ以上のファイルは受け取る前に確認します</value></data>
+<data name="RelayLimitLabel" xml:space="preserve"><value>中継サーバー経由で送る前に確認するサイズ</value></data>
+<data name="RelayLimitTip" xml:space="preserve"><value>直接送信できないとき、このサイズ以上のファイルは中継サーバー経由で送ってよいか確認します</value></data>
 <data name="SendLimits" xml:space="preserve"><value>送信の制限</value></data>
 <data name="ConfirmBeforeSend" xml:space="preserve"><value>素材ファイルを送信する前に確認メッセージを表示する</value></data>
 <data name="ConfirmBeforeSendTip" xml:space="preserve"><value>他のユーザーに動画・画像・音声等のファイルが自動送信される前に確認ダイアログを表示します</value></data>
 <data name="UseDirectTransfer" xml:space="preserve"><value>大きいファイルは参加者どうしで直接送る（WebRTC）</value></data>
 <data name="UseDirectTransferTip" xml:space="preserve"><value>4MB以上のファイルを中継サーバーを通さずに直接送ります（相手にIPアドレスが伝わります）</value></data>
-<data name="DirectTransferAskTitle" xml:space="preserve"><value>ファイルの送り方</value></data>
-<data name="DirectTransferAskMessage" xml:space="preserve"><value>大きいファイル（4MB以上）を参加者どうしで直接送りますか？
+<data name="LargeFileRelayConfirm" xml:space="preserve"><value>「{0}」（{1}）は大きいファイルですが、直接送信を使えません。
 
-はい（おすすめ）：直接送信（WebRTC）
-速く送れて、中継サーバーの負担も減ります。直接送るため、相手にあなたのIPアドレスが伝わります。
-直接つながらない場合は自動で中継サーバー経由になります（1GB以上のファイルを除く）。
+中継サーバー経由でも送れます。
+時間がかかり、その間はほかの通信も遅くなることがあります。
 
-いいえ：すべて中継サーバー経由
-IPアドレスは相手に伝わりませんが、大きいファイルは時間がかかります。1GB以上のファイルは送受信できなくなります。
-
-あとから「設定」→「ファイル」で変更できます。</value></data>
-<data name="LargeFileNoDirectPeer" xml:space="preserve"><value>1GB以上のファイルは直接送信でのみ送ります。次の素材は、直接送信を使えない参加者には送れませんでした（相手が直接送信をオフにしているか、古いバージョンを使っている可能性があります）。</value></data>
-<data name="LargeFileDirectDisabled" xml:space="preserve"><value>1GB以上のファイルは直接送信でのみ送れます。次の素材を送るには、「設定」→「ファイル」で直接送信をオンにして、部屋に入り直してください。</value></data>
-<data name="LargeFileDirectFailed" xml:space="preserve"><value>1GB以上のファイルのため直接送信を試みましたが、相手とつながらなかったか途中で切れたため、送信できませんでした。</value></data>
+中継サーバー経由で送りますか？</value></data>
 <data name="ShareableExtensions" xml:space="preserve"><value>共有可能な拡張子</value></data>
 <data name="SelectAll" xml:space="preserve"><value>すべて選択</value></data>
 <data name="DeselectAll" xml:space="preserve"><value>すべて解除</value></data>
@@ -286,30 +300,38 @@ IPアドレスは相手に伝わりませんが、大きいファイルは時間
 <data name="FilesIdle" xml:space="preserve"><value>送受信はありません</value></data>
 <data name="MoreItems" xml:space="preserve"><value>（ほか {0} 件）</value></data>
 <data name="CancelReceiveConfirm" xml:space="preserve"><value>「{0}」の受け取りを中止します。
+
 よろしいですか？</value></data>
 <data name="CancelReceiveTitle" xml:space="preserve"><value>受け取りの中止</value></data>
 <data name="ClearAllConfirm" xml:space="preserve"><value>受信した素材ファイルをすべて削除します。
+
 よろしいですか？</value></data>
 <data name="ClearAllTitle" xml:space="preserve"><value>全消去の確認</value></data>
 <data name="CannotChangeItemTitle" xml:space="preserve"><value>アイテムを変更できません</value></data>
-<data name="CannotChangeItemMessage" xml:space="preserve"><value>ホストの設定により、この部屋ではアイテムの移動や編集ができません。
+<data name="CannotChangeItemMessage" xml:space="preserve"><value>この変更は、ホストの設定で許可されていません。
 変更はホストの状態に戻されます。</value></data>
 <data name="SyncAllConfirm" xml:space="preserve"><value>参加者全員のタイムラインを、自分のタイムラインの状態で上書きします。
+
 実行してもよろしいですか？</value></data>
 <data name="DeepLinkRegistered" xml:space="preserve"><value>Webディープリンク (ymm4-multi-user-edit://) をWindowsに登録しました。</value></data>
 <data name="RegisterDone" xml:space="preserve"><value>登録完了</value></data>
 <data name="DeepLinkUnregistered" xml:space="preserve"><value>Webディープリンク (ymm4-multi-user-edit://) の登録を解除しました。</value></data>
 <data name="UnregisterDone" xml:space="preserve"><value>解除完了</value></data>
-<data name="KickConfirm" xml:space="preserve"><value>{0} を部屋からキックしてもよろしいですか？</value></data>
-<data name="KickConfirmTitle" xml:space="preserve"><value>キックの確認</value></data>
 <data name="SceneUnavailableTitle" xml:space="preserve"><value>シーンを用意できませんでした</value></data>
 <data name="SceneUnavailableLead" xml:space="preserve"><value>以下のシーンを、この環境に用意できませんでした。</value></data>
 <data name="SceneUnavailableNote" xml:space="preserve"><value>そのシーンの内容は表示されません。</value></data>
 <data name="SyncFromConfirm" xml:space="preserve"><value>現在のタイムライン上のアイテムをすべて削除して、{0} の状態と同期します。
+
 よろしいですか？</value></data>
 <data name="PeerSyncedData" xml:space="preserve"><value>{0} がデータの同期を実行しました。</value></data>
-<data name="InitialSyncConfirm" xml:space="preserve"><value>部屋に参加するため、現在のタイムライン上のアイテムをすべて削除してホストの状態と同期します。
-削除して同期を開始してもよろしいですか？</value></data>
+<data name="InitialSyncConfirm" xml:space="preserve"><value>部屋に参加すると、ホストの状態と同期します。
+現在のタイムライン上のアイテムはすべて削除されます。
+
+同期を開始しますか？</value></data>
+<data name="KeptRoomSyncConfirm" xml:space="preserve"><value>部屋に保存されている最新の内容を受け取り直します。
+現在のタイムラインは、その内容に置き換わります。
+
+同期を開始しますか？</value></data>
 <data name="InitialSyncTitle" xml:space="preserve"><value>初期同期の確認</value></data>
 <data name="SceneDefaultName" xml:space="preserve"><value>シーン{0}</value></data>
 <data name="MediaNotReceivedTitle" xml:space="preserve"><value>動画・音声ファイルを受信できませんでした</value></data>
@@ -347,6 +369,13 @@ IPアドレスは相手に伝わりませんが、大きいファイルは時間
 新しい部屋を作成してください。</value></data>
 <data name="RoomNotFound" xml:space="preserve"><value>部屋が存在しません。部屋IDを確認してください。</value></data>
 <data name="KickedMessage" xml:space="preserve"><value>ホストによって部屋からキックされたため、接続が切断されました。</value></data>
+<data name="HostAbsentOnJoinTitle" xml:space="preserve"><value>部屋に参加できませんでした</value></data>
+<data name="HostAbsentOnJoin" xml:space="preserve"><value>ホストの接続が切れているため、部屋の内容を受け取れませんでした。
+
+ホストが戻ってから、もう一度参加してください。</value></data>
+<data name="LeftForAnotherProjectTitle" xml:space="preserve"><value>部屋から退出しました</value></data>
+<data name="LeftForAnotherProject" xml:space="preserve"><value>別のプロジェクトを開いたため、部屋から退出しました。
+部屋の内容は変わっていません。</value></data>
 <data name="KickedTitle" xml:space="preserve"><value>キック通知</value></data>
 <data name="HostNoResponse" xml:space="preserve"><value>{0} との接続が切れたまま約{1:0}分が経過し、応答がありません。
 YMM4が落ちたか、通信が途切れている可能性があります。
@@ -360,7 +389,7 @@ YMM4が落ちたか、通信が途切れている可能性があります。
 
 共同編集で作ったタイムラインを、このプロジェクトに残しますか？
 「はい」　： そのまま残して編集を続けます。
-「いいえ」： 共同編集で追加されたアイテムをすべて削除します。</value></data>
+「いいえ」： タイムラインのアイテムをすべて削除します。元に戻せません。</value></data>
 <data name="RoomEndedTitle" xml:space="preserve"><value>部屋を終了しました</value></data>
 <data name="SendBlockedAll" xml:space="preserve"><value>ホストの設定により、この部屋では素材ファイルを送信できません。</value></data>
 <data name="SendBlockedVideo" xml:space="preserve"><value>ホストの設定により、この部屋では動画ファイルを送信できません。</value></data>
@@ -374,6 +403,9 @@ YMM4が落ちたか、通信が途切れている可能性があります。
 <data name="CannotAddItemTitle" xml:space="preserve"><value>アイテムを追加できません</value></data>
 <data name="AddNotAllowed" xml:space="preserve"><value>ホストの設定により、この部屋ではアイテムを追加できません。
 追加したアイテムは取り消されました。</value></data>
+<data name="CannotChangeSceneTitle" xml:space="preserve"><value>シーンを変更できません</value></data>
+<data name="SceneChangeNotAllowed" xml:space="preserve"><value>ホストの設定により、この部屋ではシーンの追加・並び替え・削除が制限されています。
+シーンは元に戻されました。</value></data>
 <data name="CustomVoiceAsk" xml:space="preserve"><value>キャラクター「{0}」はカスタムボイスを使用しています。
 音声ファイルは共有されないため、お使いの環境にある音声フォルダを指定してください。
 
@@ -420,14 +452,19 @@ YMM4が落ちたか、通信が途切れている可能性があります。
 <data name="CorruptedTitle" xml:space="preserve"><value>ファイルが正しく届きませんでした</value></data>
 <data name="CorruptedLead" xml:space="preserve"><value>以下のファイルは、中身が送り主のものと一致しなかったため破棄しました。</value></data>
 <data name="NetHttpStatus" xml:space="preserve"><value>サーバーが HTTP {0} を返しました。</value></data>
-<data name="NetTls" xml:space="preserve"><value>暗号化通信の確認に失敗しました。セキュリティソフトの通信検査やプロキシが原因の可能性があります。</value></data>
+<data name="NetTls" xml:space="preserve"><value>暗号化通信の確認に失敗しました。
+セキュリティソフトの通信検査やプロキシが原因の可能性があります。</value></data>
 <data name="NetWebSocket" xml:space="preserve"><value>接続を確立できませんでした（{0}）。</value></data>
 <data name="NetTimeout" xml:space="preserve"><value>サーバーの応答がありませんでした（タイムアウト）。</value></data>
-<data name="NetDns" xml:space="preserve"><value>サーバー名を解決できませんでした（DNS）。別の DNS（例: 1.1.1.1）に変えると直ることがあります。</value></data>
-<data name="NetNoResponse" xml:space="preserve"><value>サーバーに接続できませんでした（応答なし）。セキュリティソフトやルーターが 443 番の通信を止めている可能性があります。</value></data>
+<data name="NetDns" xml:space="preserve"><value>サーバー名を解決できませんでした（DNS）。
+別の DNS（例: 1.1.1.1）に変えると直ることがあります。</value></data>
+<data name="NetNoResponse" xml:space="preserve"><value>サーバーに接続できませんでした（応答なし）。
+セキュリティソフトやルーターが 443 番の通信を止めている可能性があります。</value></data>
 <data name="NetRefused" xml:space="preserve"><value>サーバーに接続を拒否されました。</value></data>
-<data name="NetUnreachable" xml:space="preserve"><value>サーバーまでの経路がありません。IPv4 で接続できない回線の可能性があります。</value></data>
-<data name="NetBlocked" xml:space="preserve"><value>通信がブロックされました。セキュリティソフトの設定を確認してください。</value></data>
+<data name="NetUnreachable" xml:space="preserve"><value>サーバーまでの経路がありません。
+IPv4 で接続できない回線の可能性があります。</value></data>
+<data name="NetBlocked" xml:space="preserve"><value>通信がブロックされました。
+セキュリティソフトの設定を確認してください。</value></data>
 <data name="NetFailed" xml:space="preserve"><value>通信に失敗しました（{0}）。</value></data>
 <data name="MissingHereTitle" xml:space="preserve"><value>プラグイン・フォントが見つかりません</value></data>
 <data name="MissingThereTitle" xml:space="preserve"><value>相手の環境にないものがあります</value></data>
@@ -462,15 +499,78 @@ YMM4が落ちたか、通信が途切れている可能性があります。
 <data name="Scripts" xml:space="preserve"><value>台本</value></data>
 <data name="ScriptAddToTimeline" xml:space="preserve"><value>タイムラインに追加</value></data>
 <data name="ScriptDelete" xml:space="preserve"><value>削除</value></data>
-<data name="ScriptCharacterMissing" xml:space="preserve"><value>キャラクター「{0}」がこの PC の YMM4 にありません。キャラクター設定を確認してください。</value></data>
-<data name="ScriptGenerateFailed" xml:space="preserve"><value>ボイスアイテムを追加できませんでした。YMM4 が別の処理をしている可能性があります。少し待ってからもう一度お試しください。</value></data>
-<data name="RoomIdentityRejected" xml:space="preserve"><value>同じユーザーで別の接続がすでに部屋に入っているため、参加できませんでした。少し待ってからもう一度お試しください。</value></data>
-<data name="RoomRateLimited" xml:space="preserve"><value>短い時間に部屋を作りすぎたため、作成できませんでした。しばらく待ってからもう一度お試しください。</value></data>
-<data name="RoomJoinRateLimited" xml:space="preserve"><value>短い時間に何度も参加を試したため、参加できませんでした。しばらく待ってからもう一度お試しください。</value></data>
+<data name="ScriptCharacterMissing" xml:space="preserve"><value>キャラクター「{0}」がこの PC の YMM4 にありません。
+キャラクター設定を確認してください。</value></data>
+<data name="ScriptGenerateFailed" xml:space="preserve"><value>ボイスアイテムを追加できませんでした。
+YMM4 が別の処理をしている可能性があります。
+少し待ってからもう一度お試しください。</value></data>
+<data name="RoomIdentityRejected" xml:space="preserve"><value>同じユーザーで別の接続がすでに部屋に入っているため、参加できませんでした。
+少し待ってからもう一度お試しください。</value></data>
+<data name="RoomRateLimited" xml:space="preserve"><value>短い時間に部屋を作りすぎたため、作成できませんでした。
+しばらく待ってからもう一度お試しください。</value></data>
+<data name="RoomJoinRateLimited" xml:space="preserve"><value>短い時間に何度も参加を試したため、参加できませんでした。
+しばらく待ってからもう一度お試しください。</value></data>
 <data name="KeptRoomTooLargeQuestion" xml:space="preserve"><value>この常設部屋は保存された編集の記録が大きくなりすぎたため読み込めません。
-最後に保存された状態に戻して再開しますか？それ以降の編集は失われます。
+最後に保存された状態に戻して再開しますか？
+それ以降の編集は失われます。
 
 「いいえ」を選ぶと部屋から退出します。</value></data>
-<data name="KeptRoomDiscardFailed" xml:space="preserve"><value>常設部屋を最後に保存された状態に戻せませんでした。少し待ってからもう一度お試しください。</value></data>
-<data name="RoomTooLarge" xml:space="preserve"><value>この常設部屋は保存された編集の記録が大きくなりすぎたため参加できません。部屋の作成者が参加して元に戻すまでお待ちください。</value></data>
+<data name="KeptRoomDiscardFailed" xml:space="preserve"><value>常設部屋を最後に保存された状態に戻せませんでした。
+少し待ってからもう一度お試しください。</value></data>
+<data name="RoomTooLarge" xml:space="preserve"><value>この常設部屋は保存された編集の記録が大きくなりすぎたため参加できません。
+部屋の作成者が参加して元に戻すまでお待ちください。</value></data>
+<data name="SnapshotDownloadFailed" xml:space="preserve"><value>部屋の内容を受け取れなかったため退出しました。
+時間をおいてからもう一度参加してください。</value></data>
+<data name="CopyFailed" xml:space="preserve"><value>ほかのアプリがクリップボードを使用しているためコピーできませんでした。
+もう一度お試しください。</value></data>
+<data name="RecipientReceived" xml:space="preserve"><value>済</value></data>
+<data name="RecipientWaiting" xml:space="preserve"><value>まだ</value></data>
+<data name="ToggleRecipients" xml:space="preserve"><value>誰が受け取ったかを表示・非表示にします</value></data>
+<data name="LinkProject" xml:space="preserve"><value>紐づける</value></data>
+<data name="LinkProjectTip" xml:space="preserve"><value>部屋の内容をプロジェクトファイルに保存し、次に参加したときも同じファイルを使います</value></data>
+<data name="LinkedProjectLabel" xml:space="preserve"><value>プロジェクト</value></data>
+<data name="NoLinkedProject" xml:space="preserve"><value>紐づけなし</value></data>
+<data name="LinkProjectConfirm" xml:space="preserve"><value>「{0}」に部屋の今の内容を上書き保存して紐づけます。
+
+よろしいですか？</value></data>
+<data name="LinkAfterSync" xml:space="preserve"><value>同期が終わってからもう一度お試しください。</value></data>
+<data name="LinkProjectFailed" xml:space="preserve"><value>プロジェクトファイルに保存できなかったため、紐づけできませんでした。
+保存先を確認してください。</value></data>
+<data name="ProjectFileFilter" xml:space="preserve"><value>YMM4プロジェクト (*.ymmp)|*.ymmp</value></data>
+<data name="LinkedSyncConfirm" xml:space="preserve"><value>部屋の内容を読み込み、今のタイムラインと置き換えます。
+違いがあれば、読み込んだあとに見比べて自分の変更を残せます。
+
+よろしいですか？</value></data>
+<data name="JoinMergeConfirm" xml:space="preserve"><value>今のタイムラインのアイテムを、部屋の内容に統合しますか？
+
+統合しない場合は、今のアイテムがすべて削除されます。
+タイムラインは部屋の内容に置き換わります。
+
+キャンセルすると、部屋には入りません。</value></data>
+<data name="MergeNothing" xml:space="preserve"><value>統合できる違いはありませんでした。</value></data>
+<data name="MergeTitle" xml:space="preserve"><value>プロジェクト統合</value></data>
+<data name="MergeSummary" xml:space="preserve"><value>自分 {0}件・部屋 {1}件（競合 {2}件）</value></data>
+<data name="MergeMine" xml:space="preserve"><value>自分</value></data>
+<data name="MergeRoom" xml:space="preserve"><value>部屋</value></data>
+<data name="MergeAllMine" xml:space="preserve"><value>すべて自分のものを使います</value></data>
+<data name="MergeAllRoom" xml:space="preserve"><value>すべて部屋のものを使います</value></data>
+<data name="MergeItem" xml:space="preserve"><value>アイテム</value></data>
+<data name="MergeNone" xml:space="preserve"><value>なし</value></data>
+<data name="MergeOn" xml:space="preserve"><value>オン</value></data>
+<data name="MergeOff" xml:space="preserve"><value>オフ</value></data>
+<data name="MergeCount" xml:space="preserve"><value>{0}個</value></data>
+<data name="MergeDetails" xml:space="preserve"><value>詳細設定</value></data>
+<data name="MergeContentDiffers" xml:space="preserve"><value>中身が違う</value></data>
+<data name="MergeNotAllowed" xml:space="preserve"><value>この部屋では権限がないため選べません</value></data>
+<data name="MergeCloseConfirm" xml:space="preserve"><value>自分の変更を部屋に入れずに閉じます。
+
+よろしいですか？</value></data>
+<data name="MergeSkipped" xml:space="preserve"><value>{0}件は、ほかの人が編集中か、すでに削除されているため反映できませんでした。</value></data>
+<data name="MergeAfterSync" xml:space="preserve"><value>部屋と同期しているところです。
+終わってからもう一度適用してください。</value></data>
+<data name="MergeRoomChanged" xml:space="preserve"><value>確認している間に部屋の内容が変わりました。
+{0}件をもう一度確認してください。</value></data>
+<data name="MergeFailed" xml:space="preserve"><value>部屋に反映できませんでした。</value></data>
+<data name="MergePrevious" xml:space="preserve"><value>前の違いへ移ります</value></data>
+<data name="MergeNext" xml:space="preserve"><value>次の違いへ移ります</value></data>
 </root>

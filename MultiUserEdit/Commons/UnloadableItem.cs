@@ -1,4 +1,5 @@
-﻿using Newtonsoft.Json.Linq;
+﻿using MultiUserEdit.Commons.Events;
+using Newtonsoft.Json.Linq;
 using System.Windows.Media;
 using YukkuriMovieMaker.Commons;
 using YukkuriMovieMaker.Exo;
@@ -14,6 +15,8 @@ namespace MultiUserEdit.Commons
         public string OriginalTypeName { get; set; } = string.Empty;
 
         public string OriginalJson { get; set; } = "{}";
+
+        public List<string>? OriginalMediaFileNames { get; set; }
 
         public override string Label => $"{Texts.UnloadableItemLabel} ({ShortTypeName})";
 
@@ -51,14 +54,23 @@ namespace MultiUserEdit.Commons
             return json.ToString(Newtonsoft.Json.Formatting.None);
         }
 
-        public void MergeOriginalJson(string patch)
+        public void Merge(ItemUpdatedEvent edit)
         {
-            var json = JObject.Parse(OriginalJson);
-            json.Merge(JObject.Parse(patch), new JsonMergeSettings { MergeArrayHandling = MergeArrayHandling.Replace });
-            OriginalJson = json.ToString(Newtonsoft.Json.Formatting.None);
+            OriginalJson = ApplyPatch(OriginalJson, edit.ItemJson);
+            OriginalMediaFileNames = MergeNames(OriginalMediaFileNames, edit.MediaFileNames);
         }
 
-        public static bool Place(Timeline timeline, Guid itemId, string typeName, string itemJson, int frame, int layer)
+        public static string ApplyPatch(string itemJson, string patch)
+        {
+            var json = JObject.Parse(itemJson);
+            foreach (var property in JObject.Parse(patch).Properties()) json[property.Name] = property.Value;
+            return json.ToString(Newtonsoft.Json.Formatting.None);
+        }
+
+        public static List<string>? MergeNames(IReadOnlyList<string>? names, IReadOnlyList<string>? added) =>
+            names == null && added == null ? null : [.. (names ?? []).Union(added ?? [], StringComparer.OrdinalIgnoreCase)];
+
+        public static bool Place(Timeline timeline, Guid itemId, string typeName, string itemJson, IReadOnlyList<string>? mediaFileNames, int frame, int layer)
         {
             try
             {
@@ -67,6 +79,7 @@ namespace MultiUserEdit.Commons
                 {
                     OriginalTypeName = typeName,
                     OriginalJson = itemJson,
+                    OriginalMediaFileNames = mediaFileNames?.ToList(),
                     Frame = frame,
                     Layer = layer,
                     Length = Math.Max(1, length)

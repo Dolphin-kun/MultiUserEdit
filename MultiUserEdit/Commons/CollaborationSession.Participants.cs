@@ -1,8 +1,8 @@
 ﻿using MultiUserEdit.Commons.Events;
-using MultiUserEdit.Views;
 using MultiUserEdit.Commons.Models;
 using MultiUserEdit.Networking;
 using System.Windows;
+using System.Windows.Media;
 
 namespace MultiUserEdit.Commons
 {
@@ -19,6 +19,9 @@ namespace MultiUserEdit.Commons
             p.Status = UserStatus.Active;
             p.LastActivity = DateTime.Now;
         }
+
+        private Color GenerateThemeColor(Guid userId) =>
+            ParticipantColorGenerator.Generate(userId, Participants.Select(participant => participant.ThemeColor));
 
         private Participant EnsureParticipant(Guid userId)
         {
@@ -37,7 +40,7 @@ namespace MultiUserEdit.Commons
                 Role = UserRole.Guest,
                 LastActivity = DateTime.Now,
                 JoinedAt = DateTime.Now,
-                ThemeColor = ParticipantColorGenerator.Generate(userId),
+                ThemeColor = GenerateThemeColor(userId),
                 Status = UserStatus.Active
             };
 
@@ -62,6 +65,9 @@ namespace MultiUserEdit.Commons
             {
                 if (evt.CanCatchUp) catchUpPeers[evt.UserId] = 0;
                 else catchUpPeers.TryRemove(evt.UserId, out _);
+
+                if (evt.ReadsBrotli) brotliPeers[evt.UserId] = 0;
+                else brotliPeers.TryRemove(evt.UserId, out _);
             }
 
             var p = Participants.FirstOrDefault(x => x.UserId == evt.UserId);
@@ -78,8 +84,9 @@ namespace MultiUserEdit.Commons
                     IsWeb = evt.IsWeb,
                     LastActivity = DateTime.Now - TimeSpan.FromSeconds(evt.IdleSeconds),
                     JoinedAt = DateTime.Now,
-                    ThemeColor = ParticipantColorGenerator.Generate(evt.UserId),
-                    Status = StatusAfterIdle(evt.IdleSeconds)
+                    ThemeColor = GenerateThemeColor(evt.UserId),
+                    Status = StatusAfterIdle(evt.IdleSeconds),
+                    IsMerging = evt.IsMerging
                 };
                 AddParticipantSorted(p);
             }
@@ -91,6 +98,7 @@ namespace MultiUserEdit.Commons
                 p.HasFileChannel = evt.HasFileChannel;
                 p.LastActivity = DateTime.Now - TimeSpan.FromSeconds(evt.IdleSeconds);
                 p.Status = StatusAfterIdle(evt.IdleSeconds);
+                p.IsMerging = evt.IsMerging;
                 if (evt.ProfileId != Guid.Empty) p.ProfileId = evt.ProfileId;
                 MoveHostToTopIfNeeded(p);
             }
@@ -125,15 +133,7 @@ namespace MultiUserEdit.Commons
             if (!evt.IsReply)
             {
                 SendScriptList(evt.UserId);
-                var replyEvt = new PresenceEvent(LocalUserId, UserName, localUserRole, true, LocalProfileId, UserDescription, UpdateChecker.Instance.CurrentVersion, sessionClient.HasFileChannel)
-                {
-                    DateTime = DateTime.UtcNow,
-                    ExecutorId = LocalUserId,
-                    CanDirect = CanDirectNow,
-                    CanCatchUp = true,
-                    IdleSeconds = LocalIdleSeconds
-                };
-                _ = sessionClient.SendAsync(null, replyEvt);
+                _ = sessionClient.SendAsync(null, CreatePresence(isReply: true));
                 SendCurrentCursor(evt.UserId);
             }
         }
@@ -184,7 +184,7 @@ namespace MultiUserEdit.Commons
                 }
                 else
                 {
-                    MessageDialog.Show(
+                    MessageBoxHelper.Show(
                         string.Format(Texts.HostIsOlder, shownHostVersion),
                         Texts.ConnectionError,
                         MessageBoxButton.OK);
@@ -245,6 +245,7 @@ namespace MultiUserEdit.Commons
             CommitParticipationTime(participant);
             Participants.Remove(participant);
             ReleasePeer(userId);
+            pointerTracks.Remove(userId);
             permissionOverrides.TryRemove(userId, out _);
         }
 
@@ -287,7 +288,7 @@ namespace MultiUserEdit.Commons
                 if (DateTime.UtcNow - waitingSince < DepartureDelay) continue;
 
                 var hostName = Participants.FirstOrDefault(p => p.UserId == hostUserId)?.UserName ?? Texts.Host;
-                var keepWaiting = MessageDialog.Show(
+                var keepWaiting = MessageBoxHelper.Show(
                     string.Format(Texts.HostNoResponse, hostName, DepartureDelay.TotalMinutes),
                     Texts.HostNoResponseTitle,
                     MessageBoxButton.YesNo) == MessageBoxResult.Yes;
